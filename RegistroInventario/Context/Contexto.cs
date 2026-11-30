@@ -2,13 +2,11 @@
 using Microsoft.EntityFrameworkCore;
 
 namespace RegistroInventario.Context;
-
 public class AppDbContext : DbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
     }
-
     public DbSet<Categoria> Categorias => Set<Categoria>();
     public DbSet<Proveedor> Proveedores => Set<Proveedor>();
     public DbSet<UbicacionAlmacen> UbicacionesAlmacen => Set<UbicacionAlmacen>();

@@ -11,7 +11,7 @@ using RegistroInventario.Context;
 namespace RegistroInventario.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261130163038_Inicial")]
+    [Migration("20261130224842_Inicial")]
     partial class Inicial
     {
         /// <inheritdoc />
@@ -33,6 +33,9 @@ namespace RegistroInventario.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("Eliminado")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("FechaRegistro")
                         .HasColumnType("TEXT");
 
@@ -51,6 +54,7 @@ namespace RegistroInventario.Migrations
                             CategoriaId = 1,
                             Activa = true,
                             Descripcion = "Bebidas destiladas y licores añejos",
+                            Eliminado = false,
                             FechaRegistro = new DateTime(2026, 10, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "Rones y Destilados"
                         },
@@ -59,6 +63,7 @@ namespace RegistroInventario.Migrations
                             CategoriaId = 2,
                             Activa = true,
                             Descripcion = "Cervezas nacionales, artesanales y maltas",
+                            Eliminado = false,
                             FechaRegistro = new DateTime(2026, 10, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "Cervezas y Maltas"
                         },
@@ -67,6 +72,7 @@ namespace RegistroInventario.Migrations
                             CategoriaId = 3,
                             Activa = true,
                             Descripcion = "Aguas embotelladas, jugos y refrescos",
+                            Eliminado = false,
                             FechaRegistro = new DateTime(2026, 10, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "Aguas y Refrescos"
                         },
@@ -75,6 +81,7 @@ namespace RegistroInventario.Migrations
                             CategoriaId = 4,
                             Activa = true,
                             Descripcion = "Hielo, sorbetes, servilletas y cristalería",
+                            Eliminado = false,
                             FechaRegistro = new DateTime(2026, 10, 4, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "Insumos de Bar"
                         },
@@ -83,6 +90,7 @@ namespace RegistroInventario.Migrations
                             CategoriaId = 5,
                             Activa = true,
                             Descripcion = "Pica-pollo, maní, papas y picaderas",
+                            Eliminado = false,
                             FechaRegistro = new DateTime(2026, 10, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "Snacks y Aperitivos"
                         });
@@ -95,6 +103,9 @@ namespace RegistroInventario.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<int>("CantidadAfectada")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Eliminado")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("FechaBaja")
@@ -133,6 +144,7 @@ namespace RegistroInventario.Migrations
                         {
                             InformeBajaId = 1,
                             CantidadAfectada = 2,
+                            Eliminado = false,
                             FechaBaja = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Motivo = "Dañado",
                             NumeroInforme = "BAJ-2026-001",
@@ -144,6 +156,7 @@ namespace RegistroInventario.Migrations
                         {
                             InformeBajaId = 2,
                             CantidadAfectada = 3,
+                            Eliminado = false,
                             FechaBaja = new DateTime(2026, 10, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Motivo = "Merma",
                             NumeroInforme = "BAJ-2026-002",
@@ -155,6 +168,7 @@ namespace RegistroInventario.Migrations
                         {
                             InformeBajaId = 3,
                             CantidadAfectada = 1,
+                            Eliminado = false,
                             FechaBaja = new DateTime(2026, 10, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Motivo = "Dañado",
                             NumeroInforme = "BAJ-2026-003",
@@ -166,6 +180,7 @@ namespace RegistroInventario.Migrations
                         {
                             InformeBajaId = 4,
                             CantidadAfectada = 4,
+                            Eliminado = false,
                             FechaBaja = new DateTime(2026, 10, 22, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Motivo = "Pérdida",
                             NumeroInforme = "BAJ-2026-004",
@@ -177,6 +192,7 @@ namespace RegistroInventario.Migrations
                         {
                             InformeBajaId = 5,
                             CantidadAfectada = 2,
+                            Eliminado = false,
                             FechaBaja = new DateTime(2026, 10, 26, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Motivo = "Vencido",
                             NumeroInforme = "BAJ-2026-005",
@@ -199,6 +215,9 @@ namespace RegistroInventario.Migrations
                         .IsRequired()
                         .HasMaxLength(40)
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("Eliminado")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("FechaMovimiento")
                         .HasColumnType("TEXT");
@@ -237,6 +256,7 @@ namespace RegistroInventario.Migrations
                             MovimientoInventarioId = 1,
                             Cantidad = 15,
                             DocumentoReferencia = "OC-2026-001",
+                            Eliminado = false,
                             FechaMovimiento = new DateTime(2026, 10, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MontoTotal = 7200.00m,
                             ProductoId = 1,
@@ -250,6 +270,7 @@ namespace RegistroInventario.Migrations
                             MovimientoInventarioId = 2,
                             Cantidad = 5,
                             DocumentoReferencia = "ND-2026-001",
+                            Eliminado = false,
                             FechaMovimiento = new DateTime(2026, 10, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MontoTotal = 3750.00m,
                             ProductoId = 1,
@@ -263,6 +284,7 @@ namespace RegistroInventario.Migrations
                             MovimientoInventarioId = 3,
                             Cantidad = 2,
                             DocumentoReferencia = "BAJ-2026-001",
+                            Eliminado = false,
                             FechaMovimiento = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MontoTotal = 960.00m,
                             ProductoId = 1,
@@ -276,6 +298,7 @@ namespace RegistroInventario.Migrations
                             MovimientoInventarioId = 4,
                             Cantidad = 2,
                             DocumentoReferencia = "ND-2026-002",
+                            Eliminado = false,
                             FechaMovimiento = new DateTime(2026, 10, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MontoTotal = 7200.00m,
                             ProductoId = 2,
@@ -289,6 +312,7 @@ namespace RegistroInventario.Migrations
                             MovimientoInventarioId = 5,
                             Cantidad = 10,
                             DocumentoReferencia = "ND-2026-003",
+                            Eliminado = false,
                             FechaMovimiento = new DateTime(2026, 10, 19, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             MontoTotal = 6000.00m,
                             ProductoId = 3,
@@ -309,6 +333,9 @@ namespace RegistroInventario.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("Eliminado")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("EncargadoDespacho")
                         .IsRequired()
@@ -344,6 +371,7 @@ namespace RegistroInventario.Migrations
                         {
                             NotaDespachoId = 1,
                             DireccionEntrega = "Bar Principal, Gold Club Tenares",
+                            Eliminado = false,
                             EncargadoDespacho = "Camilo Alonso",
                             FechaEmision = new DateTime(2026, 10, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NumeroNota = "ND-2026-001",
@@ -355,6 +383,7 @@ namespace RegistroInventario.Migrations
                         {
                             NotaDespachoId = 2,
                             DireccionEntrega = "VIP Lounge, Gold Club Tenares",
+                            Eliminado = false,
                             EncargadoDespacho = "Camilo Alonso",
                             FechaEmision = new DateTime(2026, 10, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NumeroNota = "ND-2026-002",
@@ -366,6 +395,7 @@ namespace RegistroInventario.Migrations
                         {
                             NotaDespachoId = 3,
                             DireccionEntrega = "Terraza Norte, Gold Club Tenares",
+                            Eliminado = false,
                             EncargadoDespacho = "Joselito Pérez",
                             FechaEmision = new DateTime(2026, 10, 19, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NumeroNota = "ND-2026-003",
@@ -377,6 +407,7 @@ namespace RegistroInventario.Migrations
                         {
                             NotaDespachoId = 4,
                             DireccionEntrega = "Cocina Central, Gold Club Tenares",
+                            Eliminado = false,
                             EncargadoDespacho = "Joselito Pérez",
                             FechaEmision = new DateTime(2026, 10, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NumeroNota = "ND-2026-004",
@@ -388,6 +419,7 @@ namespace RegistroInventario.Migrations
                         {
                             NotaDespachoId = 5,
                             DireccionEntrega = "Salón Eventos, Gold Club Tenares",
+                            Eliminado = false,
                             EncargadoDespacho = "Camilo Alonso",
                             FechaEmision = new DateTime(2026, 10, 27, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NumeroNota = "ND-2026-005",
@@ -480,6 +512,9 @@ namespace RegistroInventario.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("Eliminado")
+                        .HasColumnType("INTEGER");
+
                     b.Property<string>("Estado")
                         .IsRequired()
                         .HasMaxLength(30)
@@ -514,6 +549,7 @@ namespace RegistroInventario.Migrations
                         new
                         {
                             OrdenCompraId = 1,
+                            Eliminado = false,
                             Estado = "Liquidada",
                             FechaOrden = new DateTime(2026, 10, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NumeroOrden = "OC-2026-001",
@@ -524,6 +560,7 @@ namespace RegistroInventario.Migrations
                         new
                         {
                             OrdenCompraId = 2,
+                            Eliminado = false,
                             Estado = "Liquidada",
                             FechaOrden = new DateTime(2026, 10, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NumeroOrden = "OC-2026-002",
@@ -534,6 +571,7 @@ namespace RegistroInventario.Migrations
                         new
                         {
                             OrdenCompraId = 3,
+                            Eliminado = false,
                             Estado = "Liquidada",
                             FechaOrden = new DateTime(2026, 10, 12, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NumeroOrden = "OC-2026-003",
@@ -544,6 +582,7 @@ namespace RegistroInventario.Migrations
                         new
                         {
                             OrdenCompraId = 4,
+                            Eliminado = false,
                             Estado = "Aprobada",
                             FechaOrden = new DateTime(2026, 10, 18, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NumeroOrden = "OC-2026-004",
@@ -554,6 +593,7 @@ namespace RegistroInventario.Migrations
                         new
                         {
                             OrdenCompraId = 5,
+                            Eliminado = false,
                             Estado = "Pendiente",
                             FechaOrden = new DateTime(2026, 10, 25, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NumeroOrden = "OC-2026-005",
@@ -674,6 +714,9 @@ namespace RegistroInventario.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("Eliminado")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("FechaIngreso")
                         .HasColumnType("TEXT");
 
@@ -732,6 +775,7 @@ namespace RegistroInventario.Migrations
                             Activo = true,
                             CategoriaId = 1,
                             Codigo = "5678-RB",
+                            Eliminado = false,
                             FechaIngreso = new DateTime(2026, 10, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FechaVencimiento = new DateTime(2028, 12, 31, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             ImagenUrl = "/images/ron-barcelo.jpg",
@@ -750,6 +794,7 @@ namespace RegistroInventario.Migrations
                             Activo = true,
                             CategoriaId = 1,
                             Codigo = "8807-TDJ",
+                            Eliminado = false,
                             FechaIngreso = new DateTime(2026, 10, 6, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FechaVencimiento = new DateTime(2029, 6, 15, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             ImagenUrl = "/images/tequila-dj70.jpg",
@@ -768,6 +813,7 @@ namespace RegistroInventario.Migrations
                             Activo = true,
                             CategoriaId = 2,
                             Codigo = "1001-CERV",
+                            Eliminado = false,
                             FechaIngreso = new DateTime(2026, 10, 7, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FechaVencimiento = new DateTime(2027, 5, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             ImagenUrl = "/images/cerveza-pack.jpg",
@@ -786,6 +832,7 @@ namespace RegistroInventario.Migrations
                             Activo = true,
                             CategoriaId = 3,
                             Codigo = "2040-AGUA",
+                            Eliminado = false,
                             FechaIngreso = new DateTime(2026, 10, 8, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FechaVencimiento = new DateTime(2027, 9, 20, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             ImagenUrl = "/images/agua-valle.jpg",
@@ -804,6 +851,7 @@ namespace RegistroInventario.Migrations
                             Activo = true,
                             CategoriaId = 5,
                             Codigo = "3090-NACH",
+                            Eliminado = false,
                             FechaIngreso = new DateTime(2026, 10, 10, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             FechaVencimiento = new DateTime(2027, 3, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             ImagenUrl = "/images/nachos-dip.jpg",
@@ -835,6 +883,9 @@ namespace RegistroInventario.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("TEXT");
 
+                    b.Property<bool>("Eliminado")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("FechaRegistro")
                         .HasColumnType("TEXT");
 
@@ -862,6 +913,7 @@ namespace RegistroInventario.Migrations
                             Activo = true,
                             Correo = "ventas@distnorte.do",
                             Direccion = "Av. Libertad #45, Tenares",
+                            Eliminado = false,
                             FechaRegistro = new DateTime(2026, 10, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "Distribuidora Norte SRL",
                             Rnc = "131-45892-1",
@@ -873,6 +925,7 @@ namespace RegistroInventario.Migrations
                             Activo = true,
                             Correo = "pedidos@cervcibao.do",
                             Direccion = "Carr. Duarte Km 5, SFM",
+                            Eliminado = false,
                             FechaRegistro = new DateTime(2026, 10, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "Cervecería del Cibao",
                             Rnc = "101-88940-3",
@@ -884,6 +937,7 @@ namespace RegistroInventario.Migrations
                             Activo = true,
                             Correo = "logistica@aguasvalle.do",
                             Direccion = "C/ Duarte #19, Tenares",
+                            Eliminado = false,
                             FechaRegistro = new DateTime(2026, 10, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "Aguas y Bebidas del Valle",
                             Rnc = "130-99210-7",
@@ -895,6 +949,7 @@ namespace RegistroInventario.Migrations
                             Activo = true,
                             Correo = "contacto@sumigastro.do",
                             Direccion = "Av. Colón #88, La Vega",
+                            Eliminado = false,
                             FechaRegistro = new DateTime(2026, 10, 4, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "Suministros Gastronómicos RD",
                             Rnc = "132-11450-9",
@@ -906,6 +961,7 @@ namespace RegistroInventario.Migrations
                             Activo = true,
                             Correo = "ordenes@picaderascaribe.do",
                             Direccion = "C/ 27 de Febrero #12, Tenares",
+                            Eliminado = false,
                             FechaRegistro = new DateTime(2026, 10, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Nombre = "Picaderas y Más Caribe",
                             Rnc = "131-77631-2",
@@ -934,6 +990,9 @@ namespace RegistroInventario.Migrations
                         .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("Eliminado")
+                        .HasColumnType("INTEGER");
 
                     b.Property<string>("EvidenciaImagenUrl")
                         .HasMaxLength(300)
@@ -964,6 +1023,7 @@ namespace RegistroInventario.Migrations
                             CantidadProducto = 10,
                             CreadoPor = "Camilo Alonso",
                             DescripcionProblema = "Llegaron 2 botellas menos que lo indicado en guía.",
+                            Eliminado = false,
                             EvidenciaImagenUrl = "/images/incidente-1.jpg",
                             FechaIncidente = new DateTime(2026, 10, 11, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NumeroGuia = "GIA-2026-0101",
@@ -976,6 +1036,7 @@ namespace RegistroInventario.Migrations
                             CantidadProducto = 15,
                             CreadoPor = "Camilo Alonso",
                             DescripcionProblema = "Caja superior golpeada en transporte.",
+                            Eliminado = false,
                             EvidenciaImagenUrl = "/images/incidente-2.jpg",
                             FechaIncidente = new DateTime(2026, 10, 14, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NumeroGuia = "GIA-2026-0104",
@@ -988,6 +1049,7 @@ namespace RegistroInventario.Migrations
                             CantidadProducto = 25,
                             CreadoPor = "Joselito Pérez",
                             DescripcionProblema = "Packs desprendidos por humedad.",
+                            Eliminado = false,
                             EvidenciaImagenUrl = "/images/incidente-3.jpg",
                             FechaIncidente = new DateTime(2026, 10, 19, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NumeroGuia = "GIA-2026-0109",
@@ -1000,6 +1062,7 @@ namespace RegistroInventario.Migrations
                             CantidadProducto = 30,
                             CreadoPor = "Camilo Alonso",
                             DescripcionProblema = "Retraso de 2 horas en entrega, sin daños.",
+                            Eliminado = false,
                             EvidenciaImagenUrl = "/images/incidente-4.jpg",
                             FechaIncidente = new DateTime(2026, 10, 23, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NumeroGuia = "GIA-2026-0115",
@@ -1012,10 +1075,58 @@ namespace RegistroInventario.Migrations
                             CantidadProducto = 12,
                             CreadoPor = "Joselito Pérez",
                             DescripcionProblema = "Dos cajas aplastadas en ruta.",
+                            Eliminado = false,
                             EvidenciaImagenUrl = "/images/incidente-5.jpg",
                             FechaIncidente = new DateTime(2026, 10, 27, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NumeroGuia = "GIA-2026-0120",
                             ProductoId = 5
+                        });
+                });
+
+            modelBuilder.Entity("RegistroInventario.Models.TareaCaducidad", b =>
+                {
+                    b.Property<int>("TareaCaducidadId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Completada")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Eliminado")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("FechaProgramada")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Prioridad")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("ProductoId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("TareaCaducidadId");
+
+                    b.HasIndex("ProductoId");
+
+                    b.ToTable("TareasCaducidades");
+
+                    b.HasData(
+                        new
+                        {
+                            TareaCaducidadId = 1,
+                            Completada = false,
+                            Eliminado = false,
+                            FechaProgramada = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Prioridad = "Alta",
+                            ProductoId = 5,
+                            Titulo = "Revisar vencimiento lote Nachos"
                         });
                 });
 
@@ -1032,6 +1143,9 @@ namespace RegistroInventario.Migrations
                         .IsRequired()
                         .HasMaxLength(25)
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("Eliminado")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("TEXT");
@@ -1057,6 +1171,7 @@ namespace RegistroInventario.Migrations
                             UbicacionAlmacenId = 1,
                             CapacidadMaxima = 200,
                             Codigo = "AL-01",
+                            Eliminado = false,
                             FechaCreacion = new DateTime(2026, 10, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Ocupada = true,
                             Zona = "Anaquel Principal Licores"
@@ -1066,6 +1181,7 @@ namespace RegistroInventario.Migrations
                             UbicacionAlmacenId = 2,
                             CapacidadMaxima = 500,
                             Codigo = "BI-02",
+                            Eliminado = false,
                             FechaCreacion = new DateTime(2026, 10, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Ocupada = true,
                             Zona = "Cámara Fría / Bebidas"
@@ -1075,6 +1191,7 @@ namespace RegistroInventario.Migrations
                             UbicacionAlmacenId = 3,
                             CapacidadMaxima = 300,
                             Codigo = "AL-03",
+                            Eliminado = false,
                             FechaCreacion = new DateTime(2026, 10, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Ocupada = true,
                             Zona = "Estante Seco Aperitivos"
@@ -1084,6 +1201,7 @@ namespace RegistroInventario.Migrations
                             UbicacionAlmacenId = 4,
                             CapacidadMaxima = 250,
                             Codigo = "BI-04",
+                            Eliminado = false,
                             FechaCreacion = new DateTime(2026, 10, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Ocupada = true,
                             Zona = "Zona de Insumos y Bar"
@@ -1093,6 +1211,7 @@ namespace RegistroInventario.Migrations
                             UbicacionAlmacenId = 5,
                             CapacidadMaxima = 400,
                             Codigo = "A2-01",
+                            Eliminado = false,
                             FechaCreacion = new DateTime(2026, 10, 4, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             Ocupada = false,
                             Zona = "Tarima de Reposición"
@@ -1112,6 +1231,9 @@ namespace RegistroInventario.Migrations
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("TEXT");
+
+                    b.Property<bool>("Eliminado")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("FechaCreacion")
                         .HasColumnType("TEXT");
@@ -1144,6 +1266,7 @@ namespace RegistroInventario.Migrations
                             UsuarioSistemaId = 1,
                             Activo = true,
                             Clave = "1234",
+                            Eliminado = false,
                             FechaCreacion = new DateTime(2026, 10, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NombreCompleto = "Administrador GoldCrew",
                             NombreUsuario = "admin",
@@ -1154,6 +1277,7 @@ namespace RegistroInventario.Migrations
                             UsuarioSistemaId = 2,
                             Activo = true,
                             Clave = "1234",
+                            Eliminado = false,
                             FechaCreacion = new DateTime(2026, 10, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NombreCompleto = "Joselito Pérez",
                             NombreUsuario = "jperez",
@@ -1164,6 +1288,7 @@ namespace RegistroInventario.Migrations
                             UsuarioSistemaId = 3,
                             Activo = true,
                             Clave = "1234",
+                            Eliminado = false,
                             FechaCreacion = new DateTime(2026, 10, 2, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NombreCompleto = "Camilo Alonso",
                             NombreUsuario = "calonso",
@@ -1174,6 +1299,7 @@ namespace RegistroInventario.Migrations
                             UsuarioSistemaId = 4,
                             Activo = true,
                             Clave = "1234",
+                            Eliminado = false,
                             FechaCreacion = new DateTime(2026, 10, 3, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NombreCompleto = "Carlos De Jesús",
                             NombreUsuario = "cdejesus",
@@ -1184,6 +1310,7 @@ namespace RegistroInventario.Migrations
                             UsuarioSistemaId = 5,
                             Activo = true,
                             Clave = "1234",
+                            Eliminado = false,
                             FechaCreacion = new DateTime(2026, 10, 4, 0, 0, 0, 0, DateTimeKind.Unspecified),
                             NombreCompleto = "Auditoría Contable",
                             NombreUsuario = "auditor",
@@ -1295,6 +1422,15 @@ namespace RegistroInventario.Migrations
                         .HasForeignKey("ProductoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Producto");
+                });
+
+            modelBuilder.Entity("RegistroInventario.Models.TareaCaducidad", b =>
+                {
+                    b.HasOne("RegistroInventario.Models.Producto", "Producto")
+                        .WithMany()
+                        .HasForeignKey("ProductoId");
 
                     b.Navigation("Producto");
                 });

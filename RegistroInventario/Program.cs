@@ -6,7 +6,6 @@ using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Cultura con fecha corta estricta dd/MM/yyyy
 var cultura = new CultureInfo("es-DO");
 cultura.DateTimeFormat.ShortDatePattern = "dd/MM/yyyy";
 CultureInfo.DefaultThreadCurrentCulture = cultura;
@@ -14,14 +13,12 @@ CultureInfo.DefaultThreadCurrentUICulture = cultura;
 
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
-// Factory: recomendado en Blazor Server para evitar errores de concurrencia del DbContext
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? "Data Source=RegistroInventario.db";
 
 builder.Services.AddDbContextFactory<AppDbContext>(options =>
     options.UseSqlite(connectionString));
 
-// Servicios de negocio
 builder.Services.AddScoped<CategoriaService>();
 builder.Services.AddScoped<ProveedorService>();
 builder.Services.AddScoped<UbicacionAlmacenService>();

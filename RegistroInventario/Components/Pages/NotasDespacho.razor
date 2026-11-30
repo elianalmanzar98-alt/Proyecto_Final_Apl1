@@ -8,8 +8,8 @@
 <PageTitle>Notas de Despacho</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="mb-0">Notas de Despacho</h3>
-    <button class="btn btn-primary" @onclick="AbrirNueva">Nueva Nota</button>
+    <h3 class="fw-bold mb-0">Notas de Despacho</h3>
+    <button class="btn btn-warning text-dark fw-semibold" @onclick="AbrirNueva">Nueva Nota</button>
 </div>
 
 @if (!string.IsNullOrWhiteSpace(mensaje))
@@ -20,22 +20,22 @@
     </div>
 }
 
-<div class="card mb-3">
+<div class="card bg-black border-warning mb-3">
     <div class="card-body row g-2 align-items-end">
         <div class="col-md-5">
-            <label class="form-label">Buscar</label>
-            <input type="text" class="form-control" placeholder="Número, dirección, recibido por o encargado..." @bind="filtro" @bind:event="oninput" />
+            <label class="form-label small text-secondary">Buscar</label>
+            <input type="text" class="form-control bg-dark border-secondary text-light" placeholder="Número, dirección, recibido por o encargado..." @bind="filtro" @bind:event="oninput" />
         </div>
         <div class="col-md-2">
-            <label class="form-label">Desde</label>
-            <input type="date" class="form-control" @bind="fechaDesde" />
+            <label class="form-label small text-secondary">Desde</label>
+            <input type="date" class="form-control bg-dark border-secondary text-light" @bind="fechaDesde" />
         </div>
         <div class="col-md-2">
-            <label class="form-label">Hasta</label>
-            <input type="date" class="form-control" @bind="fechaHasta" />
+            <label class="form-label small text-secondary">Hasta</label>
+            <input type="date" class="form-control bg-dark border-secondary text-light" @bind="fechaHasta" />
         </div>
         <div class="col-md-3 d-flex gap-1">
-            <button class="btn btn-outline-primary w-100" @onclick="CargarAsync">Filtrar</button>
+            <button class="btn btn-outline-warning w-100" @onclick="CargarAsync">Filtrar</button>
             <button class="btn btn-outline-secondary" @onclick="LimpiarFiltrosAsync">Limpiar</button>
         </div>
     </div>
@@ -43,14 +43,14 @@
 
 @if (cargando)
 {
-    <p>Cargando notas de despacho...</p>
+    <p class="text-secondary">Cargando notas de despacho...</p>
 }
 else
 {
     <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle">
-            <thead class="table-dark">
-                <tr>
+        <table class="table table-dark table-striped table-hover align-middle border-secondary">
+            <thead>
+                <tr class="text-warning">
                     <th>Número</th>
                     <th>Fecha Emisión</th>
                     <th>Dirección Entrega</th>
@@ -63,7 +63,7 @@ else
             <tbody>
                 @if (notas.Count == 0)
                 {
-                    <tr><td colspan="7" class="text-center text-muted py-4">No hay notas de despacho registradas.</td></tr>
+                    <tr><td colspan="7" class="text-center text-secondary py-4">No hay notas de despacho registradas.</td></tr>
                 }
                 else
                 {
@@ -77,8 +77,8 @@ else
                             <td>@nota.EncargadoDespacho</td>
                             <td class="text-end fw-semibold">@nota.TotalDespacho.ToString("N2")</td>
                             <td class="text-end">
-                                <button class="btn btn-sm btn-warning me-1" @onclick="() => Editar(nota)">Editar</button>
-                                <button class="btn btn-sm btn-danger" @onclick="() => EliminarAsync(nota.NotaDespachoId)">Eliminar</button>
+                                <button class="btn btn-sm btn-warning text-dark fw-semibold me-1" @onclick="() => Editar(nota)">Editar</button>
+                                <button class="btn btn-sm btn-outline-danger" @onclick="() => EliminarAsync(nota.NotaDespachoId)">Eliminar</button>
                             </td>
                         </tr>
                     }
@@ -90,50 +90,50 @@ else
 
 @if (mostrarModal)
 {
-    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.65);">
         <div class="modal-dialog modal-xl">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">@(notaActual.NotaDespachoId == 0 ? "Nueva Nota de Despacho" : $"Editar Nota {notaActual.NumeroNota}")</h5>
-                    <button type="button" class="btn-close" @onclick="CerrarModal"></button>
+            <div class="modal-content bg-black text-light border border-warning">
+                <div class="modal-header border-warning">
+                    <h5 class="modal-title text-warning fw-bold">@(notaActual.NotaDespachoId == 0 ? "Nueva Nota de Despacho" : $"Editar Nota {notaActual.NumeroNota}")</h5>
+                    <button type="button" class="btn-close btn-close-white" @onclick="CerrarModal"></button>
                 </div>
                 <div class="modal-body">
                     <div class="row g-3 mb-3">
                         <div class="col-md-3">
-                            <label class="form-label">Número de nota *</label>
-                            <input type="text" class="form-control" @bind="notaActual.NumeroNota" />
+                            <label class="form-label small text-secondary">Número de nota *</label>
+                            <input type="text" class="form-control bg-dark border-secondary text-light" @bind="notaActual.NumeroNota" />
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label">Fecha emisión *</label>
-                            <input type="date" class="form-control" @bind="notaActual.FechaEmision" />
+                            <label class="form-label small text-secondary">Fecha emisión *</label>
+                            <input type="date" class="form-control bg-dark border-secondary text-light" @bind="notaActual.FechaEmision" />
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label">Recibido por *</label>
-                            <input type="text" class="form-control" @bind="notaActual.RecibidoPor" />
+                            <label class="form-label small text-secondary">Recibido por *</label>
+                            <input type="text" class="form-control bg-dark border-secondary text-light" @bind="notaActual.RecibidoPor" />
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label">Encargado despacho *</label>
-                            <input type="text" class="form-control" @bind="notaActual.EncargadoDespacho" />
+                            <label class="form-label small text-secondary">Encargado despacho *</label>
+                            <input type="text" class="form-control bg-dark border-secondary text-light" @bind="notaActual.EncargadoDespacho" />
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Dirección de entrega *</label>
-                            <input type="text" class="form-control" @bind="notaActual.DireccionEntrega" />
+                            <label class="form-label small text-secondary">Dirección de entrega *</label>
+                            <input type="text" class="form-control bg-dark border-secondary text-light" @bind="notaActual.DireccionEntrega" />
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Observaciones</label>
-                            <input type="text" class="form-control" @bind="notaActual.Observaciones" />
+                            <label class="form-label small text-secondary">Observaciones</label>
+                            <input type="text" class="form-control bg-dark border-secondary text-light" @bind="notaActual.Observaciones" />
                         </div>
                     </div>
 
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h6 class="mb-0">Productos a Despachar</h6>
-                        <button type="button" class="btn btn-sm btn-outline-primary" @onclick="AgregarLinea">Agregar línea</button>
+                        <h6 class="mb-0 text-warning fw-bold">Productos a Despachar</h6>
+                        <button type="button" class="btn btn-sm btn-outline-warning" @onclick="AgregarLinea">Agregar línea</button>
                     </div>
 
                     <div class="table-responsive">
-                        <table class="table table-bordered align-middle">
-                            <thead class="table-light">
-                                <tr>
+                        <table class="table table-dark table-bordered align-middle border-secondary">
+                            <thead>
+                                <tr class="text-warning">
                                     <th style="width: 38%;">Producto (Stock disp.)</th>
                                     <th style="width: 16%;">Cantidad</th>
                                     <th style="width: 18%;">Precio Unit.</th>
@@ -147,7 +147,7 @@ else
                                     var prodSeleccionado = productos.FirstOrDefault(p => p.ProductoId == det.ProductoId);
                                     <tr>
                                         <td>
-                                            <select class="form-select form-select-sm"
+                                            <select class="form-select form-select-sm bg-dark border-secondary text-light"
                                                     value="@det.ProductoId"
                                                     @onchange="e => AlCambiarProducto(det, e.Value?.ToString())">
                                                 <option value="0">-- Producto --</option>
@@ -158,16 +158,16 @@ else
                                             </select>
                                             @if (prodSeleccionado is not null)
                                             {
-                                                <small class="text-muted">Disponible: @prodSeleccionado.StockActual @prodSeleccionado.UnidadMedida</small>
+                                                <small class="text-secondary">Disponible: @prodSeleccionado.StockActual @prodSeleccionado.UnidadMedida</small>
                                             }
                                         </td>
                                         <td>
-                                            <input type="number" step="1" class="form-control form-control-sm"
+                                            <input type="number" step="1" class="form-control form-control-sm bg-dark border-secondary text-light"
                                                    value="@det.Cantidad"
                                                    @onchange="e => RecalcularLinea(det, cantidadStr: e.Value?.ToString())" />
                                         </td>
                                         <td>
-                                            <input type="number" step="0.01" class="form-control form-control-sm"
+                                            <input type="number" step="0.01" class="form-control form-control-sm bg-dark border-secondary text-light"
                                                    value="@det.PrecioUnitario"
                                                    @onchange="e => RecalcularLinea(det, precioStr: e.Value?.ToString())" />
                                         </td>
@@ -182,12 +182,12 @@ else
                     </div>
 
                     <div class="text-end">
-                        <h5 class="mb-0">Total Despacho: <span class="text-primary">@CalcularTotalActual().ToString("N2")</span></h5>
+                        <h5 class="mb-0">Total Despacho: <span class="text-warning fw-bold">@CalcularTotalActual().ToString("N2")</span></h5>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" @onclick="CerrarModal">Cancelar</button>
-                    <button class="btn btn-primary" @onclick="GuardarAsync">Guardar Despacho</button>
+                <div class="modal-footer border-secondary">
+                    <button class="btn btn-outline-secondary" @onclick="CerrarModal">Cancelar</button>
+                    <button class="btn btn-warning text-dark fw-semibold" @onclick="GuardarAsync">Guardar Despacho</button>
                 </div>
             </div>
         </div>

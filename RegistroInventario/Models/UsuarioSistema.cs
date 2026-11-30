@@ -1,7 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
 namespace RegistroInventario.Models;
-
 public class UsuarioSistema
 {
     [Key]
