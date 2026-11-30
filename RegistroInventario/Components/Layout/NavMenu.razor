@@ -1,4 +1,9 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
+﻿@implements IDisposable
+@using RegistroInventario.Services
+@inject SesionService SesionService
+@inject NavigationManager NavigationManager
+
+<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">RegistroInventario</a>
     </div>
@@ -90,5 +95,53 @@
                 <span>Usuarios</span>
             </NavLink>
         </div>
+
+        <div class="px-3 pt-3 pb-3 mt-3" style="border-top: 1px solid rgba(255,255,255,0.12);">
+            @if (SesionService.EstaAutenticado)
+            {
+                <div class="small text-light mb-2">
+                    <div class="fw-semibold text-truncate" style="color: #6ee7b7;">
+                        @SesionService.UsuarioActual!.NombreUsuario
+                    </div>
+                    <div class="text-white-50" style="font-size: 0.75rem;">
+                        @SesionService.UsuarioActual!.Rol
+                    </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-light w-100" @onclick="CerrarSesion">
+                    Cerrar sesión
+                </button>
+            }
+            else
+            {
+                <NavLink class="btn btn-sm w-100 fw-semibold"
+                         href="login"
+                         style="background-color: #eab308; color: #111827;">
+                    Iniciar sesión
+                </NavLink>
+            }
+        </div>
     </nav>
 </div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        SesionService.OnChange += EstadoCambiado;
+    }
+
+    private void EstadoCambiado()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void CerrarSesion()
+    {
+        SesionService.CerrarSesion();
+        NavigationManager.NavigateTo("login");
+    }
+
+    public void Dispose()
+    {
+        SesionService.OnChange -= EstadoCambiado;
+    }
+}

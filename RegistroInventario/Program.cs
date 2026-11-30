@@ -32,6 +32,7 @@ builder.Services.AddScoped<OrdenCompraService>();
 builder.Services.AddScoped<NotaDespachoService>();
 builder.Services.AddScoped<MovimientoInventarioService>();
 builder.Services.AddScoped<UsuarioSistemaService>();
+builder.Services.AddScoped<SesionService>();
 
 var app = builder.Build();
 

@@ -1,4 +1,8 @@
 ﻿@inherits LayoutComponentBase
+@implements IDisposable
+@using RegistroInventario.Services
+@inject SesionService SesionService
+@inject NavigationManager NavigationManager
 
 <div class="page">
     <div class="sidebar">
@@ -6,8 +10,26 @@
     </div>
 
     <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+        <div class="top-row px-4 d-flex justify-content-end align-items-center gap-3">
+            @if (SesionService.EstaAutenticado)
+            {
+                <span class="small text-muted">
+                    Usuario: <strong class="text-dark">@SesionService.UsuarioActual!.NombreCompleto</strong>
+                    <span class="badge ms-1" style="background-color: rgba(16, 185, 129, 0.16); color: #047857;">
+                        @SesionService.UsuarioActual!.Rol
+                    </span>
+                </span>
+                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="CerrarSesion">
+                    Salir
+                </button>
+            }
+            else
+            {
+                <span class="small text-muted">Modo demo (sin sesión)</span>
+                <a href="login" class="btn btn-sm fw-semibold" style="background-color: #eab308; color: #111827;">
+                    Login
+                </a>
+            }
         </div>
 
         <article class="content px-4">
@@ -17,7 +39,30 @@
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
+    Ha ocurrido un error no controlado.
+    <a href="." class="reload">Recargar</a>
     <span class="dismiss">🗙</span>
 </div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        SesionService.OnChange += EstadoCambiado;
+    }
+
+    private void EstadoCambiado()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void CerrarSesion()
+    {
+        SesionService.CerrarSesion();
+        NavigationManager.NavigateTo("login");
+    }
+
+    public void Dispose()
+    {
+        SesionService.OnChange -= EstadoCambiado;
+    }
+}
