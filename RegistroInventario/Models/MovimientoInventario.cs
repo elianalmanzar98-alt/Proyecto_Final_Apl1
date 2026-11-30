@@ -1,8 +1,8 @@
-﻿using RegistroInventario.Models;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace RegistroInventario.Models;
+
 public class MovimientoInventario
 {
     [Key]
@@ -12,10 +12,11 @@ public class MovimientoInventario
 
     [Required(ErrorMessage = "El tipo de movimiento es obligatorio.")]
     [StringLength(30)]
-    public string TipoMovimiento { get; set; } = string.Empty; 
+    public string TipoMovimiento { get; set; } = string.Empty;
+
     [Required(ErrorMessage = "El documento de referencia es obligatorio.")]
     [StringLength(40)]
-    public string DocumentoReferencia { get; set; } = string.Empty; 
+    public string DocumentoReferencia { get; set; } = string.Empty;
 
     [Range(1, int.MaxValue, ErrorMessage = "La cantidad debe ser mayor que 0.")]
     public int Cantidad { get; set; }
@@ -32,6 +33,8 @@ public class MovimientoInventario
     [Required(ErrorMessage = "El responsable es obligatorio.")]
     [StringLength(100)]
     public string Responsable { get; set; } = string.Empty;
+
+    public bool Eliminado { get; set; } = false;
 
     [Range(1, int.MaxValue, ErrorMessage = "Seleccione un producto.")]
     public int ProductoId { get; set; }

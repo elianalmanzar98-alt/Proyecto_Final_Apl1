@@ -33,6 +33,8 @@ builder.Services.AddScoped<NotaDespachoService>();
 builder.Services.AddScoped<MovimientoInventarioService>();
 builder.Services.AddScoped<UsuarioSistemaService>();
 builder.Services.AddScoped<SesionService>();
+builder.Services.AddScoped<TareaCaducidadService>();
+builder.Services.AddScoped<InventarioActualizadoNotifier>();
 
 var app = builder.Build();
 

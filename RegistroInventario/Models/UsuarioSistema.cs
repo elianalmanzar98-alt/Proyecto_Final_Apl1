@@ -21,9 +21,11 @@ public class UsuarioSistema
 
     [Required]
     [StringLength(30)]
-    public string Rol { get; set; } = "Almacenista"; 
+    public string Rol { get; set; } = "Almacenista";
 
     public DateTime FechaCreacion { get; set; } = DateTime.Today;
 
     public bool Activo { get; set; } = true;
+
+    public bool Eliminado { get; set; } = false;
 }

@@ -8,19 +8,20 @@ public class AppDbContext : DbContext
     public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
     }
+
     public DbSet<Categoria> Categorias => Set<Categoria>();
     public DbSet<Proveedor> Proveedores => Set<Proveedor>();
     public DbSet<UbicacionAlmacen> UbicacionesAlmacen => Set<UbicacionAlmacen>();
     public DbSet<Producto> Productos => Set<Producto>();
     public DbSet<InformeBaja> InformesBaja => Set<InformeBaja>();
     public DbSet<ReporteIncidente> ReportesIncidentes => Set<ReporteIncidente>();
+    public DbSet<TareaCaducidad> TareasCaducidades => Set<TareaCaducidad>();
 
     public DbSet<OrdenCompra> OrdenesCompra => Set<OrdenCompra>();
     public DbSet<OrdenCompraDetalle> OrdenCompraDetalles => Set<OrdenCompraDetalle>();
     public DbSet<NotaDespacho> NotasDespacho => Set<NotaDespacho>();
     public DbSet<NotaDespachoDetalle> NotaDespachoDetalles => Set<NotaDespachoDetalle>();
 
-    // Tercera tabla afectada + Seguridad/Usuarios
     public DbSet<MovimientoInventario> MovimientosInventario => Set<MovimientoInventario>();
     public DbSet<UsuarioSistema> UsuariosSistema => Set<UsuarioSistema>();
 
@@ -58,7 +59,6 @@ public class AppDbContext : DbContext
             .HasForeignKey(p => p.UbicacionAlmacenId)
             .OnDelete(DeleteBehavior.SetNull);
 
-        // Evita rutas múltiples en cascada hacia Producto y demás tablas en SQL Server
         foreach (var fk in modelBuilder.Model.GetEntityTypes().SelectMany(e => e.GetForeignKeys()))
         {
             if (fk.DeleteBehavior == DeleteBehavior.Cascade &&
@@ -106,7 +106,6 @@ public class AppDbContext : DbContext
             new Producto { ProductoId = 5, Codigo = "3090-NACH", Nombre = "Nachos y Dip Familiar", UnidadMedida = "Caja", PrecioCompra = 550.00m, PrecioVenta = 900.00m, StockActual = 30, StockMinimo = 10, FechaVencimiento = new DateTime(2027, 03, 01), FechaIngreso = new DateTime(2026, 10, 10), ImagenUrl = "/images/nachos-dip.jpg", Activo = true, CategoriaId = 5, ProveedorId = 5, UbicacionAlmacenId = 3 }
         );
 
-        // 5. Informes de Baja (5 registros)
         modelBuilder.Entity<InformeBaja>().HasData(
             new InformeBaja { InformeBajaId = 1, NumeroInforme = "BAJ-2026-001", FechaBaja = new DateTime(2026, 10, 12), Motivo = "Dañado", CantidadAfectada = 2, Observaciones = "Botella fisurada durante descarga", Responsable = "Joselito Pérez", ProductoId = 1 },
             new InformeBaja { InformeBajaId = 2, NumeroInforme = "BAJ-2026-002", FechaBaja = new DateTime(2026, 10, 15), Motivo = "Merma", CantidadAfectada = 3, Observaciones = "Empaque húmedo en cámara", Responsable = "Joselito Pérez", ProductoId = 3 },
@@ -123,6 +122,10 @@ public class AppDbContext : DbContext
             new ReporteIncidente { ReporteIncidenteId = 5, NumeroGuia = "GIA-2026-0120", FechaIncidente = new DateTime(2026, 10, 27), CantidadProducto = 12, CantidadFaltante = 2, DescripcionProblema = "Dos cajas aplastadas en ruta.", CreadoPor = "Joselito Pérez", EvidenciaImagenUrl = "/images/incidente-5.jpg", ProductoId = 5 }
         );
 
+        modelBuilder.Entity<TareaCaducidad>().HasData(
+            new TareaCaducidad { TareaCaducidadId = 1, Titulo = "Revisar vencimiento lote Nachos", FechaProgramada = new DateTime(2026, 12, 05), Prioridad = "Alta", Completada = false, ProductoId = 5, Eliminado = false }
+        );
+
         modelBuilder.Entity<OrdenCompra>().HasData(
             new OrdenCompra { OrdenCompraId = 1, NumeroOrden = "OC-2026-001", FechaOrden = new DateTime(2026, 10, 05), Estado = "Liquidada", Responsable = "Joselito Pérez", TotalOrden = 7200.00m, ProveedorId = 1 },
             new OrdenCompra { OrdenCompraId = 2, NumeroOrden = "OC-2026-002", FechaOrden = new DateTime(2026, 10, 08), Estado = "Liquidada", Responsable = "Joselito Pérez", TotalOrden = 14700.00m, ProveedorId = 1 },
@@ -131,7 +134,6 @@ public class AppDbContext : DbContext
             new OrdenCompra { OrdenCompraId = 5, NumeroOrden = "OC-2026-005", FechaOrden = new DateTime(2026, 10, 25), Estado = "Pendiente", Responsable = "Camilo Alonso", TotalOrden = 5500.00m, ProveedorId = 5 }
         );
 
-        // 8. Detalles de Orden de Compra (Detail - 5 registros)
         modelBuilder.Entity<OrdenCompraDetalle>().HasData(
             new OrdenCompraDetalle { OrdenCompraDetalleId = 1, OrdenCompraId = 1, ProductoId = 1, NumeroLote = "LOT-RB-101", FechaVencimiento = new DateTime(2028, 12, 31), Cantidad = 15, CostoUnitario = 480.00m, Subtotal = 7200.00m },
             new OrdenCompraDetalle { OrdenCompraDetalleId = 2, OrdenCompraId = 2, ProductoId = 2, NumeroLote = "LOT-DJ-202", FechaVencimiento = new DateTime(2029, 06, 15), Cantidad = 6, CostoUnitario = 2450.00m, Subtotal = 14700.00m },
