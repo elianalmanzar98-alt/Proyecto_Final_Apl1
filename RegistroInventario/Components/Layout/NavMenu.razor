@@ -1,4 +1,9 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
+﻿@implements IDisposable
+@using RegistroInventario.Services
+@inject SesionService SesionService
+@inject NavigationManager NavigationManager
+
+<div class="top-row ps-3 navbar navbar-dark">
     <div class="container-fluid">
         <a class="navbar-brand" href="">RegistroInventario</a>
     </div>
@@ -9,22 +14,134 @@
 <div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
     <nav class="nav flex-column">
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="" Match="NavLinkMatch.All">
+                <span class="bi bi-house-door-fill-nav-menu flex-shrink-0" aria-hidden="true"></span>
+                <span>Home</span>
             </NavLink>
         </div>
 
+        <div class="px-3 pt-3 pb-1 text-uppercase small fw-bold text-light opacity-75">
+            Catálogos
+        </div>
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="categorias">
+                <span class="bi bi-list-nested-nav-menu flex-shrink-0" aria-hidden="true"></span>
+                <span>Categorías</span>
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="proveedores">
+                <span class="bi bi-list-nested-nav-menu flex-shrink-0" aria-hidden="true"></span>
+                <span>Proveedores</span>
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="ubicaciones-almacen">
+                <span class="bi bi-list-nested-nav-menu flex-shrink-0" aria-hidden="true"></span>
+                <span>Ubicaciones</span>
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="productos">
+                <span class="bi bi-plus-square-fill-nav-menu flex-shrink-0" aria-hidden="true"></span>
+                <span>Productos</span>
             </NavLink>
         </div>
 
+        <div class="px-3 pt-3 pb-1 text-uppercase small fw-bold text-light opacity-75">
+            Operaciones
+        </div>
         <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="ordenes-compra">
+                <span class="bi bi-plus-square-fill-nav-menu flex-shrink-0" aria-hidden="true"></span>
+                <span>Órdenes de Compra</span>
             </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="notas-despacho">
+                <span class="bi bi-plus-square-fill-nav-menu flex-shrink-0" aria-hidden="true"></span>
+                <span>Notas de Despacho</span>
+            </NavLink>
+        </div>
+
+        <div class="px-3 pt-3 pb-1 text-uppercase small fw-bold text-light opacity-75">
+            Control y Auditoría
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="informes-baja">
+                <span class="bi bi-list-nested-nav-menu flex-shrink-0" aria-hidden="true"></span>
+                <span>Informes de Baja</span>
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="reportes-incidentes">
+                <span class="bi bi-list-nested-nav-menu flex-shrink-0" aria-hidden="true"></span>
+                <span>Incidentes</span>
+            </NavLink>
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="movimientos-inventario">
+                <span class="bi bi-list-nested-nav-menu flex-shrink-0" aria-hidden="true"></span>
+                <span>Movimientos</span>
+            </NavLink>
+        </div>
+
+        <div class="px-3 pt-3 pb-1 text-uppercase small fw-bold text-light opacity-75">
+            Administración
+        </div>
+        <div class="nav-item px-3">
+            <NavLink class="nav-link d-flex align-items-center gap-2 text-nowrap" href="usuarios">
+                <span class="bi bi-list-nested-nav-menu flex-shrink-0" aria-hidden="true"></span>
+                <span>Usuarios</span>
+            </NavLink>
+        </div>
+
+        <div class="px-3 pt-3 pb-3 mt-3" style="border-top: 1px solid rgba(255,255,255,0.12);">
+            @if (SesionService.EstaAutenticado)
+            {
+                <div class="small text-light mb-2">
+                    <div class="fw-semibold text-truncate" style="color: #6ee7b7;">
+                        @SesionService.UsuarioActual!.NombreUsuario
+                    </div>
+                    <div class="text-white-50" style="font-size: 0.75rem;">
+                        @SesionService.UsuarioActual!.Rol
+                    </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-light w-100" @onclick="CerrarSesion">
+                    Cerrar sesión
+                </button>
+            }
+            else
+            {
+                <NavLink class="btn btn-sm w-100 fw-semibold"
+                         href="login"
+                         style="background-color: #eab308; color: #111827;">
+                    Iniciar sesión
+                </NavLink>
+            }
         </div>
     </nav>
 </div>
 
+@code {
+    protected override void OnInitialized()
+    {
+        SesionService.OnChange += EstadoCambiado;
+    }
+
+    private void EstadoCambiado()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void CerrarSesion()
+    {
+        SesionService.CerrarSesion();
+        NavigationManager.NavigateTo("login");
+    }
+
+    public void Dispose()
+    {
+        SesionService.OnChange -= EstadoCambiado;
+    }
+}
