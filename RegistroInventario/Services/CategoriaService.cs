@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using ProyectoFinal.Context;
+using RegistroInventario.Context;
 using RegistroInventario.Models;
 
 namespace RegistroInventario.Services;

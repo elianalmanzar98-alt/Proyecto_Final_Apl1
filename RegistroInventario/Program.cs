@@ -1,7 +1,6 @@
-using GoldCrew.Services;
+using RegistroInventario.Services;
 using Microsoft.EntityFrameworkCore;
-using ProyectoFinal.Context;
-using ProyectoFinal.Services;
+using RegistroInventario.Context;
 using RegistroInventario.Components;
 using System.Globalization;
 
