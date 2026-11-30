@@ -1016,6 +1016,53 @@ namespace RegistroInventario.Migrations
                         });
                 });
 
+            modelBuilder.Entity("RegistroInventario.Models.TareaCaducidad", b =>
+                {
+                    b.Property<int>("TareaCaducidadId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Completada")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Eliminado")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("FechaProgramada")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Prioridad")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("ProductoId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Titulo")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("TareaCaducidadId");
+
+                    b.HasIndex("ProductoId");
+
+                    b.ToTable("TareasCaducidades");
+
+                    b.HasData(
+                        new
+                        {
+                            TareaCaducidadId = 1,
+                            Completada = false,
+                            Eliminado = false,
+                            FechaProgramada = new DateTime(2026, 12, 5, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Prioridad = "Alta",
+                            ProductoId = 5,
+                            Titulo = "Revisar vencimiento lote Nachos"
+                        });
+                });
+
             modelBuilder.Entity("RegistroInventario.Models.UbicacionAlmacen", b =>
                 {
                     b.Property<int>("UbicacionAlmacenId")
@@ -1292,6 +1339,15 @@ namespace RegistroInventario.Migrations
                         .HasForeignKey("ProductoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Producto");
+                });
+
+            modelBuilder.Entity("RegistroInventario.Models.TareaCaducidad", b =>
+                {
+                    b.HasOne("RegistroInventario.Models.Producto", "Producto")
+                        .WithMany()
+                        .HasForeignKey("ProductoId");
 
                     b.Navigation("Producto");
                 });

@@ -4,37 +4,33 @@
 @inject SesionService SesionService
 @inject NavigationManager NavigationManager
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
+<div class="min-vh-100 bg-dark text-light d-flex flex-column" data-bs-theme="dark">
+    <NavMenu />
+
+    <div class="bg-black border-bottom border-secondary px-4 py-2 d-flex justify-content-end align-items-center gap-3">
+        @if (SesionService.EstaAutenticado)
+        {
+            <span class="small text-secondary">
+                Usuario: <strong class="text-light">@SesionService.UsuarioActual!.NombreCompleto</strong>
+                <span class="badge bg-warning text-dark ms-1">
+                    @SesionService.UsuarioActual!.Rol
+                </span>
+            </span>
+            <button type="button" class="btn btn-sm btn-outline-warning" @onclick="CerrarSesion">
+                Salir
+            </button>
+        }
+        else
+        {
+            <span class="small text-secondary">Modo demo (sin sesión)</span>
+            <a href="/login" class="btn btn-sm btn-warning fw-semibold">
+                Login
+            </a>
+        }
     </div>
 
-    <main>
-        <div class="top-row px-4 d-flex justify-content-end align-items-center gap-3">
-            @if (SesionService.EstaAutenticado)
-            {
-                <span class="small text-muted">
-                    Usuario: <strong class="text-dark">@SesionService.UsuarioActual!.NombreCompleto</strong>
-                    <span class="badge ms-1" style="background-color: rgba(16, 185, 129, 0.16); color: #047857;">
-                        @SesionService.UsuarioActual!.Rol
-                    </span>
-                </span>
-                <button type="button" class="btn btn-sm btn-outline-secondary" @onclick="CerrarSesion">
-                    Salir
-                </button>
-            }
-            else
-            {
-                <span class="small text-muted">Modo demo (sin sesión)</span>
-                <a href="login" class="btn btn-sm fw-semibold" style="background-color: #eab308; color: #111827;">
-                    Login
-                </a>
-            }
-        </div>
-
-        <article class="content px-4">
-            @Body
-        </article>
+    <main class="container-fluid px-4 py-4 flex-grow-1">
+        @Body
     </main>
 </div>
 
@@ -47,22 +43,19 @@
 @code {
     protected override void OnInitialized()
     {
-        SesionService.OnChange += EstadoCambiado;
+        SesionService.OnChange += OnSesionCambiada;
     }
 
-    private void EstadoCambiado()
-    {
-        InvokeAsync(StateHasChanged);
-    }
+    private void OnSesionCambiada() => InvokeAsync(StateHasChanged);
 
     private void CerrarSesion()
     {
         SesionService.CerrarSesion();
-        NavigationManager.NavigateTo("login");
+        NavigationManager.NavigateTo("/login");
     }
 
     public void Dispose()
     {
-        SesionService.OnChange -= EstadoCambiado;
+        SesionService.OnChange -= OnSesionCambiada;
     }
 }

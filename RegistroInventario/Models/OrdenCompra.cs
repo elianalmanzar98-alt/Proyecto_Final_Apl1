@@ -1,5 +1,4 @@
-﻿using RegistroInventario.Models;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace RegistroInventario.Models;
@@ -17,7 +16,7 @@ public class OrdenCompra
 
     [Required(ErrorMessage = "El estado es obligatorio.")]
     [StringLength(30)]
-    public string Estado { get; set; } = "Pendiente"; 
+    public string Estado { get; set; } = "Pendiente";
 
     [Required(ErrorMessage = "Indique el responsable.")]
     [StringLength(100)]
@@ -25,6 +24,8 @@ public class OrdenCompra
 
     [Column(TypeName = "decimal(18,2)")]
     public decimal TotalOrden { get; set; }
+
+    public bool Eliminado { get; set; } = false;
 
     [Range(1, int.MaxValue, ErrorMessage = "Seleccione un proveedor.")]
     public int ProveedorId { get; set; }
@@ -89,6 +90,8 @@ public class NotaDespacho
 
     [Column(TypeName = "decimal(18,2)")]
     public decimal TotalDespacho { get; set; }
+
+    public bool Eliminado { get; set; } = false;
 
     public List<NotaDespachoDetalle> Detalles { get; set; } = new();
 }

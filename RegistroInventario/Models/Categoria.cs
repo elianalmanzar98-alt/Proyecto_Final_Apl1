@@ -19,8 +19,11 @@ public class Categoria
 
     public bool Activa { get; set; } = true;
 
+    public bool Eliminado { get; set; } = false;
+
     public ICollection<Producto> Productos { get; set; } = new List<Producto>();
 }
+
 public class Proveedor
 {
     [Key]
@@ -48,6 +51,8 @@ public class Proveedor
 
     public bool Activo { get; set; } = true;
 
+    public bool Eliminado { get; set; } = false;
+
     public ICollection<Producto> Productos { get; set; } = new List<Producto>();
     public ICollection<OrdenCompra> OrdenesCompra { get; set; } = new List<OrdenCompra>();
 }
@@ -59,7 +64,7 @@ public class UbicacionAlmacen
 
     [Required(ErrorMessage = "El código de ubicación es obligatorio.")]
     [StringLength(25)]
-    public string Codigo { get; set; } = string.Empty; // Ej: AL-01, BI-02
+    public string Codigo { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "El pasillo o zona es obligatorio.")]
     [StringLength(80)]
@@ -71,6 +76,8 @@ public class UbicacionAlmacen
     public DateTime FechaCreacion { get; set; } = DateTime.Today;
 
     public bool Ocupada { get; set; } = false;
+
+    public bool Eliminado { get; set; } = false;
 
     public ICollection<Producto> Productos { get; set; } = new List<Producto>();
 }
@@ -111,9 +118,11 @@ public class Producto
     public DateTime FechaIngreso { get; set; } = DateTime.Today;
 
     [StringLength(300)]
-    public string? ImagenUrl { get; set; } // Soporta URL o ruta en wwwroot/images/
+    public string? ImagenUrl { get; set; }
 
     public bool Activo { get; set; } = true;
+
+    public bool Eliminado { get; set; } = false;
 
     [Range(1, int.MaxValue, ErrorMessage = "Seleccione una categoría.")]
     public int CategoriaId { get; set; }
@@ -140,7 +149,7 @@ public class InformeBaja
 
     [Required(ErrorMessage = "El motivo de baja es obligatorio.")]
     [StringLength(80)]
-    public string Motivo { get; set; } = string.Empty; // Vencido, Dañado, Merma, Pérdida
+    public string Motivo { get; set; } = string.Empty;
 
     [Range(1, int.MaxValue, ErrorMessage = "La cantidad afectada debe ser al menos 1.")]
     public int CantidadAfectada { get; set; }
@@ -151,6 +160,8 @@ public class InformeBaja
     [Required(ErrorMessage = "Indique el responsable del informe.")]
     [StringLength(100)]
     public string Responsable { get; set; } = string.Empty;
+
+    public bool Eliminado { get; set; } = false;
 
     [Range(1, int.MaxValue, ErrorMessage = "Seleccione el producto afectado.")]
     public int ProductoId { get; set; }
@@ -184,6 +195,8 @@ public class ReporteIncidente
 
     [StringLength(300)]
     public string? EvidenciaImagenUrl { get; set; }
+
+    public bool Eliminado { get; set; } = false;
 
     [Range(1, int.MaxValue, ErrorMessage = "Seleccione un producto.")]
     public int ProductoId { get; set; }

@@ -1,7 +1,205 @@
 ﻿@page "/"
+@rendermode InteractiveServer
+@implements IDisposable
+@using RegistroInventario.Models
+@using RegistroInventario.Services
+@inject ProductoService ProductoService
+@inject MovimientoInventarioService MovimientoService
+@inject TareaCaducidadService TareaService
+@inject InventarioActualizadoNotifier Notifier
 
-<PageTitle>Home</PageTitle>
+<PageTitle>Dashboard - RegistroInventario</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-0">Panel General de Inventario</h3>
+        <small class="text-secondary">Última actualización: @FechaActualizacion.ToString("dd/MM/yyyy HH:mm")</small>
+    </div>
+    <span class="badge bg-warning text-dark fs-6 px-3 py-2">
+        Total productos activos: @TotalProductosActivos
+    </span>
+</div>
 
-Welcome to your new app.
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card bg-black border-warning h-100">
+            <div class="card-body">
+                <div class="small text-secondary text-uppercase">Stock Óptimo</div>
+                <div class="fs-2 fw-bold text-success mt-1">@PorcentajeStockOptimo%</div>
+                <div class="small text-secondary mt-1">@ProductosOptimos de @TotalProductosActivos productos sobre mínimo</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card bg-black border-warning h-100">
+            <div class="card-body">
+                <div class="small text-secondary text-uppercase">Bajo Stock Mínimo</div>
+                <div class="fs-2 fw-bold text-danger mt-1">@ProductosBajoStock</div>
+                <div class="small text-secondary mt-1">Requieren reposición pronta</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card bg-black border-warning h-100">
+            <div class="card-body">
+                <div class="small text-secondary text-uppercase">Próximos a Vencer (30d)</div>
+                <div class="fs-2 fw-bold text-warning mt-1">@ProductosProximosVencer</div>
+                <div class="small text-secondary mt-1">Revisar lotes y rotación</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card bg-black border-warning h-100">
+            <div class="card-body">
+                <div class="small text-secondary text-uppercase">Tareas Pendientes</div>
+                <div class="fs-2 fw-bold text-info mt-1">@TareasPendientes.Count</div>
+                <div class="small text-secondary mt-1">Control de caducidades</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card bg-black border-warning h-100">
+            <div class="card-header border-warning d-flex justify-content-between align-items-center">
+                <span class="text-warning fw-bold">Últimos Movimientos (Kardex)</span>
+                <a href="/movimientos-inventario" class="btn btn-sm btn-outline-warning">Ver todos</a>
+            </div>
+            <div class="card-body p-0">
+                @if (!UltimosMovimientos.Any())
+                {
+                    <div class="p-3 text-secondary">No hay movimientos registrados todavía.</div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover align-middle mb-0">
+                            <thead>
+                                <tr class="text-warning">
+                                    <th>Fecha</th>
+                                    <th>Tipo</th>
+                                    <th>Documento</th>
+                                    <th>Producto</th>
+                                    <th class="text-end">Cantidad</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var m in UltimosMovimientos)
+                                {
+                                    <tr>
+                                        <td>@m.FechaMovimiento.ToString("dd/MM/yyyy")</td>
+                                        <td>
+                                            <span class="badge @(m.TipoMovimiento == "Entrada" ? "bg-success" : m.TipoMovimiento == "Salida" ? "bg-warning text-dark" : "bg-danger")">
+                                                @m.TipoMovimiento
+                                            </span>
+                                        </td>
+                                        <td>@m.DocumentoReferencia</td>
+                                        <td>@(m.Producto?.Nombre ?? "-")</td>
+                                        <td class="text-end fw-bold">@m.Cantidad</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card bg-black border-warning h-100">
+            <div class="card-header border-warning d-flex justify-content-between align-items-center">
+                <span class="text-warning fw-bold">Tareas y Alertas Próximas</span>
+                <a href="/tareas" class="btn btn-sm btn-outline-warning">Gestionar</a>
+            </div>
+            <div class="card-body">
+                @if (!TareasPendientes.Any())
+                {
+                    <div class="text-secondary">No hay tareas pendientes.</div>
+                }
+                else
+                {
+                    <div class="list-group list-group-flush">
+                        @foreach (var t in TareasPendientes.Take(5))
+                        {
+                            <div class="list-group-item bg-black text-light border-secondary px-0 d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-semibold">@t.Titulo</div>
+                                    <small class="text-secondary">
+                                        @t.FechaProgramada.ToString("dd/MM/yyyy")
+                                        @if (t.Producto is not null)
+                                        {
+                                            <span> · @t.Producto.Nombre</span>
+                                        }
+                                    </small>
+                                </div>
+                                <span class="badge @(t.Prioridad == "Alerta Máximo" || t.Prioridad == "Alta" ? "bg-danger" : t.Prioridad == "Alerta Próxima" ? "bg-warning text-dark" : "bg-secondary")">
+                                    @t.Prioridad
+                                </span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private DateTime FechaActualizacion = DateTime.Now;
+    private int TotalProductosActivos;
+    private int ProductosOptimos;
+    private int ProductosBajoStock;
+    private int ProductosProximosVencer;
+    private int PorcentajeStockOptimo;
+    private List<MovimientoInventario> UltimosMovimientos = new();
+    private List<TareaCaducidad> TareasPendientes = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Notifier.OnCambioInventario += RefrescarDashboardAsync;
+        await CargarDashboardAsync();
+    }
+
+    private async Task RefrescarDashboardAsync()
+    {
+        await CargarDashboardAsync();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task CargarDashboardAsync()
+    {
+        var productos = await ProductoService.ConsultarAsync(soloActivos: true);
+        var movimientos = await MovimientoService.ConsultarAsync();
+        var tareas = await TareaService.ConsultarAsync(soloCompletadas: false);
+
+        TotalProductosActivos = productos.Count;
+        ProductosBajoStock = productos.Count(p => p.StockActual <= p.StockMinimo);
+        ProductosOptimos = TotalProductosActivos - ProductosBajoStock;
+
+        var limiteVencimiento = DateTime.Today.AddDays(30);
+        ProductosProximosVencer = productos.Count(p => p.FechaVencimiento.HasValue && p.FechaVencimiento.Value.Date <= limiteVencimiento);
+
+        PorcentajeStockOptimo = TotalProductosActivos > 0
+            ? (int)Math.Round((double)ProductosOptimos / TotalProductosActivos * 100)
+            : 100;
+
+        UltimosMovimientos = movimientos
+            .OrderByDescending(m => m.FechaMovimiento)
+            .ThenByDescending(m => m.MovimientoInventarioId)
+            .Take(6)
+            .ToList();
+
+        TareasPendientes = tareas;
+        FechaActualizacion = DateTime.Now;
+    }
+
+    public void Dispose()
+    {
+        Notifier.OnCambioInventario -= RefrescarDashboardAsync;
+    }
+}
