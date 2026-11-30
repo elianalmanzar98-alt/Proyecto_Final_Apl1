@@ -1,8 +1,9 @@
-using System.Globalization;
-using GoldCrew.Data;
-
+using GoldCrew.Services;
 using Microsoft.EntityFrameworkCore;
+using ProyectoFinal.Context;
+using ProyectoFinal.Services;
 using RegistroInventario.Components;
+using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,13 +16,23 @@ CultureInfo.DefaultThreadCurrentUICulture = cultura;
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
 // Factory: recomendado en Blazor Server para evitar errores de concurrencia del DbContext
-builder.Services.AddDbContextFactory<GoldCrewDbContext>(o =>
-    o.UseSqlite(builder.Configuration.GetConnectionString("GoldCrewDb")));
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? "Data Source=RegistroInventario.db";
 
-// Servicios de negocio (se irán registrando por módulo)
-// builder.Services.AddScoped<ICategoriaService, CategoriaService>();
-// builder.Services.AddScoped<IProductoService, ProductoService>();
-// ...
+builder.Services.AddDbContextFactory<AppDbContext>(options =>
+    options.UseSqlite(connectionString));
+
+// Servicios de negocio
+builder.Services.AddScoped<CategoriaService>();
+builder.Services.AddScoped<ProveedorService>();
+builder.Services.AddScoped<UbicacionAlmacenService>();
+builder.Services.AddScoped<ProductoService>();
+builder.Services.AddScoped<InformeBajaService>();
+builder.Services.AddScoped<ReporteIncidenteService>();
+builder.Services.AddScoped<OrdenCompraService>();
+builder.Services.AddScoped<NotaDespachoService>();
+builder.Services.AddScoped<MovimientoInventarioService>();
+builder.Services.AddScoped<UsuarioSistemaService>();
 
 var app = builder.Build();
 
