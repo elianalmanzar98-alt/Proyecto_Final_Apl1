@@ -4,7 +4,9 @@ using RegistroInventario.Models;
 
 namespace RegistroInventario.Services;
 
-public class InformeBajaService(IDbContextFactory<AppDbContext> dbFactory)
+public class InformeBajaService(
+    IDbContextFactory<AppDbContext> dbFactory,
+    IStockActualizadoNotifier stockNotifier)
 {
     public async Task<List<InformeBaja>> ConsultarAsync(
         string? filtro = null,
@@ -110,6 +112,7 @@ public class InformeBajaService(IDbContextFactory<AppDbContext> dbFactory)
             });
 
             await context.SaveChangesAsync();
+            await StockActualizadoPublisher.PublicarAsync(context, stockNotifier, [producto.ProductoId]);
             return (true, "Informe de baja registrado y stock actualizado correctamente.");
         }
 
@@ -117,6 +120,7 @@ public class InformeBajaService(IDbContextFactory<AppDbContext> dbFactory)
         if (existente is null)
             return (false, "Informe de Baja: No se encontró el registro a modificar.");
 
+        var productoIdAnterior = existente.ProductoId;
         var productoAnterior = await context.Productos.FirstOrDefaultAsync(p => p.ProductoId == existente.ProductoId);
         if (productoAnterior is not null)
             productoAnterior.StockActual += existente.CantidadAfectada;
@@ -154,6 +158,10 @@ public class InformeBajaService(IDbContextFactory<AppDbContext> dbFactory)
         });
 
         await context.SaveChangesAsync();
+        await StockActualizadoPublisher.PublicarAsync(
+            context,
+            stockNotifier,
+            [productoIdAnterior, productoDestino.ProductoId]);
         return (true, "Informe de baja modificado y stock actualizado correctamente.");
     }
 
@@ -165,12 +173,14 @@ public class InformeBajaService(IDbContextFactory<AppDbContext> dbFactory)
         if (informe is null)
             return (false, "Informe de Baja: No se encontró el registro a eliminar.");
 
+        var productoId = informe.ProductoId;
         var producto = await context.Productos.FirstOrDefaultAsync(p => p.ProductoId == informe.ProductoId);
         if (producto is not null)
             producto.StockActual += informe.CantidadAfectada;
 
         context.InformesBaja.Remove(informe);
         await context.SaveChangesAsync();
+        await StockActualizadoPublisher.PublicarAsync(context, stockNotifier, [productoId]);
         return (true, "Informe de baja eliminado y existencia devuelta al inventario.");
     }
 }

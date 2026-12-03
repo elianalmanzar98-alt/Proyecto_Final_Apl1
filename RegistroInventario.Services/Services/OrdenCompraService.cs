@@ -4,7 +4,9 @@ using RegistroInventario.Models;
 
 namespace RegistroInventario.Services;
 
-public class OrdenCompraService(IDbContextFactory<AppDbContext> dbFactory)
+public class OrdenCompraService(
+    IDbContextFactory<AppDbContext> dbFactory,
+    IStockActualizadoNotifier stockNotifier)
 {
     public async Task<List<OrdenCompra>> ConsultarAsync(
         string? filtro = null,
@@ -125,7 +127,8 @@ public class OrdenCompraService(IDbContextFactory<AppDbContext> dbFactory)
 
             context.OrdenesCompra.Add(nuevaOrden);
 
-            if (string.Equals(nuevaOrden.Estado, "Liquidada", StringComparison.OrdinalIgnoreCase))
+            var actualizaStockNuevo = string.Equals(nuevaOrden.Estado, "Liquidada", StringComparison.OrdinalIgnoreCase);
+            if (actualizaStockNuevo)
             {
                 var resultadoLiquidacion = await AplicarEntradaInventarioAsync(context, nuevaOrden);
                 if (!resultadoLiquidacion.Exito)
@@ -133,6 +136,11 @@ public class OrdenCompraService(IDbContextFactory<AppDbContext> dbFactory)
             }
 
             await context.SaveChangesAsync();
+            if (actualizaStockNuevo)
+                await StockActualizadoPublisher.PublicarAsync(
+                    context,
+                    stockNotifier,
+                    nuevaOrden.Detalles.Select(detalle => detalle.ProductoId));
             return (true, string.Equals(nuevaOrden.Estado, "Liquidada", StringComparison.OrdinalIgnoreCase)
                 ? "Orden de compra guardada, liquidada e inventario actualizado."
                 : "Orden de compra registrada correctamente.");
@@ -166,7 +174,9 @@ public class OrdenCompraService(IDbContextFactory<AppDbContext> dbFactory)
             Subtotal = d.Subtotal
         }).ToList();
 
-        if (!yaEstabaLiquidada && string.Equals(existente.Estado, "Liquidada", StringComparison.OrdinalIgnoreCase))
+        var actualizaStock = !yaEstabaLiquidada &&
+            string.Equals(existente.Estado, "Liquidada", StringComparison.OrdinalIgnoreCase);
+        if (actualizaStock)
         {
             var resultadoLiquidacion = await AplicarEntradaInventarioAsync(context, existente);
             if (!resultadoLiquidacion.Exito)
@@ -174,6 +184,11 @@ public class OrdenCompraService(IDbContextFactory<AppDbContext> dbFactory)
         }
 
         await context.SaveChangesAsync();
+        if (actualizaStock)
+            await StockActualizadoPublisher.PublicarAsync(
+                context,
+                stockNotifier,
+                existente.Detalles.Select(detalle => detalle.ProductoId));
         return (true, "Orden de compra modificada correctamente.");
     }
 
@@ -203,6 +218,10 @@ public class OrdenCompraService(IDbContextFactory<AppDbContext> dbFactory)
             return resultado;
 
         await context.SaveChangesAsync();
+        await StockActualizadoPublisher.PublicarAsync(
+            context,
+            stockNotifier,
+            orden.Detalles.Select(detalle => detalle.ProductoId));
         return (true, "Orden de compra liquidada, stock actualizado y movimiento de entrada registrado.");
     }
 

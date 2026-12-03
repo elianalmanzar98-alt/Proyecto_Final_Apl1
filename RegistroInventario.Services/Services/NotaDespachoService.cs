@@ -4,7 +4,9 @@ using RegistroInventario.Models;
 
 namespace RegistroInventario.Services;
 
-public class NotaDespachoService(IDbContextFactory<AppDbContext> dbFactory)
+public class NotaDespachoService(
+    IDbContextFactory<AppDbContext> dbFactory,
+    IStockActualizadoNotifier stockNotifier)
 {
     public async Task<List<NotaDespacho>> ConsultarAsync(
         string? filtro = null,
@@ -152,6 +154,10 @@ public class NotaDespachoService(IDbContextFactory<AppDbContext> dbFactory)
             }
 
             await context.SaveChangesAsync();
+            await StockActualizadoPublisher.PublicarAsync(
+                context,
+                stockNotifier,
+                nuevaNota.Detalles.Select(detalle => detalle.ProductoId));
             return (true, "Nota de despacho registrada, stock descontado y movimiento de salida generado.");
         }
 
@@ -161,6 +167,12 @@ public class NotaDespachoService(IDbContextFactory<AppDbContext> dbFactory)
 
         if (existente is null)
             return (false, "Nota de Despacho: No se encontró la nota a modificar.");
+
+        var productosAfectados = existente.Detalles
+            .Select(detalle => detalle.ProductoId)
+            .Concat(nota.Detalles.Select(detalle => detalle.ProductoId))
+            .Distinct()
+            .ToArray();
 
         foreach (var detAnterior in existente.Detalles)
         {
@@ -227,6 +239,7 @@ public class NotaDespachoService(IDbContextFactory<AppDbContext> dbFactory)
         }
 
         await context.SaveChangesAsync();
+        await StockActualizadoPublisher.PublicarAsync(context, stockNotifier, productosAfectados);
         return (true, "Nota de despacho modificada y existencias actualizadas.");
     }
 
@@ -241,6 +254,7 @@ public class NotaDespachoService(IDbContextFactory<AppDbContext> dbFactory)
         if (nota is null)
             return (false, "Nota de Despacho: No se encontró la nota a eliminar.");
 
+        var productoIdsAfectados = nota.Detalles.Select(detalle => detalle.ProductoId).ToArray();
         foreach (var det in nota.Detalles)
         {
             var producto = await context.Productos.FirstOrDefaultAsync(p => p.ProductoId == det.ProductoId);
@@ -250,6 +264,7 @@ public class NotaDespachoService(IDbContextFactory<AppDbContext> dbFactory)
 
         context.NotasDespacho.Remove(nota);
         await context.SaveChangesAsync();
+        await StockActualizadoPublisher.PublicarAsync(context, stockNotifier, productoIdsAfectados);
         return (true, "Nota de despacho eliminada y existencias devueltas al inventario.");
     }
 }

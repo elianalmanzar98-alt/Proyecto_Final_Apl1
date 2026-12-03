@@ -4,7 +4,9 @@ using RegistroInventario.Models;
 
 namespace RegistroInventario.Services;
 
-public class ProductoService(IDbContextFactory<AppDbContext> dbFactory)
+public class ProductoService(
+    IDbContextFactory<AppDbContext> dbFactory,
+    IStockActualizadoNotifier stockNotifier)
 {
     public async Task<List<Producto>> ConsultarAsync(
         string? filtro = null,
@@ -113,6 +115,7 @@ public class ProductoService(IDbContextFactory<AppDbContext> dbFactory)
         {
             context.Productos.Add(producto);
             await context.SaveChangesAsync();
+            await StockActualizadoPublisher.PublicarAsync(context, stockNotifier, [producto.ProductoId]);
             return (true, "Producto registrado correctamente.");
         }
 
@@ -120,6 +123,7 @@ public class ProductoService(IDbContextFactory<AppDbContext> dbFactory)
         if (existente is null)
             return (false, "Producto: No se encontró el registro a modificar.");
 
+        var stockAnterior = existente.StockActual;
         existente.Codigo = producto.Codigo;
         existente.Nombre = producto.Nombre;
         existente.UnidadMedida = producto.UnidadMedida;
@@ -136,6 +140,8 @@ public class ProductoService(IDbContextFactory<AppDbContext> dbFactory)
         existente.UbicacionAlmacenId = producto.UbicacionAlmacenId;
 
         await context.SaveChangesAsync();
+        if (existente.StockActual != stockAnterior)
+            await StockActualizadoPublisher.PublicarAsync(context, stockNotifier, [existente.ProductoId]);
         return (true, "Producto modificado correctamente.");
     }
 
