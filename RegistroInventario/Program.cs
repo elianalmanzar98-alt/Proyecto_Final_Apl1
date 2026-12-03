@@ -4,6 +4,7 @@ using RegistroInventario.Context;
 using RegistroInventario.Components;
 using RegistroInventario.Hubs;
 using RegistroInventario.Notifications;
+using ApexCharts;
 using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,6 +15,7 @@ CultureInfo.DefaultThreadCurrentCulture = cultura;
 CultureInfo.DefaultThreadCurrentUICulture = cultura;
 
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+builder.Services.AddApexCharts();
 builder.Services.AddSignalR();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")

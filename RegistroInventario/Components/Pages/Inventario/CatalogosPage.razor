@@ -8,7 +8,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h3 class="fw-bold mb-0">Categorías de Productos</h3>
-    <button class="btn btn-warning text-dark fw-semibold" @onclick="AbrirNuevo">Nueva Categoría</button>
+    <button class="btn btn-primary" @onclick="AbrirNuevo">Nueva Categoría</button>
 </div>
 
 @if (!string.IsNullOrWhiteSpace(mensaje))
@@ -19,30 +19,30 @@
     </div>
 }
 
-<div class="card bg-black border-warning mb-3">
+<div class="card bg-white border-0 shadow-sm mb-3">
     <div class="card-body row g-2 align-items-end">
         <div class="col-md-4">
-            <label class="form-label small text-secondary">Buscar</label>
-            <input type="text" class="form-control bg-dark border-secondary text-light" placeholder="Nombre o descripción..." @bind="filtro" @bind:event="oninput" />
+            <label class="form-label">Buscar</label>
+            <input type="text" class="form-control" placeholder="Nombre o descripción..." @bind="filtro" @bind:event="oninput" />
         </div>
         <div class="col-md-2">
-            <label class="form-label small text-secondary">Estado</label>
-            <select class="form-select bg-dark border-secondary text-light" @bind="estadoFiltro">
+            <label class="form-label">Estado</label>
+            <select class="form-select" @bind="estadoFiltro">
                 <option value="Todos">Todos</option>
                 <option value="Activas">Activas</option>
                 <option value="Inactivas">Inactivas</option>
             </select>
         </div>
         <div class="col-md-2">
-            <label class="form-label small text-secondary">Desde</label>
-            <input type="date" class="form-control bg-dark border-secondary text-light" @bind="fechaDesde" />
+            <label class="form-label">Desde</label>
+            <input type="date" class="form-control" @bind="fechaDesde" />
         </div>
         <div class="col-md-2">
-            <label class="form-label small text-secondary">Hasta</label>
-            <input type="date" class="form-control bg-dark border-secondary text-light" @bind="fechaHasta" />
+            <label class="form-label">Hasta</label>
+            <input type="date" class="form-control" @bind="fechaHasta" />
         </div>
         <div class="col-md-2 d-flex gap-1">
-            <button class="btn btn-outline-warning w-100" @onclick="CargarAsync">Filtrar</button>
+            <button class="btn btn-primary w-100" @onclick="CargarAsync">Filtrar</button>
             <button class="btn btn-outline-secondary" @onclick="LimpiarFiltrosAsync">Limpiar</button>
         </div>
     </div>
@@ -55,9 +55,9 @@
 else
 {
     <div class="table-responsive">
-        <table class="table table-dark table-striped table-hover align-middle border-secondary">
+        <table class="table table-hover align-middle">
             <thead>
-                <tr class="text-warning">
+                <tr class="table-light">
                     <th>Nombre</th>
                     <th>Descripción</th>
                     <th>Fecha Registro</th>
@@ -84,7 +84,7 @@ else
                                 </span>
                             </td>
                             <td class="text-end">
-                                <button class="btn btn-sm btn-warning text-dark fw-semibold me-1" @onclick="() => Editar(item)">Editar</button>
+                                <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => Editar(item)">Editar</button>
                                 <button class="btn btn-sm btn-outline-danger" @onclick="() => EliminarAsync(item.CategoriaId)">Eliminar</button>
                             </td>
                         </tr>
@@ -99,24 +99,24 @@ else
 {
     <div class="modal fade show d-block" tabindex="-1">
         <div class="modal-dialog">
-            <div class="modal-content bg-black text-light border border-warning">
-                <div class="modal-header border-warning">
-                    <h5 class="modal-title text-warning fw-bold">@(categoriaActual.CategoriaId == 0 ? "Nueva Categoría" : "Editar Categoría")</h5>
-                    <button type="button" class="btn-close btn-close-white" @onclick="CerrarModal"></button>
+            <div class="modal-content shadow-sm">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-semibold">@(categoriaActual.CategoriaId == 0 ? "Nueva Categoría" : "Editar Categoría")</h5>
+                    <button type="button" class="btn-close btn-close" @onclick="CerrarModal"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label small text-secondary">Nombre *</label>
-                        <input type="text" class="form-control bg-dark border-secondary text-light" @bind="categoriaActual.Nombre" />
+                        <label class="form-label">Nombre *</label>
+                        <input type="text" class="form-control" @bind="categoriaActual.Nombre" />
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small text-secondary">Descripción</label>
-                        <textarea class="form-control bg-dark border-secondary text-light" rows="3" @bind="categoriaActual.Descripcion"></textarea>
+                        <label class="form-label">Descripción</label>
+                        <textarea class="form-control" rows="3" @bind="categoriaActual.Descripcion"></textarea>
                     </div>
                     <div class="row g-2">
                         <div class="col-md-6">
-                            <label class="form-label small text-secondary">Fecha de registro</label>
-                            <input type="date" class="form-control bg-dark border-secondary text-light" @bind="categoriaActual.FechaRegistro" />
+                            <label class="form-label">Fecha de registro</label>
+                            <input type="date" class="form-control" @bind="categoriaActual.FechaRegistro" />
                         </div>
                         <div class="col-md-6 d-flex align-items-end">
                             <div class="form-check mb-2">
@@ -126,9 +126,9 @@ else
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer border-secondary">
+                <div class="modal-footer">
                     <button class="btn btn-outline-secondary" @onclick="CerrarModal">Cancelar</button>
-                    <button class="btn btn-warning text-dark fw-semibold" @onclick="GuardarAsync">Guardar</button>
+                    <button class="btn btn-primary" @onclick="GuardarAsync">Guardar</button>
                 </div>
             </div>
         </div>

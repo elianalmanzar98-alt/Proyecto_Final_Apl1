@@ -13,4 +13,8 @@
     <ProjectReference Include="..\RegistroInventario.Shared\RegistroInventario.Shared.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Blazor-ApexCharts" Version="8.0.0" />
+  </ItemGroup>
+
 </Project>

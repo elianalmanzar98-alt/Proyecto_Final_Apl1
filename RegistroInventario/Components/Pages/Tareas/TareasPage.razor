@@ -20,16 +20,16 @@
     </div>
 }
 
-<div class="card bg-black border-warning mb-4">
-    <div class="card-header border-warning text-warning fw-bold">Nueva Tarea / Alerta de Caducidad</div>
+<div class="card bg-white border-0 shadow-sm mb-4">
+    <div class="card-header bg-white border-bottom fw-semibold text-dark">Nueva Tarea / Alerta de Caducidad</div>
     <div class="card-body row g-2 align-items-end">
         <div class="col-md-4">
-            <label class="form-label small text-secondary">Título de tarea</label>
-            <input class="form-control bg-dark border-secondary" @bind="Nueva.Titulo" placeholder="Ej: Revisión de vencimientos lote" />
+            <label class="form-label">Título de tarea</label>
+            <input class="form-control" @bind="Nueva.Titulo" placeholder="Ej: Revisión de vencimientos lote" />
         </div>
         <div class="col-md-3">
-            <label class="form-label small text-secondary">Producto vinculado (opcional)</label>
-            <select class="form-select bg-dark border-secondary" @bind="Nueva.ProductoId">
+            <label class="form-label">Producto vinculado (opcional)</label>
+            <select class="form-select" @bind="Nueva.ProductoId">
                 <option value="">-- General --</option>
                 @foreach (var p in Productos)
                 {
@@ -38,32 +38,32 @@
             </select>
         </div>
         <div class="col-md-2">
-            <label class="form-label small text-secondary">Fecha</label>
-            <input type="date" class="form-control bg-dark border-secondary" @bind="Nueva.FechaProgramada" />
+            <label class="form-label">Fecha</label>
+            <input type="date" class="form-control" @bind="Nueva.FechaProgramada" />
         </div>
         <div class="col-md-2">
-            <label class="form-label small text-secondary">Prioridad</label>
-            <select class="form-select bg-dark border-secondary" @bind="Nueva.Prioridad">
+            <label class="form-label">Prioridad</label>
+            <select class="form-select" @bind="Nueva.Prioridad">
                 <option value="Pendiente">Pendiente</option>
                 <option value="Alerta Próxima">Alerta Próxima</option>
                 <option value="Alerta Máximo">Alerta Máximo</option>
             </select>
         </div>
         <div class="col-md-1">
-            <button class="btn btn-warning w-100 fw-semibold" @onclick="GuardarAsync">+</button>
+            <button class="btn btn-primary w-100" @onclick="GuardarAsync">+</button>
         </div>
     </div>
 </div>
 
-<div class="card bg-black border-secondary mb-3">
+<div class="card bg-white border-0 shadow-sm mb-3">
     <div class="card-body row g-2 align-items-end">
         <div class="col-md-5">
-            <label class="form-label small text-secondary">Buscar</label>
-            <input class="form-control bg-dark border-secondary" @bind="Filtro" @bind:event="oninput" placeholder="Título o producto..." />
+            <label class="form-label">Buscar</label>
+            <input class="form-control" @bind="Filtro" @bind:event="oninput" placeholder="Título o producto..." />
         </div>
         <div class="col-md-3">
-            <label class="form-label small text-secondary">Prioridad</label>
-            <select class="form-select bg-dark border-secondary" @bind="FiltroPrioridad">
+            <label class="form-label">Prioridad</label>
+            <select class="form-select" @bind="FiltroPrioridad">
                 <option value="Todas">Todas</option>
                 <option value="Pendiente">Pendiente</option>
                 <option value="Alerta Próxima">Alerta Próxima</option>
@@ -71,15 +71,15 @@
             </select>
         </div>
         <div class="col-md-2">
-            <label class="form-label small text-secondary">Estado</label>
-            <select class="form-select bg-dark border-secondary" @bind="FiltroEstado">
+            <label class="form-label">Estado</label>
+            <select class="form-select" @bind="FiltroEstado">
                 <option value="Todas">Todas</option>
                 <option value="Pendientes">Pendientes</option>
                 <option value="Completadas">Completadas</option>
             </select>
         </div>
         <div class="col-md-2">
-            <button class="btn btn-outline-warning w-100" @onclick="CargarAsync">Filtrar</button>
+            <button class="btn btn-primary w-100" @onclick="CargarAsync">Filtrar</button>
         </div>
     </div>
 </div>
@@ -93,7 +93,7 @@ else
     <div class="list-group">
         @foreach (var t in Lista)
         {
-            <div class="list-group-item bg-black text-light border-secondary d-flex justify-content-between align-items-center">
+            <div class="list-group-item d-flex justify-content-between align-items-center border-bottom">
                 <div class="d-flex align-items-center gap-3">
                     <input type="checkbox" class="form-check-input" checked="@t.Completada" @onchange="() => ToggleAsync(t.TareaCaducidadId)" />
                     <div>

@@ -5,6 +5,11 @@ window.inventarioSignalR = (() => {
     let starting = false;
     let disposed = false;
 
+    function notifyConnectionState(isConnected) {
+        dotNetReference?.invokeMethodAsync("OnConnectionStateChanged", isConnected)
+            .catch(error => console.error("No se pudo actualizar el estado de SignalR.", error));
+    }
+
     function scheduleReconnect() {
         if (disposed || reconnectTimer) {
             return;
@@ -25,8 +30,10 @@ window.inventarioSignalR = (() => {
         starting = true;
         try {
             await connection.start();
+            notifyConnectionState(true);
             console.info("Conexión SignalR de inventario establecida.");
         } catch (error) {
+            notifyConnectionState(false);
             console.error("No se pudo conectar con el Hub de inventario.", error);
             scheduleReconnect();
         } finally {
@@ -67,14 +74,17 @@ window.inventarioSignalR = (() => {
             });
 
             connection.onreconnecting(error => {
+                notifyConnectionState(false);
                 console.warn("Se perdió la conexión con el Hub de inventario; intentando reconectar.", error);
             });
 
             connection.onreconnected(() => {
+                notifyConnectionState(true);
                 console.info("Conexión con el Hub de inventario restablecida.");
             });
 
             connection.onclose(error => {
+                notifyConnectionState(false);
                 if (error) {
                     console.error("La conexión con el Hub de inventario se cerró.", error);
                 }

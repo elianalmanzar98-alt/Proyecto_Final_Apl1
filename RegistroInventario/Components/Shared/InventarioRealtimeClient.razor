@@ -19,6 +19,10 @@
     public Task OnStockActualizado(StockActualizado actualizacion) =>
         Notifier.NotificarStockActualizadoAsync(actualizacion);
 
+    [JSInvokable]
+    public Task OnConnectionStateChanged(bool conectado) =>
+        Notifier.NotificarEstadoSignalRAsync(conectado);
+
     public async ValueTask DisposeAsync()
     {
         if (_reference is null)

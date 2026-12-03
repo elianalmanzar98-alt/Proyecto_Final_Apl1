@@ -74,7 +74,7 @@
             <input type="date" class="form-control" @bind="fechaHasta" />
         </div>
         <div class="col-md-3 d-flex gap-1">
-            <button class="btn btn-outline-primary w-100" @onclick="CargarAsync">Filtrar</button>
+            <button class="btn btn-primary w-100" @onclick="CargarAsync">Filtrar</button>
             <button class="btn btn-outline-secondary" @onclick="LimpiarFiltrosAsync">Limpiar</button>
         </div>
     </div>
@@ -87,8 +87,8 @@
 else
 {
     <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle">
-            <thead class="table-dark">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
                 <tr>
                     <th>Código</th>
                     <th>Producto</th>
@@ -134,8 +134,8 @@ else
                                 </span>
                             </td>
                             <td class="text-end">
-                                <button class="btn btn-sm btn-warning me-1" @onclick="() => Editar(item)">Editar</button>
-                                <button class="btn btn-sm btn-danger" @onclick="() => EliminarAsync(item.ProductoId)">Eliminar</button>
+                                <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => Editar(item)">Editar</button>
+                                <button class="btn btn-sm btn-outline-danger" @onclick="() => EliminarAsync(item.ProductoId)">Eliminar</button>
                             </td>
                         </tr>
                     }
@@ -165,7 +165,16 @@ else
                     </div>
                     <div class="col-md-3">
                         <label class="form-label">Unidad de medida *</label>
-                        <input type="text" class="form-control" placeholder="Ej. Unidad, Caja, Lb" @bind="productoActual.UnidadMedida" />
+                        <select class="form-select" @bind="productoActual.UnidadMedida">
+                            @if (UnidadMedidaAnterior)
+                            {
+                                <option value="@productoActual.UnidadMedida">@productoActual.UnidadMedida (actual)</option>
+                            }
+                            @foreach (var unidad in UnidadesMedida)
+                            {
+                                <option value="@unidad.Valor">@unidad.Etiqueta</option>
+                            }
+                        </select>
                     </div>
 
                     <div class="col-md-4">
@@ -201,19 +210,45 @@ else
 
                     <div class="col-md-3">
                         <label class="form-label">Precio compra *</label>
-                        <input type="number" step="0.01" class="form-control" @bind="productoActual.PrecioCompra" />
+                        <div class="input-group">
+                            <span class="input-group-text">RD$</span>
+                            <input type="number" min="0.01" step="0.01" class="form-control"
+                                   @bind="productoActual.PrecioCompra" @bind:event="oninput" />
+                        </div>
                     </div>
                     <div class="col-md-3">
                         <label class="form-label">Precio venta *</label>
-                        <input type="number" step="0.01" class="form-control" @bind="productoActual.PrecioVenta" />
+                        <div class="input-group">
+                            <span class="input-group-text">RD$</span>
+                            <input type="number" min="0.01" step="0.01" class="form-control"
+                                   @bind="productoActual.PrecioVenta" @bind:event="oninput" />
+                        </div>
                     </div>
                     <div class="col-md-3">
                         <label class="form-label">Stock actual</label>
-                        <input type="number" step="0.01" class="form-control" @bind="productoActual.StockActual" />
+                        <input type="number" min="0" step="1" class="form-control" @bind="productoActual.StockActual" />
                     </div>
                     <div class="col-md-3">
                         <label class="form-label">Stock mínimo</label>
-                        <input type="number" step="0.01" class="form-control" @bind="productoActual.StockMinimo" />
+                        <input type="number" min="0" step="1" class="form-control" @bind="productoActual.StockMinimo" />
+                    </div>
+
+                    <div class="col-12">
+                        @if (PrecioVentaMenorQueCompra)
+                        {
+                            <div class="alert alert-warning py-2 mb-0" role="status">
+                                El precio de venta no puede ser menor que el precio de compra.
+                                Pérdida: RD$ @Math.Abs(MargenGanancia).ToString("N2")
+                            </div>
+                        }
+                        else if (productoActual.PrecioCompra > 0 && productoActual.PrecioVenta > 0 && MargenGanancia == 0)
+                        {
+                            <div class="small text-secondary" role="status">No hay margen de ganancia.</div>
+                        }
+                        else if (productoActual.PrecioCompra > 0 && productoActual.PrecioVenta > 0)
+                        {
+                            <div class="small text-success" role="status">Margen de ganancia: RD$ @MargenGanancia.ToString("N2")</div>
+                        }
                     </div>
 
                     <div class="col-md-4">
@@ -224,9 +259,27 @@ else
                         <label class="form-label">Fecha vencimiento</label>
                         <input type="date" class="form-control" @bind="productoActual.FechaVencimiento" />
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-8">
                         <label class="form-label">URL Imagen</label>
-                        <input type="text" class="form-control" @bind="productoActual.ImagenUrl" />
+                        <input type="url" class="form-control" @bind="productoActual.ImagenUrl"
+                               @bind:event="oninput" @bind:after="RestablecerVistaPrevia"
+                               placeholder="https://..." />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label d-block">Vista previa</label>
+                        @if (ImagenPreviewFallida || string.IsNullOrWhiteSpace(productoActual.ImagenUrl))
+                        {
+                            <div class="d-flex align-items-center justify-content-center rounded border bg-light text-secondary small"
+                                 style="width:60px;height:60px" role="img" aria-label="Vista previa no disponible">
+                                Sin imagen
+                            </div>
+                        }
+                        else
+                        {
+                            <img src="@productoActual.ImagenUrl" alt="Vista previa de @productoActual.Nombre"
+                                 width="60" height="60" class="rounded border object-fit-cover"
+                                 @onerror="MarcarImagenPreviewFallida" />
+                        }
                     </div>
 
                     <div class="col-12">
@@ -238,7 +291,7 @@ else
                 </div>
                 <div class="modal-footer">
                     <button class="btn btn-secondary" @onclick="CerrarModal">Cancelar</button>
-                    <button class="btn btn-primary" @onclick="GuardarAsync">Guardar</button>
+                    <button class="btn btn-primary" disabled="@PrecioVentaMenorQueCompra" @onclick="GuardarAsync">Guardar</button>
                 </div>
             </div>
         </div>
@@ -264,6 +317,27 @@ else
     private bool mostrarModal;
     private string? mensaje;
     private bool exito;
+    private bool ImagenPreviewFallida;
+
+    private static readonly (string Valor, string Etiqueta)[] UnidadesMedida =
+    [
+        ("Unidad", "Unidad (ud)"),
+        ("Paquete / Caja", "Paquete / Caja"),
+        ("Botella", "Botella"),
+        ("Litro (L)", "Litro (L)"),
+        ("Mililitro (ml)", "Mililitro (ml)"),
+        ("Kilogramo (kg)", "Kilogramo (kg)"),
+        ("Libra (lb)", "Libra (lb)"),
+        ("Gramo (g)", "Gramo (g)"),
+        ("Onza (oz)", "Onza (oz)")
+    ];
+
+    private bool UnidadMedidaAnterior =>
+        !string.IsNullOrWhiteSpace(productoActual.UnidadMedida) &&
+        !UnidadesMedida.Any(unidad => string.Equals(unidad.Valor, productoActual.UnidadMedida, StringComparison.OrdinalIgnoreCase));
+
+    private decimal MargenGanancia => productoActual.PrecioVenta - productoActual.PrecioCompra;
+    private bool PrecioVentaMenorQueCompra => productoActual.PrecioVenta < productoActual.PrecioCompra;
 
     protected override async Task OnInitializedAsync()
     {
@@ -377,6 +451,7 @@ else
 
     private void AbrirNuevo()
     {
+        ImagenPreviewFallida = false;
         productoActual = new Producto
         {
             FechaIngreso = DateTime.Today,
@@ -390,6 +465,7 @@ else
 
     private void Editar(Producto item)
     {
+        ImagenPreviewFallida = false;
         productoActual = new Producto
         {
             ProductoId = item.ProductoId,
@@ -413,8 +489,19 @@ else
 
     private void CerrarModal() => mostrarModal = false;
 
+    private void RestablecerVistaPrevia() => ImagenPreviewFallida = false;
+
+    private void MarcarImagenPreviewFallida() => ImagenPreviewFallida = true;
+
     private async Task GuardarAsync()
     {
+        if (PrecioVentaMenorQueCompra)
+        {
+            exito = false;
+            mensaje = "Producto - Precio de venta: No puede ser menor que el precio de compra.";
+            return;
+        }
+
         var resultado = await ProductoService.GuardarAsync(productoActual);
         exito = resultado.Exito;
         mensaje = resultado.Mensaje;

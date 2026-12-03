@@ -11,7 +11,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h3 class="fw-bold mb-0">Informes de Baja de Inventario</h3>
-    <button class="btn btn-warning text-dark fw-semibold" @onclick="AbrirNuevo">Nuevo Informe</button>
+    <button class="btn btn-primary" @onclick="AbrirNuevo">Nuevo Informe</button>
 </div>
 
 @if (!string.IsNullOrWhiteSpace(mensaje))
@@ -22,15 +22,15 @@
     </div>
 }
 
-<div class="card bg-black border-warning mb-3">
+<div class="card bg-white border-0 shadow-sm mb-3">
     <div class="card-body row g-2 align-items-end">
         <div class="col-md-3">
-            <label class="form-label small text-secondary">Buscar</label>
-            <input type="text" class="form-control bg-dark border-secondary text-light" placeholder="Número, responsable, producto..." @bind="filtro" @bind:event="oninput" />
+            <label class="form-label">Buscar</label>
+            <input type="text" class="form-control" placeholder="Número, responsable, producto..." @bind="filtro" @bind:event="oninput" />
         </div>
         <div class="col-md-2">
-            <label class="form-label small text-secondary">Motivo</label>
-            <select class="form-select bg-dark border-secondary text-light" @bind="motivoFiltro">
+            <label class="form-label">Motivo</label>
+            <select class="form-select" @bind="motivoFiltro">
                 <option value="Todos">Todos</option>
                 <option value="Dañado">Dañado</option>
                 <option value="Vencido">Vencido</option>
@@ -39,8 +39,8 @@
             </select>
         </div>
         <div class="col-md-3">
-            <label class="form-label small text-secondary">Producto</label>
-            <select class="form-select bg-dark border-secondary text-light" @bind="productoFiltro">
+            <label class="form-label">Producto</label>
+            <select class="form-select" @bind="productoFiltro">
                 <option value="0">Todos</option>
                 @foreach (var prod in productos)
                 {
@@ -49,15 +49,15 @@
             </select>
         </div>
         <div class="col-md-2">
-            <label class="form-label small text-secondary">Desde</label>
-            <input type="date" class="form-control bg-dark border-secondary text-light" @bind="fechaDesde" />
+            <label class="form-label">Desde</label>
+            <input type="date" class="form-control" @bind="fechaDesde" />
         </div>
         <div class="col-md-2">
-            <label class="form-label small text-secondary">Hasta</label>
-            <input type="date" class="form-control bg-dark border-secondary text-light" @bind="fechaHasta" />
+            <label class="form-label">Hasta</label>
+            <input type="date" class="form-control" @bind="fechaHasta" />
         </div>
         <div class="col-12 d-flex justify-content-end gap-2 mt-2">
-            <button class="btn btn-outline-warning" @onclick="CargarAsync">Filtrar</button>
+            <button class="btn btn-primary" @onclick="CargarAsync">Filtrar</button>
             <button class="btn btn-outline-secondary" @onclick="LimpiarFiltrosAsync">Limpiar</button>
         </div>
     </div>
@@ -70,9 +70,9 @@
 else
 {
     <div class="table-responsive">
-        <table class="table table-dark table-striped table-hover align-middle border-secondary">
+        <table class="table table-hover align-middle">
             <thead>
-                <tr class="text-warning">
+                <tr class="table-light">
                     <th>Número</th>
                     <th>Fecha</th>
                     <th>Producto</th>
@@ -99,7 +99,7 @@ else
                             <td class="text-end fw-semibold">@item.CantidadAfectada</td>
                             <td>@item.Responsable</td>
                             <td class="text-end">
-                                <button class="btn btn-sm btn-warning text-dark fw-semibold me-1" @onclick="() => Editar(item)">Editar</button>
+                                <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => Editar(item)">Editar</button>
                                 <button class="btn btn-sm btn-outline-danger" @onclick="() => EliminarAsync(item.InformeBajaId)">Eliminar</button>
                             </td>
                         </tr>
@@ -114,23 +114,23 @@ else
 {
     <div class="modal fade show d-block" tabindex="-1">
         <div class="modal-dialog modal-lg">
-            <div class="modal-content bg-black text-light border border-warning">
-                <div class="modal-header border-warning">
-                    <h5 class="modal-title text-warning fw-bold">@(informeActual.InformeBajaId == 0 ? "Nuevo Informe de Baja" : $"Editar Informe {informeActual.NumeroInforme}")</h5>
-                    <button type="button" class="btn-close btn-close-white" @onclick="CerrarModal"></button>
+            <div class="modal-content shadow-sm">
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-semibold">@(informeActual.InformeBajaId == 0 ? "Nuevo Informe de Baja" : $"Editar Informe {informeActual.NumeroInforme}")</h5>
+                    <button type="button" class="btn-close btn-close" @onclick="CerrarModal"></button>
                 </div>
                 <div class="modal-body row g-3">
                     <div class="col-md-4">
-                        <label class="form-label small text-secondary">Número de informe *</label>
-                        <input type="text" class="form-control bg-dark border-secondary text-light" @bind="informeActual.NumeroInforme" />
+                        <label class="form-label">Número de informe *</label>
+                        <input type="text" class="form-control" @bind="informeActual.NumeroInforme" />
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small text-secondary">Fecha de baja *</label>
-                        <input type="date" class="form-control bg-dark border-secondary text-light" @bind="informeActual.FechaBaja" />
+                        <label class="form-label">Fecha de baja *</label>
+                        <input type="date" class="form-control" @bind="informeActual.FechaBaja" />
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small text-secondary">Motivo *</label>
-                        <select class="form-select bg-dark border-secondary text-light" @bind="informeActual.Motivo">
+                        <label class="form-label">Motivo *</label>
+                        <select class="form-select" @bind="informeActual.Motivo">
                             <option value="Dañado">Dañado</option>
                             <option value="Vencido">Vencido</option>
                             <option value="Pérdida">Pérdida</option>
@@ -138,8 +138,8 @@ else
                         </select>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label small text-secondary">Producto *</label>
-                        <select class="form-select bg-dark border-secondary text-light" @bind="informeActual.ProductoId">
+                        <label class="form-label">Producto *</label>
+                        <select class="form-select" @bind="informeActual.ProductoId">
                             <option value="0">-- Seleccione --</option>
                             @foreach (var prod in productos)
                             {
@@ -148,21 +148,21 @@ else
                         </select>
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label small text-secondary">Cantidad afectada *</label>
-                        <input type="number" step="0.01" class="form-control bg-dark border-secondary text-light" @bind="informeActual.CantidadAfectada" />
+                        <label class="form-label">Cantidad afectada *</label>
+                        <input type="number" step="0.01" class="form-control" @bind="informeActual.CantidadAfectada" />
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label small text-secondary">Responsable *</label>
-                        <input type="text" class="form-control bg-dark border-secondary text-light" @bind="informeActual.Responsable" />
+                        <label class="form-label">Responsable *</label>
+                        <input type="text" class="form-control" @bind="informeActual.Responsable" />
                     </div>
                     <div class="col-12">
-                        <label class="form-label small text-secondary">Observaciones</label>
-                        <textarea class="form-control bg-dark border-secondary text-light" rows="2" @bind="informeActual.Observaciones"></textarea>
+                        <label class="form-label">Observaciones</label>
+                        <textarea class="form-control" rows="2" @bind="informeActual.Observaciones"></textarea>
                     </div>
                 </div>
-                <div class="modal-footer border-secondary">
+                <div class="modal-footer">
                     <button class="btn btn-outline-secondary" @onclick="CerrarModal">Cancelar</button>
-                    <button class="btn btn-warning text-dark fw-semibold" @onclick="GuardarAsync">Guardar Informe</button>
+                    <button class="btn btn-primary" @onclick="GuardarAsync">Guardar Informe</button>
                 </div>
             </div>
         </div>

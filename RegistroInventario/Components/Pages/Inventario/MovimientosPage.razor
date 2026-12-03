@@ -11,15 +11,15 @@
     <h3 class="fw-bold mb-0">Kardex / Movimientos de Inventario</h3>
 </div>
 
-<div class="card bg-black border-warning mb-3">
+<div class="card bg-white border-0 shadow-sm mb-3">
     <div class="card-body row g-2 align-items-end">
         <div class="col-md-3">
-            <label class="form-label small text-secondary">Buscar</label>
-            <input type="text" class="form-control bg-dark border-secondary text-light" placeholder="Documento, responsable, producto..." @bind="filtro" @bind:event="oninput" />
+            <label class="form-label">Buscar</label>
+            <input type="text" class="form-control" placeholder="Documento, responsable, producto..." @bind="filtro" @bind:event="oninput" />
         </div>
         <div class="col-md-2">
-            <label class="form-label small text-secondary">Tipo</label>
-            <select class="form-select bg-dark border-secondary text-light" @bind="tipoFiltro">
+            <label class="form-label">Tipo</label>
+            <select class="form-select" @bind="tipoFiltro">
                 <option value="Todos">Todos</option>
                 <option value="Entrada">Entrada</option>
                 <option value="Salida">Salida</option>
@@ -27,8 +27,8 @@
             </select>
         </div>
         <div class="col-md-3">
-            <label class="form-label small text-secondary">Producto</label>
-            <select class="form-select bg-dark border-secondary text-light" @bind="productoFiltro">
+            <label class="form-label">Producto</label>
+            <select class="form-select" @bind="productoFiltro">
                 <option value="0">Todos</option>
                 @foreach (var prod in productos)
                 {
@@ -37,15 +37,15 @@
             </select>
         </div>
         <div class="col-md-2">
-            <label class="form-label small text-secondary">Desde</label>
-            <input type="date" class="form-control bg-dark border-secondary text-light" @bind="fechaDesde" />
+            <label class="form-label">Desde</label>
+            <input type="date" class="form-control" @bind="fechaDesde" />
         </div>
         <div class="col-md-2">
-            <label class="form-label small text-secondary">Hasta</label>
-            <input type="date" class="form-control bg-dark border-secondary text-light" @bind="fechaHasta" />
+            <label class="form-label">Hasta</label>
+            <input type="date" class="form-control" @bind="fechaHasta" />
         </div>
         <div class="col-12 d-flex justify-content-end gap-2 mt-2">
-            <button class="btn btn-outline-warning" @onclick="CargarAsync">Filtrar</button>
+            <button class="btn btn-primary" @onclick="CargarAsync">Filtrar</button>
             <button class="btn btn-outline-secondary" @onclick="LimpiarFiltrosAsync">Limpiar</button>
         </div>
     </div>
@@ -58,9 +58,9 @@
 else
 {
     <div class="table-responsive">
-        <table class="table table-dark table-striped table-hover align-middle border-secondary">
+        <table class="table table-hover align-middle">
             <thead>
-                <tr class="text-warning">
+                <tr class="table-light">
                     <th>Fecha</th>
                     <th>Tipo</th>
                     <th>Documento</th>

@@ -7,12 +7,12 @@
 <div class="container-fluid min-vh-100 bg-white text-dark">
     <InventarioRealtimeClient />
     <div class="row min-vh-100">
-        <aside class="col-12 col-md-4 col-lg-3 col-xl-2 border-end bg-light p-0">
+        <aside class="col-12 col-md-4 col-lg-3 col-xl-2 border-end bg-light p-0 d-print-none">
             <NavMenu />
         </aside>
 
         <main class="col-12 col-md-8 col-lg-9 col-xl-10 d-flex flex-column px-0">
-            <header class="d-flex justify-content-end align-items-center gap-3 border-bottom bg-white px-3 py-2">
+            <header class="d-flex justify-content-end align-items-center gap-3 border-bottom bg-white px-3 py-2 d-print-none">
                 @if (SesionService.EstaAutenticado)
                 {
                     <span class="small text-secondary">
