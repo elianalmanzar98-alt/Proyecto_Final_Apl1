@@ -1,96 +1,111 @@
-﻿@page "/categorias"
+@page "/categorias"
+@page "/categorias/{Id:int}"
 @using GoldCrew.Services
 @using static GoldCrew.Data.Models.Usuario
 @inject ICategoriaService Servicio
+@inject NavigationManager Nav
 @inject IJSRuntime JS
 
-<div class="card">
-    <div class="card-header"><h5 class="mb-0">Categorías</h5></div>
-    <div class="card-body">
-        <p class="text-muted">Administre las categorías de productos del inventario.</p>
+<EditForm Model="modelo" OnValidSubmit="Guardar" Context="formContext">
+    <DataAnnotationsValidator />
+    <div class="card shadow-sm">
+        <div class="card-header"><h5 class="mb-0">Registro de Categorías</h5></div>
 
-        @if (!string.IsNullOrEmpty(mensaje)) { <div class="alert alert-success">@mensaje</div> }
-        @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger">@error</div> }
+        <div class="card-body">
+            @if (!string.IsNullOrEmpty(mensaje)) { <div class="alert alert-success">@mensaje</div> }
+            @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger">@error</div> }
+            <ValidationSummary class="text-danger" />
 
-        <div class="row g-2 mb-4 align-items-center">
-            <div class="col-md-4">
-                <input class="form-control" @bind="texto" placeholder="Nombre o descripción" />
+            <div class="mb-3">
+                <label class="form-label fw-bold">Categoría Id</label>
+                <div class="input-group">
+                    <InputNumber class="form-control" @bind-Value="idBusqueda" />
+                    <button type="button" class="btn btn-outline-primary" @onclick="BuscarPorId">Buscar</button>
+                </div>
             </div>
-            <div class="col-auto form-check ms-2">
-                <input class="form-check-input" type="checkbox" id="inactivas" @bind="incluirInactivas" />
-                <label class="form-check-label" for="inactivas">Incluir inactivas</label>
-            </div>
-            <div class="col-auto">
-                <button class="btn btn-primary" @onclick="Cargar">Buscar</button>
-                <a class="btn btn-outline-secondary" href="reportes/categorias">Ver reporte</a>
-            </div>
+
+            <fieldset disabled="@(!puedeEditar)">
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Nombre</label>
+                    <InputText class="form-control" @bind-Value="modelo.Nombre" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Descripción</label>
+                    <InputText class="form-control" @bind-Value="modelo.Descripcion" />
+                </div>
+            </fieldset>
         </div>
 
-        <AuthorizeView Roles="Administrador,Almacenista">
-            <EditForm Model="modelo" OnValidSubmit="Guardar" class="mb-4" Context="formContext">
-                <DataAnnotationsValidator />
-                <ValidationSummary class="text-danger" />
-                <h6>@(modelo.Id == 0 ? "Nueva categoría" : "Editar categoría")</h6>
-                <div class="row g-2">
-                    <div class="col-md-4">
-                        <label class="form-label">Nombre</label>
-                        <InputText class="form-control" @bind-Value="modelo.Nombre" />
-                    </div>
-                    <div class="col-md-5">
-                        <label class="form-label">Descripción</label>
-                        <InputText class="form-control" @bind-Value="modelo.Descripcion" />
-                    </div>
-                    <div class="col-md-3 d-flex align-items-end gap-2">
-                        <button type="submit" class="btn btn-success">Guardar</button>
-                        <button type="button" class="btn btn-secondary" @onclick="Nuevo">Cancelar</button>
-                    </div>
-                </div>
-            </EditForm>
-        </AuthorizeView>
-
-        <table class="table table-striped">
-            <thead>
-                <tr><th>Id</th><th>Nombre</th><th>Descripción</th><th>Estado</th><th>Acciones</th></tr>
-            </thead>
-            <tbody>
-            @foreach (var c in lista)
+        <div class="card-footer d-flex justify-content-center gap-2">
+            <button type="button" class="btn btn-secondary" @onclick='() => Nav.NavigateTo("/categorias/consulta")'>Consulta</button>
+            @if (puedeEditar)
             {
-                <tr>
-                    <td>@c.Id</td><td>@c.Nombre</td><td>@c.Descripcion</td>
-                    <td>@(c.Activo ? "Activa" : "Inactiva")</td>
-                    <td>
-                        <AuthorizeView Roles="Administrador,Almacenista">
-                            @if (c.Activo)
-                            {
-                                <button class="btn btn-primary btn-sm" @onclick="() => Editar(c)">Modificar</button>
-                                <button class="btn btn-danger btn-sm" @onclick="() => Eliminar(c)">Eliminar</button>
-                            }
-                        </AuthorizeView>
-                    </td>
-                </tr>
+                <button type="button" class="btn btn-outline-primary" @onclick="Nuevo">Nuevo</button>
+                <button type="submit" class="btn btn-outline-success">Guardar</button>
+                <button type="button" class="btn btn-outline-danger" @onclick="Eliminar">Eliminar</button>
             }
-            </tbody>
-        </table>
-        <p><strong>Cantidad de categorías:</strong> @lista.Count</p>
+        </div>
     </div>
-</div>
+</EditForm>
 
 @code {
-    private List<Categoria> lista = new();
+    [Parameter] public int? Id { get; set; }
+    [CascadingParameter] private Task<AuthenticationState>? AuthState { get; set; }
+
     private Categoria modelo = new();
-    private string? texto, mensaje, error;
-    private bool incluirInactivas;
+    private int idBusqueda;
+    private bool puedeEditar;
+    private string? mensaje, error;
 
-    protected override async Task OnInitializedAsync() => await Cargar();
-
-    private async Task Cargar() => lista = await Servicio.ListarAsync(texto, incluirInactivas);
-
-    private void Nuevo() { modelo = new(); error = null; }
-
-    private void Editar(Categoria c)
+    protected override async Task OnInitializedAsync()
     {
-        modelo = new Categoria { Id = c.Id, Nombre = c.Nombre, Descripcion = c.Descripcion };
+        if (AuthState is not null)
+        {
+            var u = (await AuthState).User;
+            puedeEditar = u.IsInRole("Administrador") || u.IsInRole("Almacenista");
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id is > 0 && Id != modelo.Id) await Cargar(Id.Value);
+    }
+
+    private async Task BuscarPorId()
+    {
         mensaje = error = null;
+        if (idBusqueda <= 0)
+        {
+            error = "Error de validacion en el apartado de Categorias: el campo 'Categoria Id' debe ser mayor que cero para buscar.";
+            return;
+        }
+        await Cargar(idBusqueda);
+    }
+
+    private async Task Cargar(int id)
+    {
+        mensaje = error = null;
+        var c = await Servicio.ObtenerAsync(id);
+        if (c is null)
+        {
+            error = $"Error en el apartado de Categorias: no existe una categoria con el Id {id}.";
+            return;
+        }
+        if (!c.Activo)
+        {
+            error = $"Error en el apartado de Categorias: la categoria '{c.Nombre}' esta inactiva.";
+            return;
+        }
+        modelo = new Categoria { Id = c.Id, Nombre = c.Nombre, Descripcion = c.Descripcion };
+        idBusqueda = c.Id;
+    }
+
+    private void Nuevo()
+    {
+        modelo = new();
+        idBusqueda = 0;
+        mensaje = error = null;
+        if (Id is not null) Nav.NavigateTo("/categorias");
     }
 
     private async Task Guardar()
@@ -98,20 +113,31 @@
         mensaje = error = null;
         try
         {
-            if (modelo.Id == 0) { await Servicio.CrearAsync(modelo); mensaje = "Categoría creada con éxito."; }
-            else { await Servicio.ActualizarAsync(modelo); mensaje = "Categoría actualizada con éxito."; }
-            Nuevo();
-            await Cargar();
+            var nuevo = modelo.Id == 0;
+            var guardada = nuevo ? await Servicio.CrearAsync(modelo) : await Servicio.ActualizarAsync(modelo);
+            modelo = new Categoria { Id = guardada.Id, Nombre = guardada.Nombre, Descripcion = guardada.Descripcion };
+            idBusqueda = guardada.Id;
+            mensaje = nuevo ? "Categoria creada con exito." : "Categoría actualizada con exito.";
         }
         catch (ReglaNegocioException ex) { error = ex.Message; }
-        catch (Exception ex) { error = $"Error inesperado en el apartado de Categorías: {ex.Message}"; }
+        catch (Exception ex) { error = $"Error inesperado en el apartado de Categorias: {ex.Message}"; }
     }
 
-    private async Task Eliminar(Categoria c)
+    private async Task Eliminar()
     {
-        if (!await JS.InvokeAsync<bool>("confirm", $"¿Eliminar la categoría '{c.Nombre}'?")) return;
         mensaje = error = null;
-        try { await Servicio.EliminarAsync(c.Id); mensaje = "Categoría eliminada con éxito."; await Cargar(); }
+        if (modelo.Id == 0)
+        {
+            error = "Error de validacion en el apartado de Categorias: el campo 'Categoria Id' esta vacio; busque o seleccione una categoria antes de eliminar.";
+            return;
+        }
+        if (!await JS.InvokeAsync<bool>("confirm", $"¿Eliminar la categoria '{modelo.Nombre}'?")) return;
+        try
+        {
+            await Servicio.EliminarAsync(modelo.Id);
+            Nuevo();
+            mensaje = "Categoria eliminada con exito.";
+        }
         catch (ReglaNegocioException ex) { error = ex.Message; }
     }
 }

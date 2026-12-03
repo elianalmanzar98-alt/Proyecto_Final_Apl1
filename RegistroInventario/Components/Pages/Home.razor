@@ -1,8 +1,12 @@
-﻿@* Pages/Home.razor *@
 @page "/"
 
-<h1>Bienvenido a GoldCrew</h1>
-<p>Sistema de gestión de inventario y almacén de Gold Club Tenares.</p>
-<AuthorizeView>
-    <p>Sesión iniciada como <strong>@context.User.FindFirst("NombreCompleto")?.Value</strong>.</p>
-</AuthorizeView>
+<div class="card shadow-sm">
+    <div class="card-header"><h5 class="mb-0">Bienvenido a RegistroInventario</h5></div>
+    <div class="card-body">
+        <p class="text-muted">Sistema de gestión de inventario y almacén de Gold Club Tenares.</p>
+        <AuthorizeView>
+            <p>Sesión iniciada como <strong>@context.User.FindFirst("NombreCompleto")?.Value</strong>
+               (@context.User.FindFirst(ClaimTypes.Role)?.Value).</p>
+        </AuthorizeView>
+    </div>
+</div>
