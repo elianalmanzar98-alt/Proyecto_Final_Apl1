@@ -1,31 +1,9 @@
-﻿<!DOCTYPE html>
-<<<<<<< HEAD
-<html lang="es">
-=======
-<html lang="es" data-bs-theme="dark">
-
->>>>>>> origin/fix/bd-y-nuevas-funciones
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
-<<<<<<< HEAD
-    <link rel="stylesheet" href="bootstrap/bootstrap.min.css" />
-    <link rel="stylesheet" href="app.css" />
-    <link rel="stylesheet" href="RegistroInventario.styles.css" />
-    <HeadOutlet @rendermode="ModoRender" />
-</head>
-<body>
-    <Routes @rendermode="ModoRender" />
-    <script src="_content/Blazor-ApexCharts/js/apex-charts.min.js"></script>
-    <script src="_framework/blazor.web.js"></script>
-</body>
-</html>
-
-@code {
-    private static readonly IComponentRenderMode ModoRender = new InteractiveServerRenderMode(prerender: false);
-}
-=======
     <ResourcePreloader />
     <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
     <link rel="stylesheet" href="@Assets["app.css"]" />
@@ -36,11 +14,10 @@
     <title>RegistroInventario</title>
 </head>
 
-<body class="bg-dark text-light">
+<body class="bg-white text-dark">
     <Routes @rendermode="InteractiveServer" />
     <ReconnectModal />
     <script src="@Assets["_framework/blazor.web.js"]"></script>
 </body>
 
 </html>
->>>>>>> origin/fix/bd-y-nuevas-funciones

@@ -1,36 +1,9 @@
-<<<<<<< HEAD
-﻿<div class="nav-item px-3">
-    <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-        <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Inicio
-    </NavLink>
-</div>
-<div class="nav-item px-3">
-    <NavLink class="nav-link" href="categorias">
-        <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Categorías
-    </NavLink>
-</div>
-<div class="nav-item px-3">
-    <NavLink class="nav-link" href="productos">
-        <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Productos
-    </NavLink>
-</div>
-<div class="nav-item px-3">
-    <NavLink class="nav-link" href="reportes/categorias">
-        <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Reporte de categorías
-    </NavLink>
-</div>
-<div class="nav-item px-3">
-    <NavLink class="nav-link" href="reportes/productos">
-        <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Reporte de productos
-    </NavLink>
-</div>
-=======
 ﻿@implements IDisposable
 @using RegistroInventario.Services
 @inject SesionService SesionService
 @inject NavigationManager NavigationManager
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-black border-bottom border-warning px-4 py-2">
+<nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom border-warning px-4 py-2">
     <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-warning" href="/">
         <span class="badge rounded-circle border border-warning text-warning p-2">RI</span>
         <span>RegistroInventario</span>
@@ -51,11 +24,11 @@
                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                     Inventario
                 </a>
-                <ul class="dropdown-menu bg-dark border-warning">
-                    <li><NavLink class="dropdown-item text-light" href="/productos">Catálogo de Productos</NavLink></li>
-                    <li><NavLink class="dropdown-item text-light" href="/ubicaciones-almacen">Ubicación en Almacén</NavLink></li>
-                    <li><NavLink class="dropdown-item text-light" href="/categorias">Categorías</NavLink></li>
-                    <li><NavLink class="dropdown-item text-light" href="/proveedores">Proveedores</NavLink></li>
+                <ul class="dropdown-menu bg-white border-warning">
+                    <li><NavLink class="dropdown-item text-dark" href="/productos">Catálogo de Productos</NavLink></li>
+                    <li><NavLink class="dropdown-item text-dark" href="/ubicaciones-almacen">Ubicación en Almacén</NavLink></li>
+                    <li><NavLink class="dropdown-item text-dark" href="/categorias">Categorías</NavLink></li>
+                    <li><NavLink class="dropdown-item text-dark" href="/proveedores">Proveedores</NavLink></li>
                     <li><hr class="dropdown-divider border-secondary" /></li>
                     <li><NavLink class="dropdown-item text-warning" href="/movimientos-inventario">Historial de Movimientos (Kardex)</NavLink></li>
                 </ul>
@@ -65,11 +38,11 @@
                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                     Documentos
                 </a>
-                <ul class="dropdown-menu bg-dark border-warning">
-                    <li><NavLink class="dropdown-item text-light" href="/ordenes-compra">Órdenes de Compra (Entradas)</NavLink></li>
-                    <li><NavLink class="dropdown-item text-light" href="/notas-despacho">Notas de Despacho (Salidas)</NavLink></li>
-                    <li><NavLink class="dropdown-item text-light" href="/informes-baja">Informes de Baja</NavLink></li>
-                    <li><NavLink class="dropdown-item text-light" href="/reportes-incidentes">Reporte de Incidentes</NavLink></li>
+                <ul class="dropdown-menu bg-white border-warning">
+                    <li><NavLink class="dropdown-item text-dark" href="/ordenes-compra">Órdenes de Compra (Entradas)</NavLink></li>
+                    <li><NavLink class="dropdown-item text-dark" href="/notas-despacho">Notas de Despacho (Salidas)</NavLink></li>
+                    <li><NavLink class="dropdown-item text-dark" href="/informes-baja">Informes de Baja</NavLink></li>
+                    <li><NavLink class="dropdown-item text-dark" href="/reportes-incidentes">Reporte de Incidentes</NavLink></li>
                 </ul>
             </li>
 
@@ -86,7 +59,7 @@
             @if (SesionService.EstaAutenticado)
             {
                 <span class="small text-secondary text-nowrap">
-                    <strong class="text-light">@SesionService.UsuarioActual!.NombreUsuario</strong>
+                    <strong class="text-dark">@SesionService.UsuarioActual!.NombreUsuario</strong>
                     <span class="badge bg-warning text-dark ms-1">@SesionService.UsuarioActual!.Rol</span>
                 </span>
                 <button type="button" class="btn btn-sm btn-outline-warning" @onclick="CerrarSesion">
@@ -123,4 +96,3 @@
         SesionService.OnChange -= OnSesionCambiada;
     }
 }
->>>>>>> origin/fix/bd-y-nuevas-funciones

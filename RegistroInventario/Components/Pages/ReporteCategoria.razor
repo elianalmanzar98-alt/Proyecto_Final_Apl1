@@ -1,7 +1,10 @@
 
 @page "/reportes/categorias"
-@using GoldCrew.Services
-@inject ICategoriaService Servicio
+@rendermode InteractiveServer
+@using RegistroInventario.Models
+@using RegistroInventario.Services
+@using RegistroInventario.Shared.Contracts
+@inject CategoriaService Servicio
 @inject IJSRuntime JS
 
 <h1>Reporte de categorías</h1>
@@ -23,12 +26,11 @@ else
     </table>
 
     <h2>Productos activos por categoría</h2>
-    var maxCantidad = datos.Max(x => x.Cantidad);
     @foreach (var d in datos)
     {
         <div>
             <span>@d.Categoria</span>
-            <progress max="@(maxCantidad > 0 ? maxCantidad : 1)" value="@d.Cantidad"></progress>
+            <progress max="@(MaxCantidad > 0 ? MaxCantidad : 1)" value="@d.Cantidad"></progress>
             <span>@d.Cantidad</span>
         </div>
     }
@@ -36,6 +38,7 @@ else
 
 @code {
     private List<ResumenCategoria>? datos;
+    private int MaxCantidad => datos?.Count > 0 ? datos.Max(x => x.Cantidad) : 0;
     protected override async Task OnInitializedAsync() => datos = await Servicio.ResumenProductosAsync();
     private async Task Imprimir() => await JS.InvokeVoidAsync("print");
 }

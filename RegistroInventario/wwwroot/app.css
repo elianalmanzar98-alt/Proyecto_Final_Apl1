@@ -58,3 +58,22 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+.bg-black,
+.bg-dark {
+    background-color: #ffffff !important;
+}
+
+.text-light {
+    color: #212529 !important;
+}
+
+.table-dark {
+    --bs-table-color: #212529;
+    --bs-table-bg: #ffffff;
+    --bs-table-striped-color: #212529;
+    --bs-table-striped-bg: #f2f2f2;
+    --bs-table-hover-color: #212529;
+    --bs-table-hover-bg: #e9ecef;
+    --bs-table-border-color: #dee2e6;
+}

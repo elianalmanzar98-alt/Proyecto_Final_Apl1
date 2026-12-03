@@ -1,33 +1,3 @@
-<<<<<<< HEAD
-@page "/login"
-@using GoldCrew.Services
-@using GoldCrew.Web.Security
-@using Microsoft.AspNetCore.Authorization
-@attribute [AllowAnonymous]
-@inject IAuthService AuthService
-@inject CustomAuthStateProvider Auth
-@inject NavigationManager Nav
-
-<div class="row justify-content-center mt-5">
-    <div class="col-md-5">
-        <div class="card">
-            <div class="card-header"><h5 class="mb-0">RegistroInventario: Inicio de sesión</h5></div>
-            <div class="card-body">
-                <EditForm Model="modelo" OnValidSubmit="Entrar">
-                    <DataAnnotationsValidator />
-                    <ValidationSummary class="text-danger" />
-                    <div class="mb-3">
-                        <label class="form-label">Usuario</label>
-                        <InputText class="form-control" @bind-Value="modelo.Usuario" />
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Contraseña</label>
-                        <InputText type="password" class="form-control" @bind-Value="modelo.Clave" />
-                    </div>
-                    <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
-                </EditForm>
-                @if (!string.IsNullOrEmpty(error)) { <div class="alert alert-danger mt-3">@error</div> }
-=======
 ﻿@page "/login"
 @rendermode InteractiveServer
 @using RegistroInventario.Models
@@ -40,7 +10,7 @@
 
 <div class="d-flex justify-content-center align-items-center py-5 px-3" style="min-height: 75vh;">
     <div class="card shadow-lg w-100"
-         style="max-width: 420px; background-color: #181a1f; color: #f3f4f6; border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 14px;">
+         style="max-width: 420px; background-color: #ffffff; color: #212529; border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 14px;">
         <div class="card-body p-4 p-sm-5">
             <div class="text-center mb-4">
                 <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-3 fw-bold fs-4"
@@ -74,7 +44,7 @@
                     <InputText @bind-Value="modeloLogin.NombreUsuario"
                                class="form-control"
                                placeholder="Ej. admin"
-                               style="background-color: #232730; color: #f9fafb; border-color: #374151;" />
+                               style="background-color: #ffffff; color: #212529; border-color: #ced4da;" />
                 </div>
 
                 <div class="mb-4">
@@ -83,7 +53,7 @@
                                @bind-Value="modeloLogin.Clave"
                                class="form-control"
                                placeholder="••••••••"
-                               style="background-color: #232730; color: #f9fafb; border-color: #374151;" />
+                               style="background-color: #ffffff; color: #212529; border-color: #ced4da;" />
                 </div>
 
                 <button type="submit"
@@ -97,37 +67,12 @@
             <div class="mt-4 pt-3 text-center small"
                  style="border-top: 1px solid rgba(255, 255, 255, 0.08); color: #9ca3af;">
                 Demo: usuario <strong>admin</strong> / clave <strong>1234</strong>
-                (o cualquier usuario activo de <strong>Usuarios</strong>).
->>>>>>> origin/fix/bd-y-nuevas-funciones
-            </div>
+                (o cualquier usuario activo de <strong>Usuarios</strong>).            </div>
         </div>
     </div>
 </div>
 
 @code {
-<<<<<<< HEAD
-    private LoginModel modelo = new();
-    private string? error;
-
-    private async Task Entrar()
-    {
-        var s = await AuthService.LoginAsync(modelo.Usuario, modelo.Clave);
-        if (s is null)
-        {
-            error = "Inicio de sesion incorrecto. Por favor verifique su usuario y contraseña.";
-            return;
-        }
-        await Auth.IniciarSesionAsync(s);
-        Nav.NavigateTo("/");
-    }
-
-    private class LoginModel
-    {
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "Error en el inicio de sesion: el campo 'Usuario' es obligatorio")]
-        public string Usuario { get; set; } = "";
-        [System.ComponentModel.DataAnnotations.Required(ErrorMessage = "error en el inicio de sesion: el campo 'Contraseña' es obligatorio")]
-        public string Clave { get; set; } = "";
-=======
     private LoginModelo modeloLogin = new();
     private string? mensajeError;
     private bool cargando;
@@ -158,7 +103,5 @@
     private sealed class LoginModelo
     {
         public string NombreUsuario { get; set; } = string.Empty;
-        public string Clave { get; set; } = string.Empty;
->>>>>>> origin/fix/bd-y-nuevas-funciones
-    }
+        public string Clave { get; set; } = string.Empty;    }
 }

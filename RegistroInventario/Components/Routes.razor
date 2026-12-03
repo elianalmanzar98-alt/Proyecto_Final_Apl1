@@ -1,21 +1,17 @@
-﻿<Router AppAssembly="typeof(Program).Assembly">
+﻿@using RegistroInventario.Services
+@inject SesionService SesionService
+
+<Router AppAssembly="typeof(Program).Assembly">
     <Found Context="routeData">
-        <AuthorizeView>
-            <Authorized Context="authState">
-                <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
-            </Authorized>
-            <NotAuthorized Context="authState">
-                @if (routeData.PageType == typeof(RegistroInventario.Components.Pages.Login))
-                {
-                    <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
-                }
-                else
-                {
-                    <RedirectToLogin />
-                }
-            </NotAuthorized>
-            <Authorizing><p>Cargando...</p></Authorizing>
-        </AuthorizeView>
+        @if (SesionService.EstaAutenticado ||
+             routeData.PageType == typeof(RegistroInventario.Components.Pages.Login))
+        {
+            <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+        }
+        else
+        {
+            <RedirectToLogin />
+        }
     </Found>
     <NotFound>
         <LayoutView Layout="typeof(Layout.MainLayout)"><p>Página no encontrada.</p></LayoutView>

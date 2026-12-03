@@ -1,3 +1,7 @@
 <Solution>
   <Project Path="RegistroInventario/RegistroInventario.csproj" />
+  <Project Path="RegistroInventario.Data/RegistroInventario.Data.csproj" />
+  <Project Path="RegistroInventario.Services/RegistroInventario.Services.csproj" />
+  <Project Path="RegistroInventario.Shared/RegistroInventario.Shared.csproj" />
+  <Project Path="RegistroInventario.Tests/RegistroInventario.Tests.csproj" />
 </Solution>
