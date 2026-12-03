@@ -1,9 +1,15 @@
 ﻿<!DOCTYPE html>
+<<<<<<< HEAD
 <html lang="es">
+=======
+<html lang="es" data-bs-theme="dark">
+
+>>>>>>> origin/fix/bd-y-nuevas-funciones
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <base href="/" />
+<<<<<<< HEAD
     <link rel="stylesheet" href="bootstrap/bootstrap.min.css" />
     <link rel="stylesheet" href="app.css" />
     <link rel="stylesheet" href="RegistroInventario.styles.css" />
@@ -19,3 +25,22 @@
 @code {
     private static readonly IComponentRenderMode ModoRender = new InteractiveServerRenderMode(prerender: false);
 }
+=======
+    <ResourcePreloader />
+    <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["RegistroInventario.styles.css"]" />
+    <ImportMap />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <HeadOutlet @rendermode="InteractiveServer" />
+    <title>RegistroInventario</title>
+</head>
+
+<body class="bg-dark text-light">
+    <Routes @rendermode="InteractiveServer" />
+    <ReconnectModal />
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+
+</html>
+>>>>>>> origin/fix/bd-y-nuevas-funciones

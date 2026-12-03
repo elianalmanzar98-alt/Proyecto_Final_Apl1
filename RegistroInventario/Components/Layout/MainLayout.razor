@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ﻿@using GoldCrew.Web.Security
 @inherits LayoutComponentBase
 @inject CustomAuthStateProvider Auth
@@ -30,13 +31,87 @@
 <div id="blazor-error-ui">
     Ha ocurrido un error inesperado.
     <a href="" class="reload">Recargar</a>
+=======
+﻿@inherits LayoutComponentBase
+@implements IDisposable
+@using RegistroInventario.Services
+@inject SesionService SesionService
+@inject NavigationManager NavigationManager
+
+<div class="page" data-bs-theme="dark" style="background-color: #111317; color: #f3f4f6;">
+    <div class="sidebar" style="background-color: #181a1f; border-right: 1px solid rgba(212, 175, 55, 0.25);">
+        <NavMenu />
+    </div>
+
+    <main class="d-flex flex-column min-vh-100" style="background-color: #111317;">
+        <div class="top-row px-4 py-2 d-flex justify-content-end align-items-center gap-3"
+             style="background-color: #181a1f; border-bottom: 1px solid rgba(255, 255, 255, 0.08);">
+            @if (SesionService.EstaAutenticado)
+            {
+                <span class="small" style="color: #9ca3af;">
+                    Usuario: <strong style="color: #f9fafb;">@SesionService.UsuarioActual!.NombreCompleto</strong>
+                    <span class="badge ms-1"
+                          style="background-color: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35);">
+                        @SesionService.UsuarioActual!.Rol
+                    </span>
+                </span>
+                <button type="button"
+                        class="btn btn-sm"
+                        style="border: 1px solid #eab308; color: #eab308;"
+                        @onclick="CerrarSesion">
+                    Salir
+                </button>
+            }
+            else
+            {
+                <span class="small" style="color: #9ca3af;">Modo demo (sin sesión)</span>
+                <a href="login"
+                   class="btn btn-sm fw-semibold"
+                   style="background-color: #eab308; color: #111827;">
+                    Login
+                </a>
+            }
+        </div>
+
+        <article class="content px-4 py-4 flex-grow-1">
+            @Body
+        </article>
+    </main>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    Ha ocurrido un error no controlado.
+    <a href="." class="reload">Recargar</a>
+>>>>>>> origin/fix/bd-y-nuevas-funciones
     <span class="dismiss">🗙</span>
 </div>
 
 @code {
+<<<<<<< HEAD
     private async Task CerrarSesion()
     {
         await Auth.CerrarSesionAsync();
         Nav.NavigateTo("/login");
+=======
+    protected override void OnInitialized()
+    {
+        SesionService.OnChange += OnSesionCambiada;
+    }
+
+    private void OnSesionCambiada()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private void CerrarSesion()
+    {
+        SesionService.CerrarSesion();
+        NavigationManager.NavigateTo("login");
+    }
+
+    public void Dispose()
+    {
+        SesionService.OnChange -= OnSesionCambiada;
+>>>>>>> origin/fix/bd-y-nuevas-funciones
     }
 }

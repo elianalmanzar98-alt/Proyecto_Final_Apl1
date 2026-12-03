@@ -1,11 +1,17 @@
+<<<<<<< HEAD
 using System.Globalization;
 using GoldCrew.Data;
 using GoldCrew.Services;
 using GoldCrew.Services.Seed;
 using GoldCrew.Web.Security;
 using Microsoft.AspNetCore.Components.Authorization;
+=======
+using RegistroInventario.Services;
+>>>>>>> origin/fix/bd-y-nuevas-funciones
 using Microsoft.EntityFrameworkCore;
+using RegistroInventario.Context;
 using RegistroInventario.Components;
+using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,6 +22,7 @@ CultureInfo.DefaultThreadCurrentUICulture = cultura;
 
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
+<<<<<<< HEAD
 builder.Services.AddDbContextFactory<GoldCrewDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
@@ -28,6 +35,27 @@ builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredServ
 // Servicios de negocio
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICategoriaService, CategoriaService>();
+=======
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? "Data Source=RegistroInventario.db";
+
+builder.Services.AddDbContextFactory<AppDbContext>(options =>
+    options.UseSqlite(connectionString));
+
+builder.Services.AddScoped<CategoriaService>();
+builder.Services.AddScoped<ProveedorService>();
+builder.Services.AddScoped<UbicacionAlmacenService>();
+builder.Services.AddScoped<ProductoService>();
+builder.Services.AddScoped<InformeBajaService>();
+builder.Services.AddScoped<ReporteIncidenteService>();
+builder.Services.AddScoped<OrdenCompraService>();
+builder.Services.AddScoped<NotaDespachoService>();
+builder.Services.AddScoped<MovimientoInventarioService>();
+builder.Services.AddScoped<UsuarioSistemaService>();
+builder.Services.AddScoped<SesionService>();
+builder.Services.AddScoped<TareaCaducidadService>();
+builder.Services.AddScoped<InventarioActualizadoNotifier>();
+>>>>>>> origin/fix/bd-y-nuevas-funciones
 
 var app = builder.Build();
 

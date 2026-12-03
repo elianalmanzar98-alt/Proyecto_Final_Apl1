@@ -1,0 +1,366 @@
+﻿@page "/productos"
+@rendermode InteractiveServer
+@using RegistroInventario.Models
+@using RegistroInventario.Services
+@inject ProductoService ProductoService
+@inject CategoriaService CategoriaService
+@inject ProveedorService ProveedorService
+@inject UbicacionAlmacenService UbicacionAlmacenService
+
+<PageTitle>Productos</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="mb-0">Catálogo de Productos</h3>
+    <button class="btn btn-primary" @onclick="AbrirNuevo">Nuevo Producto</button>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(mensaje))
+{
+    <div class="alert @(exito ? "alert-success" : "alert-danger") alert-dismissible fade show" role="alert">
+        @mensaje
+        <button type="button" class="btn-close" @onclick="() => mensaje = null"></button>
+    </div>
+}
+
+<div class="card mb-3">
+    <div class="card-body row g-2 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label">Buscar</label>
+            <input type="text" class="form-control" placeholder="Código o nombre..." @bind="filtro" @bind:event="oninput" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Categoría</label>
+            <select class="form-select" @bind="categoriaFiltro">
+                <option value="0">Todas</option>
+                @foreach (var cat in categorias)
+                {
+                    <option value="@cat.CategoriaId">@cat.Nombre</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Proveedor</label>
+            <select class="form-select" @bind="proveedorFiltro">
+                <option value="0">Todos</option>
+                @foreach (var prov in proveedores)
+                {
+                    <option value="@prov.ProveedorId">@prov.Nombre</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Estado</label>
+            <select class="form-select" @bind="estadoFiltro">
+                <option value="Todos">Todos</option>
+                <option value="Activos">Activos</option>
+                <option value="Inactivos">Inactivos</option>
+            </select>
+        </div>
+        <div class="col-md-3 d-flex align-items-center gap-3 pb-1">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="chkBajoStock" @bind="soloBajoStock" />
+                <label class="form-check-label" for="chkBajoStock">Solo bajo stock</label>
+            </div>
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">Ingreso desde</label>
+            <input type="date" class="form-control" @bind="fechaDesde" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Ingreso hasta</label>
+            <input type="date" class="form-control" @bind="fechaHasta" />
+        </div>
+        <div class="col-md-3 d-flex gap-1">
+            <button class="btn btn-outline-primary w-100" @onclick="CargarAsync">Filtrar</button>
+            <button class="btn btn-outline-secondary" @onclick="LimpiarFiltrosAsync">Limpiar</button>
+        </div>
+    </div>
+</div>
+
+@if (cargando)
+{
+    <p>Cargando productos...</p>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped table-hover align-middle">
+            <thead class="table-dark">
+                <tr>
+                    <th>Código</th>
+                    <th>Producto</th>
+                    <th>Categoría</th>
+                    <th>Proveedor</th>
+                    <th>Ubicación</th>
+                    <th class="text-end">Stock</th>
+                    <th class="text-end">Compra</th>
+                    <th class="text-end">Venta</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (productos.Count == 0)
+                {
+                    <tr><td colspan="10" class="text-center text-muted py-4">No hay productos que coincidan con el filtro.</td></tr>
+                }
+                else
+                {
+                    @foreach (var item in productos)
+                    {
+                        var bajoStock = item.StockActual <= item.StockMinimo;
+                        <tr>
+                            <td class="fw-semibold">@item.Codigo</td>
+                            <td>
+                                <div>@item.Nombre</div>
+                                <small class="text-muted">@item.UnidadMedida</small>
+                            </td>
+                            <td>@(item.Categoria?.Nombre ?? "-")</td>
+                            <td>@(item.Proveedor?.Nombre ?? "-")</td>
+                            <td>@(item.UbicacionAlmacen?.Codigo ?? "Sin asignar")</td>
+                            <td class="text-end">
+                                <span class="badge @(bajoStock ? "bg-danger" : "bg-info text-dark")">
+                                    @item.StockActual / mín. @item.StockMinimo
+                                </span>
+                            </td>
+                            <td class="text-end">@item.PrecioCompra.ToString("N2")</td>
+                            <td class="text-end">@item.PrecioVenta.ToString("N2")</td>
+                            <td>
+                                <span class="badge @(item.Activo ? "bg-success" : "bg-secondary")">
+                                    @(item.Activo ? "Activo" : "Inactivo")
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-warning me-1" @onclick="() => Editar(item)">Editar</button>
+                                <button class="btn btn-sm btn-danger" @onclick="() => EliminarAsync(item.ProductoId)">Eliminar</button>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (mostrarModal)
+{
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">@(productoActual.ProductoId == 0 ? "Nuevo Producto" : "Editar Producto")</h5>
+                    <button type="button" class="btn-close" @onclick="CerrarModal"></button>
+                </div>
+                <div class="modal-body row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Código *</label>
+                        <input type="text" class="form-control" @bind="productoActual.Codigo" />
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label">Nombre *</label>
+                        <input type="text" class="form-control" @bind="productoActual.Nombre" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Unidad de medida *</label>
+                        <input type="text" class="form-control" placeholder="Ej. Unidad, Caja, Lb" @bind="productoActual.UnidadMedida" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Categoría *</label>
+                        <select class="form-select" @bind="productoActual.CategoriaId">
+                            <option value="0">-- Seleccione --</option>
+                            @foreach (var cat in categorias)
+                            {
+                                <option value="@cat.CategoriaId">@cat.Nombre</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Proveedor *</label>
+                        <select class="form-select" @bind="productoActual.ProveedorId">
+                            <option value="0">-- Seleccione --</option>
+                            @foreach (var prov in proveedores)
+                            {
+                                <option value="@prov.ProveedorId">@prov.Nombre</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Ubicación almacén</label>
+                        <select class="form-select" @bind="productoActual.UbicacionAlmacenId">
+                            <option value="">-- Sin ubicación --</option>
+                            @foreach (var ub in ubicaciones)
+                            {
+                                <option value="@ub.UbicacionAlmacenId">@ub.Codigo (@ub.Zona)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Precio compra *</label>
+                        <input type="number" step="0.01" class="form-control" @bind="productoActual.PrecioCompra" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Precio venta *</label>
+                        <input type="number" step="0.01" class="form-control" @bind="productoActual.PrecioVenta" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Stock actual</label>
+                        <input type="number" step="0.01" class="form-control" @bind="productoActual.StockActual" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Stock mínimo</label>
+                        <input type="number" step="0.01" class="form-control" @bind="productoActual.StockMinimo" />
+                    </div>
+
+                    <div class="col-md-4">
+                        <label class="form-label">Fecha ingreso</label>
+                        <input type="date" class="form-control" @bind="productoActual.FechaIngreso" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Fecha vencimiento</label>
+                        <input type="date" class="form-control" @bind="productoActual.FechaVencimiento" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">URL Imagen</label>
+                        <input type="text" class="form-control" @bind="productoActual.ImagenUrl" />
+                    </div>
+
+                    <div class="col-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="chkProdActivo" @bind="productoActual.Activo" />
+                            <label class="form-check-label" for="chkProdActivo">Producto activo</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" @onclick="CerrarModal">Cancelar</button>
+                    <button class="btn btn-primary" @onclick="GuardarAsync">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private List<Producto> productos = [];
+    private List<Categoria> categorias = [];
+    private List<Proveedor> proveedores = [];
+    private List<UbicacionAlmacen> ubicaciones = [];
+
+    private Producto productoActual = new();
+    private string? filtro;
+    private int categoriaFiltro;
+    private int proveedorFiltro;
+    private string estadoFiltro = "Todos";
+    private bool soloBajoStock;
+    private DateTime? fechaDesde;
+    private DateTime? fechaHasta;
+
+    private bool cargando = true;
+    private bool mostrarModal;
+    private string? mensaje;
+    private bool exito;
+
+    protected override async Task OnInitializedAsync()
+    {
+        categorias = await CategoriaService.ConsultarAsync(soloActivas: true);
+        proveedores = await ProveedorService.ConsultarAsync(soloActivos: true);
+        ubicaciones = await UbicacionAlmacenService.ConsultarAsync();
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        cargando = true;
+        bool? soloActivos = estadoFiltro switch
+        {
+            "Activos" => true,
+            "Inactivos" => false,
+            _ => null
+        };
+
+        productos = await ProductoService.ConsultarAsync(
+            filtro: filtro,
+            categoriaId: categoriaFiltro > 0 ? categoriaFiltro : null,
+            proveedorId: proveedorFiltro > 0 ? proveedorFiltro : null,
+            fechaDesde: fechaDesde,
+            fechaHasta: fechaHasta,
+            soloActivos: soloActivos,
+            soloBajoStock: soloBajoStock);
+
+        cargando = false;
+    }
+
+    private async Task LimpiarFiltrosAsync()
+    {
+        filtro = null;
+        categoriaFiltro = 0;
+        proveedorFiltro = 0;
+        estadoFiltro = "Todos";
+        soloBajoStock = false;
+        fechaDesde = null;
+        fechaHasta = null;
+        await CargarAsync();
+    }
+
+    private void AbrirNuevo()
+    {
+        productoActual = new Producto
+        {
+            FechaIngreso = DateTime.Today,
+            UnidadMedida = "Unidad",
+            Activo = true,
+            CategoriaId = categorias.FirstOrDefault()?.CategoriaId ?? 0,
+            ProveedorId = proveedores.FirstOrDefault()?.ProveedorId ?? 0
+        };
+        mostrarModal = true;
+    }
+
+    private void Editar(Producto item)
+    {
+        productoActual = new Producto
+        {
+            ProductoId = item.ProductoId,
+            Codigo = item.Codigo,
+            Nombre = item.Nombre,
+            UnidadMedida = item.UnidadMedida,
+            PrecioCompra = item.PrecioCompra,
+            PrecioVenta = item.PrecioVenta,
+            StockActual = item.StockActual,
+            StockMinimo = item.StockMinimo,
+            FechaVencimiento = item.FechaVencimiento,
+            FechaIngreso = item.FechaIngreso,
+            ImagenUrl = item.ImagenUrl,
+            Activo = item.Activo,
+            CategoriaId = item.CategoriaId,
+            ProveedorId = item.ProveedorId,
+            UbicacionAlmacenId = item.UbicacionAlmacenId
+        };
+        mostrarModal = true;
+    }
+
+    private void CerrarModal() => mostrarModal = false;
+
+    private async Task GuardarAsync()
+    {
+        var resultado = await ProductoService.GuardarAsync(productoActual);
+        exito = resultado.Exito;
+        mensaje = resultado.Mensaje;
+        if (resultado.Exito)
+        {
+            mostrarModal = false;
+            await CargarAsync();
+        }
+    }
+
+    private async Task EliminarAsync(int id)
+    {
+        var resultado = await ProductoService.EliminarAsync(id);
+        exito = resultado.Exito;
+        mensaje = resultado.Mensaje;
+        if (resultado.Exito)
+            await CargarAsync();
+    }
+}

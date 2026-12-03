@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ﻿<div class="nav-item px-3">
     <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
         <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Inicio
@@ -23,3 +24,103 @@
         <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Reporte de productos
     </NavLink>
 </div>
+=======
+﻿@implements IDisposable
+@using RegistroInventario.Services
+@inject SesionService SesionService
+@inject NavigationManager NavigationManager
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-black border-bottom border-warning px-4 py-2">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-warning" href="/">
+        <span class="badge rounded-circle border border-warning text-warning p-2">RI</span>
+        <span>RegistroInventario</span>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+            aria-controls="menuPrincipal" aria-expanded="false" aria-label="Alternar navegación">
+        <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="menuPrincipal">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-2">
+            <li class="nav-item">
+                <NavLink class="nav-link" href="/" Match="NavLinkMatch.All">Inicio (Dashboard)</NavLink>
+            </li>
+
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    Inventario
+                </a>
+                <ul class="dropdown-menu bg-dark border-warning">
+                    <li><NavLink class="dropdown-item text-light" href="/productos">Catálogo de Productos</NavLink></li>
+                    <li><NavLink class="dropdown-item text-light" href="/ubicaciones-almacen">Ubicación en Almacén</NavLink></li>
+                    <li><NavLink class="dropdown-item text-light" href="/categorias">Categorías</NavLink></li>
+                    <li><NavLink class="dropdown-item text-light" href="/proveedores">Proveedores</NavLink></li>
+                    <li><hr class="dropdown-divider border-secondary" /></li>
+                    <li><NavLink class="dropdown-item text-warning" href="/movimientos-inventario">Historial de Movimientos (Kardex)</NavLink></li>
+                </ul>
+            </li>
+
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    Documentos
+                </a>
+                <ul class="dropdown-menu bg-dark border-warning">
+                    <li><NavLink class="dropdown-item text-light" href="/ordenes-compra">Órdenes de Compra (Entradas)</NavLink></li>
+                    <li><NavLink class="dropdown-item text-light" href="/notas-despacho">Notas de Despacho (Salidas)</NavLink></li>
+                    <li><NavLink class="dropdown-item text-light" href="/informes-baja">Informes de Baja</NavLink></li>
+                    <li><NavLink class="dropdown-item text-light" href="/reportes-incidentes">Reporte de Incidentes</NavLink></li>
+                </ul>
+            </li>
+
+            <li class="nav-item">
+                <NavLink class="nav-link" href="/tareas">Tareas y Caducidades</NavLink>
+            </li>
+
+            <li class="nav-item">
+                <NavLink class="nav-link" href="/usuarios">Usuarios</NavLink>
+            </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
+            @if (SesionService.EstaAutenticado)
+            {
+                <span class="small text-secondary text-nowrap">
+                    <strong class="text-light">@SesionService.UsuarioActual!.NombreUsuario</strong>
+                    <span class="badge bg-warning text-dark ms-1">@SesionService.UsuarioActual!.Rol</span>
+                </span>
+                <button type="button" class="btn btn-sm btn-outline-warning" @onclick="CerrarSesion">
+                    Salir
+                </button>
+            }
+            else
+            {
+                <span class="small text-secondary text-nowrap">Modo demo</span>
+                <a href="/login" class="btn btn-sm btn-warning fw-semibold text-nowrap">
+                    Login
+                </a>
+            }
+        </div>
+    </div>
+</nav>
+
+@code {
+    protected override void OnInitialized()
+    {
+        SesionService.OnChange += OnSesionCambiada;
+    }
+
+    private void OnSesionCambiada() => _ = InvokeAsync(StateHasChanged);
+
+    private void CerrarSesion()
+    {
+        SesionService.CerrarSesion();
+        NavigationManager.NavigateTo("/login");
+    }
+
+    public void Dispose()
+    {
+        SesionService.OnChange -= OnSesionCambiada;
+    }
+}
+>>>>>>> origin/fix/bd-y-nuevas-funciones
