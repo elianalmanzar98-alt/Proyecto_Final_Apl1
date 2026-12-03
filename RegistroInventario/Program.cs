@@ -2,6 +2,8 @@ using RegistroInventario.Services;
 using Microsoft.EntityFrameworkCore;
 using RegistroInventario.Context;
 using RegistroInventario.Components;
+using RegistroInventario.Hubs;
+using RegistroInventario.Notifications;
 using System.Globalization;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -12,6 +14,7 @@ CultureInfo.DefaultThreadCurrentCulture = cultura;
 CultureInfo.DefaultThreadCurrentUICulture = cultura;
 
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+builder.Services.AddSignalR();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? "Data Source=RegistroInventario.db";
@@ -32,6 +35,7 @@ builder.Services.AddScoped<UsuarioSistemaService>();
 builder.Services.AddScoped<SesionService>();
 builder.Services.AddScoped<TareaCaducidadService>();
 builder.Services.AddScoped<InventarioActualizadoNotifier>();
+builder.Services.AddScoped<IStockActualizadoNotifier, SignalRStockActualizadoNotifier>();
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -49,5 +53,6 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseAntiforgery();
+app.MapHub<InventarioHub>("/inventarioHub");
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 app.Run();

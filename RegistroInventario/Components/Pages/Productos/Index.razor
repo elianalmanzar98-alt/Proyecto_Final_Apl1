@@ -1,11 +1,13 @@
 ﻿@page "/productos"
 @rendermode InteractiveServer
+@implements IDisposable
 @using RegistroInventario.Models
 @using RegistroInventario.Services
 @inject ProductoService ProductoService
 @inject CategoriaService CategoriaService
 @inject ProveedorService ProveedorService
 @inject UbicacionAlmacenService UbicacionAlmacenService
+@inject InventarioActualizadoNotifier Notifier
 
 <PageTitle>Productos</PageTitle>
 
@@ -265,10 +267,78 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        Notifier.OnStockActualizado += ActualizarStockAsync;
         categorias = await CategoriaService.ConsultarAsync(soloActivas: true);
         proveedores = await ProveedorService.ConsultarAsync(soloActivos: true);
         ubicaciones = await UbicacionAlmacenService.ConsultarAsync();
         await CargarAsync();
+    }
+
+    private async Task ActualizarStockAsync(StockActualizado actualizacion)
+    {
+        await InvokeAsync(async () =>
+        {
+            var producto = await ProductoService.BuscarPorIdAsync(actualizacion.ProductoId);
+            var existente = productos.FirstOrDefault(item => item.ProductoId == actualizacion.ProductoId);
+
+            if (producto is null)
+            {
+                if (existente is not null)
+                {
+                    productos.Remove(existente);
+                    StateHasChanged();
+                }
+                return;
+            }
+
+            producto.StockActual = actualizacion.StockActual;
+            if (!CoincideConFiltros(producto))
+            {
+                if (existente is not null)
+                {
+                    productos.Remove(existente);
+                    StateHasChanged();
+                }
+                return;
+            }
+
+            if (existente is null)
+                productos.Add(producto);
+            else
+                existente.StockActual = actualizacion.StockActual;
+
+            productos = productos.OrderBy(item => item.Nombre).ToList();
+            StateHasChanged();
+        });
+    }
+
+    private bool CoincideConFiltros(Producto producto)
+    {
+        if (!string.IsNullOrWhiteSpace(filtro) &&
+            !producto.Codigo.Contains(filtro.Trim(), StringComparison.CurrentCultureIgnoreCase) &&
+            !producto.Nombre.Contains(filtro.Trim(), StringComparison.CurrentCultureIgnoreCase))
+            return false;
+
+        if (categoriaFiltro > 0 && producto.CategoriaId != categoriaFiltro)
+            return false;
+
+        if (proveedorFiltro > 0 && producto.ProveedorId != proveedorFiltro)
+            return false;
+
+        if (estadoFiltro == "Activos" && !producto.Activo ||
+            estadoFiltro == "Inactivos" && producto.Activo)
+            return false;
+
+        if (soloBajoStock && producto.StockActual > producto.StockMinimo)
+            return false;
+
+        if (fechaDesde.HasValue && producto.FechaIngreso.Date < fechaDesde.Value.Date)
+            return false;
+
+        if (fechaHasta.HasValue && producto.FechaIngreso.Date > fechaHasta.Value.Date)
+            return false;
+
+        return true;
     }
 
     private async Task CargarAsync()
@@ -362,5 +432,10 @@ else
         mensaje = resultado.Mensaje;
         if (resultado.Exito)
             await CargarAsync();
+    }
+
+    public void Dispose()
+    {
+        Notifier.OnStockActualizado -= ActualizarStockAsync;
     }
 }

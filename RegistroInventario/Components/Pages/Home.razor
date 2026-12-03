@@ -162,7 +162,14 @@
     protected override async Task OnInitializedAsync()
     {
         Notifier.OnCambioInventario += RefrescarDashboardAsync;
+        Notifier.OnStockActualizado += AlActualizarStockAsync;
         await CargarDashboardAsync();
+    }
+
+    private async Task AlActualizarStockAsync(StockActualizado _)
+    {
+        await CargarDashboardAsync();
+        await InvokeAsync(StateHasChanged);
     }
 
     private async Task RefrescarDashboardAsync()
@@ -201,5 +208,6 @@
     public void Dispose()
     {
         Notifier.OnCambioInventario -= RefrescarDashboardAsync;
+        Notifier.OnStockActualizado -= AlActualizarStockAsync;
     }
 }

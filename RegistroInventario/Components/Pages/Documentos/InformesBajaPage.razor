@@ -1,9 +1,11 @@
 ﻿@page "/informes-baja"
 @rendermode InteractiveServer
+@implements IDisposable
 @using RegistroInventario.Models
 @using RegistroInventario.Services
 @inject InformeBajaService InformeBajaService
 @inject ProductoService ProductoService
+@inject InventarioActualizadoNotifier Notifier
 
 <PageTitle>Informes de Baja</PageTitle>
 
@@ -185,8 +187,35 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        Notifier.OnStockActualizado += ActualizarStockAsync;
         productos = await ProductoService.ConsultarAsync();
         await CargarAsync();
+    }
+
+    private async Task ActualizarStockAsync(StockActualizado actualizacion)
+    {
+        await InvokeAsync(async () =>
+        {
+            var producto = await ProductoService.BuscarPorIdAsync(actualizacion.ProductoId);
+            var existente = productos.FirstOrDefault(item => item.ProductoId == actualizacion.ProductoId);
+
+            if (producto is null)
+            {
+                if (existente is not null)
+                {
+                    productos.Remove(existente);
+                    StateHasChanged();
+                }
+                return;
+            }
+
+            if (existente is null)
+                productos.Add(producto);
+            else
+                existente.StockActual = actualizacion.StockActual;
+
+            StateHasChanged();
+        });
     }
 
     private async Task CargarAsync()
@@ -264,5 +293,10 @@ else
             productos = await ProductoService.ConsultarAsync();
             await CargarAsync();
         }
+    }
+
+    public void Dispose()
+    {
+        Notifier.OnStockActualizado -= ActualizarStockAsync;
     }
 }
