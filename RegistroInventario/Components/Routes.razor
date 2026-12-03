@@ -4,7 +4,7 @@
 <Router AppAssembly="typeof(Program).Assembly">
     <Found Context="routeData">
         @if (SesionService.EstaAutenticado ||
-             routeData.PageType == typeof(RegistroInventario.Components.Pages.Login))
+             routeData.PageType == typeof(RegistroInventario.Components.Pages.Account.Login))
         {
             <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
         }

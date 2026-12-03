@@ -1,0 +1,56 @@
+@typeparam TItem
+@inject IJSRuntime JS
+
+<div class="btn-group d-print-none" role="group" aria-label="Acciones del reporte">
+    @if (OnGenerar.HasDelegate)
+    {
+        <button type="button" class="btn btn-outline-primary" @onclick="OnGenerar">Generar</button>
+    }
+    @if (MostrarImprimir)
+    {
+        <button type="button" class="btn btn-outline-secondary" @onclick="ImprimirAsync">Imprimir</button>
+    }
+    @if (Encabezados.Count > 0)
+    {
+        <button type="button" class="btn btn-outline-success" @onclick="ExportarCsvAsync">Exportar CSV</button>
+    }
+</div>
+
+@code {
+    [Parameter] public IReadOnlyList<TItem> Datos { get; set; } = [];
+    [Parameter] public IReadOnlyList<string> Encabezados { get; set; } = [];
+    [Parameter] public IReadOnlyList<Func<TItem, string?>> Columnas { get; set; } = [];
+    [Parameter] public EventCallback OnGenerar { get; set; }
+    [Parameter] public bool MostrarImprimir { get; set; } = true;
+    [Parameter] public string NombreArchivo { get; set; } = "reporte.csv";
+
+    protected override void OnParametersSet()
+    {
+        if (Encabezados.Count != Columnas.Count)
+        {
+            throw new InvalidOperationException("Cada encabezado del reporte debe tener una columna correspondiente.");
+        }
+    }
+
+    private Task ImprimirAsync() => JS.InvokeVoidAsync("print").AsTask();
+
+    private async Task ExportarCsvAsync()
+    {
+        var filas = new List<string>
+        {
+            string.Join(",", Encabezados.Select(EscaparCsv))
+        };
+
+        filas.AddRange(Datos.Select(item =>
+            string.Join(",", Columnas.Select(columna => EscaparCsv(columna(item))))));
+
+        var contenido = "\uFEFF" + string.Join("\r\n", filas);
+        await JS.InvokeVoidAsync("reportes.descargarCsv", NombreArchivo, contenido);
+    }
+
+    private static string EscaparCsv(string? valor)
+    {
+        var escapado = (valor ?? string.Empty).Replace("\"", "\"\"");
+        return $"\"{escapado}\"";
+    }
+}

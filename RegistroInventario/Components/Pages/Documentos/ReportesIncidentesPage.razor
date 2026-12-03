@@ -1,5 +1,6 @@
 ﻿@page "/reportes-incidentes"
 @rendermode InteractiveServer
+@using System.Globalization
 @using RegistroInventario.Models
 @using RegistroInventario.Services
 @inject ReporteIncidenteService ReporteIncidenteService
@@ -7,20 +8,28 @@
 
 <PageTitle>Reportes de Incidentes</PageTitle>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h3 class="mb-0">Reportes de Incidentes</h3>
-    <button class="btn btn-primary" @onclick="AbrirNuevo">Nuevo Reporte</button>
+    <div class="d-flex flex-wrap gap-2">
+        <BotonReporte TItem="ReporteIncidente"
+                      Datos="reportes"
+                      Encabezados="Encabezados"
+                      Columnas="Columnas"
+                      OnGenerar="CargarAsync"
+                      NombreArchivo="reporte-incidentes.csv" />
+        <button class="btn btn-primary d-print-none" @onclick="AbrirNuevo">Nuevo Reporte</button>
+    </div>
 </div>
 
 @if (!string.IsNullOrWhiteSpace(mensaje))
 {
-    <div class="alert @(exito ? "alert-success" : "alert-danger") alert-dismissible fade show" role="alert">
+    <div class="alert @(exito ? "alert-success" : "alert-danger") alert-dismissible fade show d-print-none" role="alert">
         @mensaje
         <button type="button" class="btn-close" @onclick="() => mensaje = null"></button>
     </div>
 }
 
-<div class="card mb-3">
+<div class="card mb-3 d-print-none">
     <div class="card-body row g-2 align-items-end">
         <div class="col-md-4">
             <label class="form-label">Buscar</label>
@@ -67,7 +76,7 @@ else
                     <th class="text-end">Cant. Total</th>
                     <th class="text-end">Faltante</th>
                     <th>Creado Por</th>
-                    <th class="text-end">Acciones</th>
+                    <th class="text-end d-print-none">Acciones</th>
                 </tr>
             </thead>
             <tbody>
@@ -90,7 +99,7 @@ else
                                 </span>
                             </td>
                             <td>@item.CreadoPor</td>
-                            <td class="text-end">
+                            <td class="text-end d-print-none">
                                 <button class="btn btn-sm btn-warning me-1" @onclick="() => Editar(item)">Editar</button>
                                 <button class="btn btn-sm btn-danger" @onclick="() => EliminarAsync(item.ReporteIncidenteId)">Eliminar</button>
                             </td>
@@ -104,7 +113,7 @@ else
 
 @if (mostrarModal)
 {
-    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+    <div class="modal fade show d-block d-print-none" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
@@ -174,6 +183,30 @@ else
     private bool mostrarModal;
     private string? mensaje;
     private bool exito;
+
+    private static readonly IReadOnlyList<string> Encabezados =
+    [
+        "Guía",
+        "Fecha",
+        "Producto",
+        "Cantidad total",
+        "Faltante",
+        "Creado por",
+        "Descripción",
+        "Evidencia"
+    ];
+
+    private static readonly IReadOnlyList<Func<ReporteIncidente, string?>> Columnas =
+    [
+        item => item.NumeroGuia,
+        item => item.FechaIncidente.ToString("dd/MM/yyyy"),
+        item => item.Producto is null ? "-" : $"{item.Producto.Codigo} - {item.Producto.Nombre}",
+        item => item.CantidadProducto.ToString(CultureInfo.InvariantCulture),
+        item => item.CantidadFaltante.ToString(CultureInfo.InvariantCulture),
+        item => item.CreadoPor,
+        item => item.DescripcionProblema,
+        item => item.EvidenciaImagenUrl
+    ];
 
     protected override async Task OnInitializedAsync()
     {
