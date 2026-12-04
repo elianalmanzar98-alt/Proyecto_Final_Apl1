@@ -45,6 +45,7 @@ using (var scope = app.Services.CreateScope())
     var factory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<AppDbContext>>();
     await using var db = await factory.CreateDbContextAsync();
     await db.Database.MigrateAsync();
+    await ProductoImagenInitializer.ActualizarImagenesAsync(db, app.Logger);
 }
 
 if (!app.Environment.IsDevelopment())

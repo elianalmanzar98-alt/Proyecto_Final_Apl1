@@ -17,4 +17,8 @@
     <PackageReference Include="Blazor-ApexCharts" Version="8.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Update="wwwroot/imagenes/productos/**" Watch="false" />
+  </ItemGroup>
+
 </Project>
