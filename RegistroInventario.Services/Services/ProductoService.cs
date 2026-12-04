@@ -107,7 +107,7 @@ public class ProductoService(
         producto.Codigo = codigoLimpio;
         producto.Nombre = producto.Nombre.Trim();
         producto.UnidadMedida = producto.UnidadMedida.Trim();
-        producto.ImagenUrl = string.IsNullOrWhiteSpace(producto.ImagenUrl) ? "/images/producto-default.png" : producto.ImagenUrl.Trim();
+        producto.ImagenUrl = string.IsNullOrWhiteSpace(producto.ImagenUrl) ? null : producto.ImagenUrl.Trim();
         if (producto.UbicacionAlmacenId == 0)
             producto.UbicacionAlmacenId = null;
 

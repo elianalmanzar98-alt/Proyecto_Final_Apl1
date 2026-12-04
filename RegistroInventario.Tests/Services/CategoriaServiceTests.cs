@@ -33,6 +33,31 @@ public sealed class CategoriaServiceTests
         Assert.Equal(0, categoria.Cantidad);
     }
 
+    [Fact]
+    public async Task ResumenProductosAsync_CalculaExistenciasYValorYFiltraPorFechaDeCategoria()
+    {
+        await using var connection = new SqliteConnection("Data Source=:memory:");
+        await connection.OpenAsync();
+
+        var options = new DbContextOptionsBuilder<AppDbContext>()
+            .UseSqlite(connection)
+            .Options;
+        var factory = new TestDbContextFactory(options);
+
+        await using (var context = new AppDbContext(options))
+            await context.Database.EnsureCreatedAsync();
+
+        var resumen = await new CategoriaService(factory).ResumenProductosAsync(
+            new DateTime(2026, 10, 1),
+            new DateTime(2026, 10, 1));
+
+        var categoria = Assert.Single(resumen);
+        Assert.Equal("Rones y Destilados", categoria.Categoria);
+        Assert.Equal(2, categoria.Cantidad);
+        Assert.Equal(65, categoria.UnidadesEnStock);
+        Assert.Equal(70_600m, categoria.ValorInventario);
+    }
+
     private sealed class TestDbContextFactory(DbContextOptions<AppDbContext> options)
         : IDbContextFactory<AppDbContext>
     {

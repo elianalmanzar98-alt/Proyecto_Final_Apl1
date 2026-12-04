@@ -4,6 +4,9 @@ public class InventarioActualizadoNotifier
 {
     public event Func<Task>? OnCambioInventario;
     public event Func<StockActualizado, Task>? OnStockActualizado;
+    public event Func<bool, Task>? OnEstadoSignalRChanged;
+
+    public bool SignalRConectado { get; private set; }
 
     public async Task NotificarCambioAsync()
     {
@@ -21,5 +24,19 @@ public class InventarioActualizadoNotifier
 
         foreach (var handler in handlers.GetInvocationList().Cast<Func<StockActualizado, Task>>())
             await handler(actualizacion);
+    }
+
+    public async Task NotificarEstadoSignalRAsync(bool conectado)
+    {
+        if (SignalRConectado == conectado)
+            return;
+
+        SignalRConectado = conectado;
+        var handlers = OnEstadoSignalRChanged;
+        if (handlers is null)
+            return;
+
+        foreach (var handler in handlers.GetInvocationList().Cast<Func<bool, Task>>())
+            await handler(conectado);
     }
 }

@@ -7,18 +7,52 @@ namespace RegistroInventario.Services;
 
 public class CategoriaService(IDbContextFactory<AppDbContext> dbFactory)
 {
-    public async Task<List<ResumenCategoria>> ResumenProductosAsync()
+    public async Task<List<ResumenCategoria>> ResumenProductosAsync(
+        DateTime? fechaDesde = null,
+        DateTime? fechaHasta = null)
     {
         await using var context = await dbFactory.CreateDbContextAsync();
 
-        return await context.Categorias
+        var categoriasQuery = context.Categorias
             .AsNoTracking()
-            .Where(c => !c.Eliminado)
+            .Where(c => !c.Eliminado && c.Activa);
+
+        if (fechaDesde.HasValue)
+            categoriasQuery = categoriasQuery.Where(c => c.FechaRegistro.Date >= fechaDesde.Value.Date);
+
+        if (fechaHasta.HasValue)
+            categoriasQuery = categoriasQuery.Where(c => c.FechaRegistro.Date <= fechaHasta.Value.Date);
+
+        var categorias = await categoriasQuery
             .OrderBy(c => c.Nombre)
-            .Select(c => new ResumenCategoria(
-                c.Nombre,
-                c.Productos.Count(p => p.Activo && !p.Eliminado)))
+            .Select(c => new { c.CategoriaId, c.Nombre })
             .ToListAsync();
+
+        if (categorias.Count == 0)
+            return [];
+
+        var categoriaIds = categorias.Select(c => c.CategoriaId).ToList();
+        var productos = await context.Productos
+            .AsNoTracking()
+            .Where(p => categoriaIds.Contains(p.CategoriaId) && p.Activo && !p.Eliminado)
+            .Select(p => new { p.CategoriaId, p.StockActual, p.PrecioCompra })
+            .ToListAsync();
+
+        var productosPorCategoria = productos
+            .GroupBy(p => p.CategoriaId)
+            .ToDictionary(grupo => grupo.Key, grupo => grupo.ToList());
+
+        return categorias.Select(categoria =>
+        {
+            if (!productosPorCategoria.TryGetValue(categoria.CategoriaId, out var productosCategoria))
+                return new ResumenCategoria(categoria.Nombre, 0);
+
+            return new ResumenCategoria(
+                categoria.Nombre,
+                productosCategoria.Count,
+                productosCategoria.Sum(producto => (long)producto.StockActual),
+                productosCategoria.Sum(producto => producto.StockActual * producto.PrecioCompra));
+        }).ToList();
     }
 
     public async Task<List<Categoria>> ConsultarAsync(
