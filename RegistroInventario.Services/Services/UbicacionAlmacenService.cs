@@ -1,10 +1,14 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Aplicada1.Core;
+using Microsoft.EntityFrameworkCore;
 using RegistroInventario.Context;
 using RegistroInventario.Models;
+using System.Linq.Expressions;
 
 namespace RegistroInventario.Services;
 
 public class UbicacionAlmacenService(IDbContextFactory<AppDbContext> dbFactory)
+    : IServiceResult<UbicacionAlmacen, int>
 {
     public async Task<List<UbicacionAlmacen>> ConsultarAsync(
         string? filtro = null,
@@ -102,5 +106,39 @@ public class UbicacionAlmacenService(IDbContextFactory<AppDbContext> dbFactory)
         context.UbicacionesAlmacen.Remove(ubicacion);
         await context.SaveChangesAsync();
         return (true, "Ubicación de almacén eliminada correctamente.");
+    }
+
+    public async Task<Result> Guardar(UbicacionAlmacen ubicacion)
+    {
+        var resultado = await GuardarAsync(ubicacion);
+
+        return resultado.Exito
+            ? Result.Success(true)
+            : Result.Failure(new Error("UbicacionAlmacen.Guardar", resultado.Mensaje));
+    }
+
+    public async Task<Result<UbicacionAlmacen?>> Buscar(int id)
+    {
+        return await BuscarPorIdAsync(id);
+    }
+
+    public async Task<Result<List<UbicacionAlmacen>>> GetList(
+        Expression<Func<UbicacionAlmacen, bool>> criterio)
+    {
+        await using var context = await dbFactory.CreateDbContextAsync();
+
+        return await context.UbicacionesAlmacen
+            .AsNoTracking()
+            .Where(criterio)
+            .ToListAsync();
+    }
+
+    public async Task<Result> Eliminar(int id)
+    {
+        var resultado = await EliminarAsync(id);
+
+        return resultado.Exito
+            ? Result.Success(true)
+            : Result.Failure(new Error("UbicacionAlmacen.Eliminar", resultado.Mensaje));
     }
 }

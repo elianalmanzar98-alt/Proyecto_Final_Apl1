@@ -1,4 +1,6 @@
-﻿@page "/productos"
+﻿﻿
+
+@page "/productos"
 @rendermode InteractiveServer
 @implements IDisposable
 @using RegistroInventario.Models
@@ -172,9 +174,15 @@ else
                                     @(item.Activo ? "Activo" : "Inactivo")
                                 </span>
                             </td>
-                            <td class="text-end">
-                                <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => Editar(item)">Editar</button>
-                                <button class="btn btn-sm btn-outline-danger" @onclick="() => EliminarAsync(item.ProductoId)">Eliminar</button>
+                            <td class="text-end text-nowrap">
+                                <div class="d-inline-flex gap-1">
+                                    <button class="btn btn-sm btn-outline-primary" style="min-width: 72px;" @onclick="() => Editar(item)">
+                                        Editar
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" style="min-width: 72px;" @onclick="() => EliminarAsync(item.ProductoId)">
+                                        Eliminar
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     }
@@ -425,10 +433,22 @@ else
     protected override async Task OnInitializedAsync()
     {
         Notifier.OnStockActualizado += ActualizarStockAsync;
-        categorias = await CategoriaService.ConsultarAsync(soloActivas: true);
-        proveedores = await ProveedorService.ConsultarAsync(soloActivos: true);
-        ubicaciones = await UbicacionAlmacenService.ConsultarAsync();
-        await CargarAsync();
+
+        try
+        {
+            var resultadoCategorias = await CategoriaService.GetList(c => c.Activa && !c.Eliminado);
+            categorias = resultadoCategorias.IsSuccess && resultadoCategorias.Value is not null
+                ? resultadoCategorias.Value
+                : [];
+
+            proveedores = await ProveedorService.ConsultarAsync(soloActivos: true);
+            ubicaciones = await UbicacionAlmacenService.ConsultarAsync();
+            await CargarAsync();
+        }
+        finally
+        {
+            cargando = false;
+        }
     }
 
     private async Task ActualizarStockAsync(StockActualizado actualizacion)
@@ -501,23 +521,27 @@ else
     private async Task CargarAsync()
     {
         cargando = true;
-        bool? soloActivos = estadoFiltro switch
+        try
         {
-            "Activos" => true,
-            "Inactivos" => false,
-            _ => null
-        };
-
-        productos = await ProductoService.ConsultarAsync(
-            filtro: filtro,
-            categoriaId: categoriaFiltro > 0 ? categoriaFiltro : null,
-            proveedorId: proveedorFiltro > 0 ? proveedorFiltro : null,
-            fechaDesde: fechaDesde,
-            fechaHasta: fechaHasta,
-            soloActivos: soloActivos,
-            soloBajoStock: soloBajoStock);
-
-        cargando = false;
+            bool? soloActivos = estadoFiltro switch
+            {
+                "Activos" => true,
+                "Inactivos" => false,
+                _ => null
+            };
+            productos = await ProductoService.ConsultarAsync(
+                filtro: filtro,
+                categoriaId: categoriaFiltro > 0 ? categoriaFiltro : null,
+                proveedorId: proveedorFiltro > 0 ? proveedorFiltro : null,
+                fechaDesde: fechaDesde,
+                fechaHasta: fechaHasta,
+                soloActivos: soloActivos,
+                soloBajoStock: soloBajoStock);
+        }
+        finally
+        {
+            cargando = false;
+        }
     }
 
     private async Task LimpiarFiltrosAsync()

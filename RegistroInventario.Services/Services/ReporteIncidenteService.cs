@@ -1,10 +1,15 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using System.Linq.Expressions;
+using Aplicada1.Core;
+using Microsoft.EntityFrameworkCore;
 using RegistroInventario.Context;
 using RegistroInventario.Models;
 
 namespace RegistroInventario.Services;
 
-public class ReporteIncidenteService(IDbContextFactory<AppDbContext> dbFactory)
+public class ReporteIncidenteService(
+    IDbContextFactory<AppDbContext> dbFactory
+) : IServiceResult<ReporteIncidente, int>
 {
     public async Task<List<ReporteIncidente>> ConsultarAsync(
         string? filtro = null,
@@ -119,5 +124,44 @@ public class ReporteIncidenteService(IDbContextFactory<AppDbContext> dbFactory)
         context.ReportesIncidentes.Remove(reporte);
         await context.SaveChangesAsync();
         return (true, "Reporte de incidente eliminado correctamente.");
+    }
+
+    // Métodos requeridos por IServiceResult
+
+    public async Task<Result> Guardar(ReporteIncidente reporte)
+    {
+        var resultado = await GuardarAsync(reporte);
+
+        return resultado.Exito
+            ? Result.Success(true)
+            : Result.Failure(new Error("ReporteIncidente.ErrorGuardar", resultado.Mensaje));
+    }
+
+
+    public async Task<Result<ReporteIncidente?>> Buscar(int id)
+    {
+        return await BuscarPorIdAsync(id);
+    }
+
+
+    public async Task<Result> Eliminar(int id)
+    {
+        var resultado = await EliminarAsync(id);
+
+        return resultado.Exito
+            ? Result.Success(true)
+            : Result.Failure(new Error("ReporteIncidente.ErrorEliminar", resultado.Mensaje));
+    }
+
+    public async Task<Result<List<ReporteIncidente>>> GetList(
+        Expression<Func<ReporteIncidente, bool>> criterio)
+    {
+        await using var context = await dbFactory.CreateDbContextAsync();
+
+        return await context.ReportesIncidentes
+            .Where(criterio)
+            .AsNoTracking()
+            .Include(r => r.Producto)
+            .ToListAsync();
     }
 }

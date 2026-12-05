@@ -1,4 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using System.Linq.Expressions;
+using Aplicada1.Core;
+using Microsoft.EntityFrameworkCore;
 using RegistroInventario.Context;
 using RegistroInventario.Models;
 
@@ -7,6 +10,7 @@ namespace RegistroInventario.Services;
 public class InformeBajaService(
     IDbContextFactory<AppDbContext> dbFactory,
     IStockActualizadoNotifier stockNotifier)
+    : IServiceResult<InformeBaja, int>
 {
     public async Task<List<InformeBaja>> ConsultarAsync(
         string? filtro = null,
@@ -162,6 +166,7 @@ public class InformeBajaService(
             context,
             stockNotifier,
             [productoIdAnterior, productoDestino.ProductoId]);
+
         return (true, "Informe de baja modificado y stock actualizado correctamente.");
     }
 
@@ -181,6 +186,45 @@ public class InformeBajaService(
         context.InformesBaja.Remove(informe);
         await context.SaveChangesAsync();
         await StockActualizadoPublisher.PublicarAsync(context, stockNotifier, [productoId]);
+
         return (true, "Informe de baja eliminado y existencia devuelta al inventario.");
+    }
+
+    // Métodos requeridos por IServiceResult
+
+    public async Task<Result> Guardar(InformeBaja informe)
+    {
+        var resultado = await GuardarAsync(informe);
+
+        return resultado.Exito
+            ? Result.Success(true)
+            : Result.Failure(new Error("InformeBaja.ErrorGuardar", resultado.Mensaje));
+    }
+
+    public async Task<Result<InformeBaja?>> Buscar(int id)
+    {
+        var informe = await BuscarPorIdAsync(id);
+        return informe;
+    }
+
+    public async Task<Result> Eliminar(int id)
+    {
+        var resultado = await EliminarAsync(id);
+
+        return resultado.Exito
+            ? Result.Success(true)
+            : Result.Failure(new Error("InformeBaja.ErrorEliminar", resultado.Mensaje));
+    }
+
+    public async Task<Result<List<InformeBaja>>> GetList(
+        Expression<Func<InformeBaja, bool>> criterio)
+    {
+        await using var context = await dbFactory.CreateDbContextAsync();
+
+        return await context.InformesBaja
+            .Where(criterio)
+            .AsNoTracking()
+            .Include(b => b.Producto)
+            .ToListAsync();
     }
 }

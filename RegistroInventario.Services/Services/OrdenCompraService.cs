@@ -1,4 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using System.Linq.Expressions;
+using Aplicada1.Core;
+using Microsoft.EntityFrameworkCore;
 using RegistroInventario.Context;
 using RegistroInventario.Models;
 
@@ -6,7 +8,8 @@ namespace RegistroInventario.Services;
 
 public class OrdenCompraService(
     IDbContextFactory<AppDbContext> dbFactory,
-    IStockActualizadoNotifier stockNotifier)
+    IStockActualizadoNotifier stockNotifier
+) : IServiceResult<OrdenCompra, int>
 {
     public async Task<List<OrdenCompra>> ConsultarAsync(
         string? filtro = null,
@@ -83,6 +86,7 @@ public class OrdenCompraService(
         var numeroLimpio = orden.NumeroOrden.Trim().ToUpper();
         var duplicada = await context.OrdenesCompra
             .AnyAsync(o => o.OrdenCompraId != orden.OrdenCompraId && o.NumeroOrden.ToUpper() == numeroLimpio);
+
         if (duplicada)
             return (false, "Orden de Compra - Número de orden: Ya existe una orden con ese número.");
 
@@ -90,8 +94,10 @@ public class OrdenCompraService(
         {
             if (det.ProductoId <= 0)
                 return (false, "Orden de Compra - Detalle: Seleccione un producto en cada línea.");
+
             if (det.Cantidad <= 0)
                 return (false, "Orden de Compra - Detalle: La cantidad debe ser mayor que 0.");
+
             if (det.CostoUnitario <= 0)
                 return (false, "Orden de Compra - Detalle: El costo unitario debe ser mayor que 0.");
 
@@ -128,19 +134,23 @@ public class OrdenCompraService(
             context.OrdenesCompra.Add(nuevaOrden);
 
             var actualizaStockNuevo = string.Equals(nuevaOrden.Estado, "Liquidada", StringComparison.OrdinalIgnoreCase);
+
             if (actualizaStockNuevo)
             {
                 var resultadoLiquidacion = await AplicarEntradaInventarioAsync(context, nuevaOrden);
+
                 if (!resultadoLiquidacion.Exito)
                     return resultadoLiquidacion;
             }
 
             await context.SaveChangesAsync();
+
             if (actualizaStockNuevo)
                 await StockActualizadoPublisher.PublicarAsync(
                     context,
                     stockNotifier,
                     nuevaOrden.Detalles.Select(detalle => detalle.ProductoId));
+
             return (true, string.Equals(nuevaOrden.Estado, "Liquidada", StringComparison.OrdinalIgnoreCase)
                 ? "Orden de compra guardada, liquidada e inventario actualizado."
                 : "Orden de compra registrada correctamente.");
@@ -163,6 +173,7 @@ public class OrdenCompraService(
         existente.TotalOrden = orden.TotalOrden;
 
         context.OrdenCompraDetalles.RemoveRange(existente.Detalles);
+
         existente.Detalles = orden.Detalles.Select(d => new OrdenCompraDetalle
         {
             OrdenCompraId = existente.OrdenCompraId,
@@ -176,23 +187,29 @@ public class OrdenCompraService(
 
         var actualizaStock = !yaEstabaLiquidada &&
             string.Equals(existente.Estado, "Liquidada", StringComparison.OrdinalIgnoreCase);
+
         if (actualizaStock)
         {
             var resultadoLiquidacion = await AplicarEntradaInventarioAsync(context, existente);
+
             if (!resultadoLiquidacion.Exito)
                 return resultadoLiquidacion;
         }
 
         await context.SaveChangesAsync();
+
         if (actualizaStock)
             await StockActualizadoPublisher.PublicarAsync(
                 context,
                 stockNotifier,
                 existente.Detalles.Select(detalle => detalle.ProductoId));
+
         return (true, "Orden de compra modificada correctamente.");
     }
 
-    public async Task<(bool Exito, string Mensaje)> LiquidarAsync(int ordenCompraId, string? responsable = null)
+    public async Task<(bool Exito, string Mensaje)> LiquidarAsync(
+        int ordenCompraId,
+        string? responsable = null)
     {
         await using var context = await dbFactory.CreateDbContextAsync();
 
@@ -210,18 +227,22 @@ public class OrdenCompraService(
             return (false, "Orden de Compra: No se puede liquidar una orden sin detalles.");
 
         orden.Estado = "Liquidada";
+
         if (!string.IsNullOrWhiteSpace(responsable))
             orden.Responsable = responsable.Trim();
 
         var resultado = await AplicarEntradaInventarioAsync(context, orden);
+
         if (!resultado.Exito)
             return resultado;
 
         await context.SaveChangesAsync();
+
         await StockActualizadoPublisher.PublicarAsync(
             context,
             stockNotifier,
             orden.Detalles.Select(detalle => detalle.ProductoId));
+
         return (true, "Orden de compra liquidada, stock actualizado y movimiento de entrada registrado.");
     }
 
@@ -241,20 +262,25 @@ public class OrdenCompraService(
 
         context.OrdenesCompra.Remove(orden);
         await context.SaveChangesAsync();
+
         return (true, "Orden de compra eliminada correctamente.");
     }
 
-    private static async Task<(bool Exito, string Mensaje)> AplicarEntradaInventarioAsync(AppDbContext context, OrdenCompra orden)
+    private static async Task<(bool Exito, string Mensaje)> AplicarEntradaInventarioAsync(
+        AppDbContext context,
+        OrdenCompra orden)
     {
         foreach (var det in orden.Detalles)
         {
             var producto = await context.Productos.FirstOrDefaultAsync(p => p.ProductoId == det.ProductoId);
+
             if (producto is null)
                 return (false, $"Orden de Compra - Detalle: El producto con ID {det.ProductoId} no existe.");
 
             var stockAnterior = producto.StockActual;
             producto.StockActual += det.Cantidad;
             producto.PrecioCompra = det.CostoUnitario;
+
             if (det.FechaVencimiento.HasValue)
                 producto.FechaVencimiento = det.FechaVencimiento.Value;
 
@@ -273,5 +299,46 @@ public class OrdenCompraService(
         }
 
         return (true, "Entrada aplicada.");
+    }
+
+    // Métodos requeridos por IServiceResult
+
+    public async Task<Result> Guardar(OrdenCompra orden)
+    {
+        var resultado = await GuardarAsync(orden);
+
+        return resultado.Exito
+            ? Result.Success(true)
+            : Result.Failure(new Error("OrdenCompra.ErrorGuardar", resultado.Mensaje));
+    }
+
+    public async Task<Result<OrdenCompra?>> Buscar(int id)
+    {
+        var orden = await BuscarPorIdAsync(id);
+
+        return orden;
+    }
+
+    public async Task<Result> Eliminar(int id)
+    {
+        var resultado = await EliminarAsync(id);
+
+        return resultado.Exito
+            ? Result.Success(true)
+            : Result.Failure(new Error("OrdenCompra.ErrorEliminar", resultado.Mensaje));
+    }
+
+    public async Task<Result<List<OrdenCompra>>> GetList(
+        Expression<Func<OrdenCompra, bool>> criterio)
+    {
+        await using var context = await dbFactory.CreateDbContextAsync();
+
+        return await context.OrdenesCompra
+            .Where(criterio)
+            .AsNoTracking()
+            .Include(o => o.Proveedor)
+            .Include(o => o.Detalles)
+                .ThenInclude(d => d.Producto)
+            .ToListAsync();
     }
 }
