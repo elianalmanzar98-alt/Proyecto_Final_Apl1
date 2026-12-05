@@ -1,4 +1,4 @@
-﻿namespace RegistroInventario.Services;
+﻿namespace RegistroInventario.Shared.Notifications;
 
 public class InventarioActualizadoNotifier
 {

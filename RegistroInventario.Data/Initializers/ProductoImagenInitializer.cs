@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using RegistroInventario.Context;
 
-namespace RegistroInventario.Services;
+namespace RegistroInventario.Data.Initializers;
 
 public static class ProductoImagenInitializer
 {
