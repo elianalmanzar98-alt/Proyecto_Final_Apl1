@@ -1,11 +1,11 @@
-using RegistroInventario.Services;
+using System.Globalization;
+using ApexCharts;
 using Microsoft.EntityFrameworkCore;
-using RegistroInventario.Context;
 using RegistroInventario.Components;
+using RegistroInventario.Context;
 using RegistroInventario.Hubs;
 using RegistroInventario.Notifications;
-using ApexCharts;
-using System.Globalization;
+using RegistroInventario.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,6 +38,7 @@ builder.Services.AddScoped<SesionService>();
 builder.Services.AddScoped<TareaCaducidadService>();
 builder.Services.AddScoped<InventarioActualizadoNotifier>();
 builder.Services.AddScoped<IStockActualizadoNotifier, SignalRStockActualizadoNotifier>();
+
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
@@ -53,9 +54,12 @@ if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
     app.UseHsts();
 }
+
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseAntiforgery();
+
 app.MapHub<InventarioHub>("/inventarioHub");
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
+
 app.Run();
