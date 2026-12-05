@@ -1,4 +1,6 @@
-﻿@page "/categorias"
+﻿
+
+@page "/categorias"
 @rendermode InteractiveServer
 @using RegistroInventario.Models
 @using RegistroInventario.Services
@@ -7,7 +9,10 @@
 <PageTitle>Categorías</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="fw-bold mb-0">Categorías de Productos</h3>
+    <div>
+        <h3 class="fw-bold mb-0">Categorías de Productos</h3>
+        <small class="text-secondary">Explora y administra las categorías del inventario</small>
+    </div>
     <button class="btn btn-primary" @onclick="AbrirNuevo">Nueva Categoría</button>
 </div>
 
@@ -19,7 +24,7 @@
     </div>
 }
 
-<div class="card bg-white border-0 shadow-sm mb-3">
+<div class="card bg-white border-0 shadow-sm mb-4">
     <div class="card-body row g-2 align-items-end">
         <div class="col-md-4">
             <label class="form-label">Buscar</label>
@@ -52,57 +57,85 @@
 {
     <p class="text-secondary">Cargando categorías...</p>
 }
+else if (categorias.Count == 0)
+{
+    <div class="card bg-white border-0 shadow-sm">
+        <div class="card-body text-center text-secondary py-5">
+            No hay categorías registradas que coincidan con el filtro.
+        </div>
+    </div>
+}
 else
 {
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead>
-                <tr class="table-light">
-                    <th>Nombre</th>
-                    <th>Descripción</th>
-                    <th>Fecha Registro</th>
-                    <th>Estado</th>
-                    <th class="text-end">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (categorias.Count == 0)
-                {
-                    <tr><td colspan="5" class="text-center text-secondary py-4">No hay categorías registradas.</td></tr>
-                }
-                else
-                {
-                    @foreach (var item in categorias)
-                    {
-                        <tr>
-                            <td class="fw-semibold">@item.Nombre</td>
-                            <td>@(item.Descripcion ?? "-")</td>
-                            <td>@item.FechaRegistro.ToString("dd/MM/yyyy")</td>
-                            <td>
-                                <span class="badge @(item.Activa ? "bg-success" : "bg-secondary")">
-                                    @(item.Activa ? "Activa" : "Inactiva")
-                                </span>
-                            </td>
-                            <td class="text-end">
-                                <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => Editar(item)">Editar</button>
-                                <button class="btn btn-sm btn-outline-danger" @onclick="() => EliminarAsync(item.CategoriaId)">Eliminar</button>
-                            </td>
-                        </tr>
-                    }
-                }
-            </tbody>
-        </table>
+    <div class="row g-4">
+        @foreach (var item in categorias)
+        {
+            var estiloBanner = ObtenerEstiloCategoria(item.Nombre);
+            var imagenLocal = ObtenerImagenLocalCategoria(item.Nombre);
+            var mostrarFoto = !string.IsNullOrWhiteSpace(imagenLocal) && !imagenesRotas.Contains(item.CategoriaId);
+
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card h-100 border-0 shadow-sm overflow-hidden d-flex flex-column">
+                    <div class="position-relative d-flex align-items-center justify-content-center"
+                         style="height: 175px; background: @estiloBanner;">
+                        @if (mostrarFoto)
+                        {
+                            <img src="@imagenLocal"
+                                 alt="@item.Nombre"
+                                 loading="lazy"
+                                 class="w-100 h-100 object-fit-cover"
+                                 @onerror="() => MarcarImagenRota(item.CategoriaId)" />
+                        }
+                        else
+                        {
+                            <div class="d-flex flex-column align-items-center justify-content-center text-white text-center px-3">
+                                <div class="rounded-circle d-flex align-items-center justify-content-center mb-2"
+                                     style="width: 64px; height: 64px; background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(4px);">
+                                    <span class="fw-bold fs-4">@ObtenerIniciales(item.Nombre)</span>
+                                </div>
+                                <span class="small text-white-50">Catálogo de Inventario</span>
+                            </div>
+                        }
+
+                        <span class="badge position-absolute top-0 start-0 m-2 @(item.Activa ? "bg-success" : "bg-secondary")">
+                            @(item.Activa ? "ACTIVA" : "INACTIVA")
+                        </span>
+                    </div>
+
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title fw-bold mb-1">@item.Nombre</h5>
+                        <p class="card-text text-secondary small flex-grow-1 mb-3">
+                            @(string.IsNullOrWhiteSpace(item.Descripcion) ? "Sin descripción registrada." : item.Descripcion)
+                        </p>
+
+                        <div class="border-top pt-2 mb-3 small text-secondary d-flex justify-content-between">
+                            <span>Registro:</span>
+                            <span class="fw-semibold text-dark">@item.FechaRegistro.ToString("dd/MM/yyyy")</span>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-outline-primary flex-fill" @onclick="() => Editar(item)">
+                                Editar
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger flex-fill" @onclick="() => EliminarAsync(item.CategoriaId)">
+                                Eliminar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
     </div>
 }
 
 @if (mostrarModal)
 {
-    <div class="modal fade show d-block" tabindex="-1">
+    <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0, 0, 0, 0.45);">
         <div class="modal-dialog">
-            <div class="modal-content shadow-sm">
+            <div class="modal-content shadow">
                 <div class="modal-header border-bottom">
                     <h5 class="modal-title fw-semibold">@(categoriaActual.CategoriaId == 0 ? "Nueva Categoría" : "Editar Categoría")</h5>
-                    <button type="button" class="btn-close btn-close" @onclick="CerrarModal"></button>
+                    <button type="button" class="btn-close" @onclick="CerrarModal"></button>
                 </div>
                 <div class="modal-body">
                     <div class="mb-3">
@@ -146,12 +179,14 @@ else
     private bool mostrarModal;
     private string? mensaje;
     private bool exito;
+    private readonly HashSet<int> imagenesRotas = [];
 
     protected override async Task OnInitializedAsync() => await CargarAsync();
 
     private async Task CargarAsync()
     {
         cargando = true;
+        imagenesRotas.Clear();
 
         var desde = fechaDesde?.Date;
         var hasta = fechaHasta?.Date;
@@ -241,5 +276,62 @@ else
 
         if (resultado.IsSuccess)
             await CargarAsync();
+    }
+
+    private void MarcarImagenRota(int categoriaId) => imagenesRotas.Add(categoriaId);
+
+    private static string? ObtenerImagenLocalCategoria(string? nombre)
+    {
+        var texto = nombre?.ToLowerInvariant() ?? string.Empty;
+
+        if (texto.Contains("ron") || texto.Contains("destil") || texto.Contains("licor"))
+            return "/imagenes/categorias/rones.jpg";
+
+        if (texto.Contains("cervez") || texto.Contains("malta"))
+            return "/imagenes/categorias/cervezas.jpg";
+
+        if (texto.Contains("agua") || texto.Contains("refresc") || texto.Contains("bebid"))
+            return "/imagenes/categorias/bebidas.jpg";
+
+        if (texto.Contains("bar") || texto.Contains("insumo"))
+            return "/imagenes/categorias/bar.jpg";
+
+        if (texto.Contains("snack") || texto.Contains("aperitiv") || texto.Contains("picader"))
+            return "/imagenes/categorias/snacks.jpg";
+
+        return null;
+    }
+
+    private static string ObtenerIniciales(string? nombre)
+    {
+        if (string.IsNullOrWhiteSpace(nombre))
+            return "CT";
+
+        var partes = nombre.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return partes.Length == 1
+            ? partes[0][..Math.Min(2, partes[0].Length)].ToUpperInvariant()
+            : $"{char.ToUpperInvariant(partes[0][0])}{char.ToUpperInvariant(partes[1][0])}";
+    }
+
+    private static string ObtenerEstiloCategoria(string? nombre)
+    {
+        var texto = nombre?.ToLowerInvariant() ?? string.Empty;
+
+        if (texto.Contains("ron") || texto.Contains("destil") || texto.Contains("licor"))
+            return "linear-gradient(135deg, #3b1d14 0%, #8c4a27 100%)";
+
+        if (texto.Contains("cervez") || texto.Contains("malta"))
+            return "linear-gradient(135deg, #5c3a00 0%, #c48814 100%)";
+
+        if (texto.Contains("agua") || texto.Contains("refresc") || texto.Contains("bebid"))
+            return "linear-gradient(135deg, #0d3b66 0%, #1d70b8 100%)";
+
+        if (texto.Contains("bar") || texto.Contains("insumo"))
+            return "linear-gradient(135deg, #2b2d42 0%, #5c677d 100%)";
+
+        if (texto.Contains("snack") || texto.Contains("aperitiv") || texto.Contains("picader"))
+            return "linear-gradient(135deg, #7f1d1d 0%, #dc2626 100%)";
+
+        return "linear-gradient(135deg, #1e293b 0%, #334155 100%)";
     }
 }

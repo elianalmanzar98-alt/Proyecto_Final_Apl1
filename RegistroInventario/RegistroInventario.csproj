@@ -34,4 +34,8 @@
 		<Content Update="wwwroot/imagenes/productos/**" Watch="false" />
 	</ItemGroup>
 
+	<ItemGroup>
+	  <Folder Include="wwwroot\imagenes\categorias\" />
+	</ItemGroup>
+
 </Project>
