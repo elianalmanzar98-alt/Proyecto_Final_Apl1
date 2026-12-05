@@ -1,10 +1,14 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Aplicada1.Core;
+using Microsoft.EntityFrameworkCore;
 using RegistroInventario.Context;
 using RegistroInventario.Models;
+using System.Linq.Expressions;
 
 namespace RegistroInventario.Services;
 
 public class TareaCaducidadService(IDbContextFactory<AppDbContext> dbFactory)
+    : IServiceResult<TareaCaducidad, int>
 {
     public async Task<List<TareaCaducidad>> ConsultarAsync(
         string? filtro = null,
@@ -140,5 +144,39 @@ public class TareaCaducidadService(IDbContextFactory<AppDbContext> dbFactory)
         {
             return (false, $"Error al eliminar la tarea: {ex.Message}");
         }
+    }
+
+    public async Task<Result> Guardar(TareaCaducidad tarea)
+    {
+        var resultado = await GuardarAsync(tarea);
+
+        return resultado.Exito
+            ? Result.Success(true)
+            : Result.Failure(new Error("TareaCaducidad.Guardar", resultado.Mensaje));
+    }
+
+    public async Task<Result<TareaCaducidad?>> Buscar(int id)
+    {
+        return await BuscarPorIdAsync(id);
+    }
+
+    public async Task<Result<List<TareaCaducidad>>> GetList(
+        Expression<Func<TareaCaducidad, bool>> criterio)
+    {
+        await using var context = await dbFactory.CreateDbContextAsync();
+
+        return await context.TareasCaducidades
+            .AsNoTracking()
+            .Where(criterio)
+            .ToListAsync();
+    }
+
+    public async Task<Result> Eliminar(int id)
+    {
+        var resultado = await EliminarAsync(id);
+
+        return resultado.Exito
+            ? Result.Success(true)
+            : Result.Failure(new Error("TareaCaducidad.Eliminar", resultado.Mensaje));
     }
 }

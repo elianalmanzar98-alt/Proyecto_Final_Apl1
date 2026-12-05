@@ -152,6 +152,11 @@ else
     private async Task CargarAsync()
     {
         cargando = true;
+
+        var desde = fechaDesde?.Date;
+        var hasta = fechaHasta?.Date;
+        var texto = filtro?.Trim().ToLower();
+
         bool? soloActivas = estadoFiltro switch
         {
             "Activas" => true,
@@ -159,7 +164,25 @@ else
             _ => null
         };
 
-        categorias = await CategoriaService.ConsultarAsync(filtro, fechaDesde, fechaHasta, soloActivas);
+        var resultado = await CategoriaService.GetList(c =>
+            !c.Eliminado &&
+            (soloActivas == null || c.Activa == soloActivas.Value) &&
+            (desde == null || c.FechaRegistro.Date >= desde.Value) &&
+            (hasta == null || c.FechaRegistro.Date <= hasta.Value) &&
+            (string.IsNullOrEmpty(texto) ||
+             c.Nombre.ToLower().Contains(texto) ||
+             (c.Descripcion != null && c.Descripcion.ToLower().Contains(texto))));
+
+        categorias = resultado.IsSuccess && resultado.Value is not null
+            ? resultado.Value
+            : [];
+
+        if (!resultado.IsSuccess)
+        {
+            exito = false;
+            mensaje = resultado.Error.ToString() ?? "No se pudieron cargar las categorías.";
+        }
+
         cargando = false;
     }
 
@@ -195,10 +218,13 @@ else
 
     private async Task GuardarAsync()
     {
-        var resultado = await CategoriaService.GuardarAsync(categoriaActual);
-        exito = resultado.Exito;
-        mensaje = resultado.Mensaje;
-        if (resultado.Exito)
+        var resultado = await CategoriaService.Guardar(categoriaActual);
+        exito = resultado.IsSuccess;
+        mensaje = resultado.IsSuccess
+            ? "Categoría guardada correctamente."
+            : resultado.Error.ToString() ?? "No se pudo guardar la categoría.";
+
+        if (resultado.IsSuccess)
         {
             mostrarModal = false;
             await CargarAsync();
@@ -207,9 +233,13 @@ else
 
     private async Task EliminarAsync(int id)
     {
-        var resultado = await CategoriaService.EliminarAsync(id);
-        exito = resultado.Exito;
-        mensaje = resultado.Mensaje;
-        if (resultado.Exito)
-            await CargarAsync();    }
+        var resultado = await CategoriaService.Eliminar(id);
+        exito = resultado.IsSuccess;
+        mensaje = resultado.IsSuccess
+            ? "Categoría eliminada correctamente."
+            : resultado.Error.ToString() ?? "No se pudo eliminar la categoría.";
+
+        if (resultado.IsSuccess)
+            await CargarAsync();
+    }
 }

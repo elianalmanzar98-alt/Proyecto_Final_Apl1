@@ -425,7 +425,12 @@ else
     protected override async Task OnInitializedAsync()
     {
         Notifier.OnStockActualizado += ActualizarStockAsync;
-        categorias = await CategoriaService.ConsultarAsync(soloActivas: true);
+
+        var resultadoCategorias = await CategoriaService.GetList(c => c.Activa && !c.Eliminado);
+        categorias = resultadoCategorias.IsSuccess && resultadoCategorias.Value is not null
+            ? resultadoCategorias.Value
+            : [];
+
         proveedores = await ProveedorService.ConsultarAsync(soloActivos: true);
         ubicaciones = await UbicacionAlmacenService.ConsultarAsync();
         await CargarAsync();

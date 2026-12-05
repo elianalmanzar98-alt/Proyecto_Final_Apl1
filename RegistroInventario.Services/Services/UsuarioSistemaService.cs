@@ -1,10 +1,14 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Aplicada1.Core;
+using Microsoft.EntityFrameworkCore;
 using RegistroInventario.Context;
 using RegistroInventario.Models;
+using System.Linq.Expressions;
 
 namespace RegistroInventario.Services;
 
 public class UsuarioSistemaService(IDbContextFactory<AppDbContext> dbFactory)
+    : IServiceResult<UsuarioSistema, int>
 {
     public async Task<List<UsuarioSistema>> ConsultarAsync(
         string? filtro = null,
@@ -128,5 +132,39 @@ public class UsuarioSistemaService(IDbContextFactory<AppDbContext> dbFactory)
         context.UsuariosSistema.Remove(usuario);
         await context.SaveChangesAsync();
         return (true, "Usuario eliminado correctamente.");
+    }
+
+    public async Task<Result> Guardar(UsuarioSistema usuario)
+    {
+        var resultado = await GuardarAsync(usuario);
+
+        return resultado.Exito
+            ? Result.Success(true)
+            : Result.Failure(new Error("UsuarioSistema.Guardar", resultado.Mensaje));
+    }
+
+    public async Task<Result<UsuarioSistema?>> Buscar(int id)
+    {
+        return await BuscarPorIdAsync(id);
+    }
+
+    public async Task<Result<List<UsuarioSistema>>> GetList(
+        Expression<Func<UsuarioSistema, bool>> criterio)
+    {
+        await using var context = await dbFactory.CreateDbContextAsync();
+
+        return await context.UsuariosSistema
+            .AsNoTracking()
+            .Where(criterio)
+            .ToListAsync();
+    }
+
+    public async Task<Result> Eliminar(int id)
+    {
+        var resultado = await EliminarAsync(id);
+
+        return resultado.Exito
+            ? Result.Success(true)
+            : Result.Failure(new Error("UsuarioSistema.Eliminar", resultado.Mensaje));
     }
 }

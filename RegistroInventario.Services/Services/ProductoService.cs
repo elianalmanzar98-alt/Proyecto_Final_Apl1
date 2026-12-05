@@ -1,4 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using System.Linq.Expressions;
+using Aplicada1.Core;
+using Microsoft.EntityFrameworkCore;
 using RegistroInventario.Context;
 using RegistroInventario.Models;
 
@@ -6,7 +9,8 @@ namespace RegistroInventario.Services;
 
 public class ProductoService(
     IDbContextFactory<AppDbContext> dbFactory,
-    IStockActualizadoNotifier stockNotifier)
+    IStockActualizadoNotifier stockNotifier
+) : IServiceResult<Producto, int>
 {
     public async Task<List<Producto>> ConsultarAsync(
         string? filtro = null,
@@ -101,6 +105,7 @@ public class ProductoService(
         var codigoLimpio = producto.Codigo.Trim().ToUpper();
         var duplicado = await context.Productos
             .AnyAsync(p => p.ProductoId != producto.ProductoId && p.Codigo.ToUpper() == codigoLimpio);
+
         if (duplicado)
             return (false, "Producto - Código: Ya existe un producto con ese código.");
 
@@ -108,6 +113,7 @@ public class ProductoService(
         producto.Nombre = producto.Nombre.Trim();
         producto.UnidadMedida = producto.UnidadMedida.Trim();
         producto.ImagenUrl = string.IsNullOrWhiteSpace(producto.ImagenUrl) ? null : producto.ImagenUrl.Trim();
+
         if (producto.UbicacionAlmacenId == 0)
             producto.UbicacionAlmacenId = null;
 
@@ -116,14 +122,17 @@ public class ProductoService(
             context.Productos.Add(producto);
             await context.SaveChangesAsync();
             await StockActualizadoPublisher.PublicarAsync(context, stockNotifier, [producto.ProductoId]);
+
             return (true, "Producto registrado correctamente.");
         }
 
         var existente = await context.Productos.FindAsync(producto.ProductoId);
+
         if (existente is null)
             return (false, "Producto: No se encontró el registro a modificar.");
 
         var stockAnterior = existente.StockActual;
+
         existente.Codigo = producto.Codigo;
         existente.Nombre = producto.Nombre;
         existente.UnidadMedida = producto.UnidadMedida;
@@ -140,8 +149,10 @@ public class ProductoService(
         existente.UbicacionAlmacenId = producto.UbicacionAlmacenId;
 
         await context.SaveChangesAsync();
+
         if (existente.StockActual != stockAnterior)
             await StockActualizadoPublisher.PublicarAsync(context, stockNotifier, [existente.ProductoId]);
+
         return (true, "Producto modificado correctamente.");
     }
 
@@ -150,6 +161,7 @@ public class ProductoService(
         await using var context = await dbFactory.CreateDbContextAsync();
 
         var producto = await context.Productos.FindAsync(id);
+
         if (producto is null)
             return (false, "Producto: No se encontró el registro a eliminar.");
 
@@ -164,11 +176,54 @@ public class ProductoService(
         {
             producto.Activo = false;
             await context.SaveChangesAsync();
+
             return (true, "Producto desactivado (eliminación lógica) porque tiene movimientos o documentos asociados.");
         }
 
         context.Productos.Remove(producto);
         await context.SaveChangesAsync();
+
         return (true, "Producto eliminado correctamente.");
+    }
+
+    // Métodos requeridos por IServiceResult
+
+    public async Task<Result> Guardar(Producto producto)
+    {
+        var resultado = await GuardarAsync(producto);
+
+        return resultado.Exito
+            ? Result.Success(true)
+            : Result.Failure(new Error("Producto.ErrorGuardar", resultado.Mensaje));
+    }
+
+    public async Task<Result<Producto?>> Buscar(int id)
+    {
+        var producto = await BuscarPorIdAsync(id);
+
+        return producto;
+    }
+
+    public async Task<Result> Eliminar(int id)
+    {
+        var resultado = await EliminarAsync(id);
+
+        return resultado.Exito
+            ? Result.Success(true)
+            : Result.Failure(new Error("Producto.ErrorEliminar", resultado.Mensaje));
+    }
+
+    public async Task<Result<List<Producto>>> GetList(
+        Expression<Func<Producto, bool>> criterio)
+    {
+        await using var context = await dbFactory.CreateDbContextAsync();
+
+        return await context.Productos
+            .Where(criterio)
+            .AsNoTracking()
+            .Include(p => p.Categoria)
+            .Include(p => p.Proveedor)
+            .Include(p => p.UbicacionAlmacen)
+            .ToListAsync();
     }
 }

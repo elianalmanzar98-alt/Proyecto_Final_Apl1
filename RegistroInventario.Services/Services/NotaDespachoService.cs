@@ -1,4 +1,7 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using System.Linq.Expressions;
+using Aplicada1.Core;
+using Microsoft.EntityFrameworkCore;
 using RegistroInventario.Context;
 using RegistroInventario.Models;
 
@@ -6,7 +9,8 @@ namespace RegistroInventario.Services;
 
 public class NotaDespachoService(
     IDbContextFactory<AppDbContext> dbFactory,
-    IStockActualizadoNotifier stockNotifier)
+    IStockActualizadoNotifier stockNotifier
+) : IServiceResult<NotaDespacho, int>
 {
     public async Task<List<NotaDespacho>> ConsultarAsync(
         string? filtro = null,
@@ -74,6 +78,7 @@ public class NotaDespachoService(
         var numeroLimpio = nota.NumeroNota.Trim().ToUpper();
         var duplicada = await context.NotasDespacho
             .AnyAsync(n => n.NotaDespachoId != nota.NotaDespachoId && n.NumeroNota.ToUpper() == numeroLimpio);
+
         if (duplicada)
             return (false, "Nota de Despacho - Número de nota: Ya existe una nota con ese número.");
 
@@ -81,8 +86,10 @@ public class NotaDespachoService(
         {
             if (det.ProductoId <= 0)
                 return (false, "Nota de Despacho - Detalle: Seleccione un producto en cada línea.");
+
             if (det.Cantidad <= 0)
                 return (false, "Nota de Despacho - Detalle: La cantidad a despachar debe ser mayor que 0.");
+
             if (det.PrecioUnitario <= 0)
                 return (false, "Nota de Despacho - Detalle: El precio unitario debe ser mayor que 0.");
 
@@ -105,10 +112,13 @@ public class NotaDespachoService(
             foreach (var item in cantidadesAgrupadas)
             {
                 var prod = await context.Productos.FirstOrDefaultAsync(p => p.ProductoId == item.ProductoId);
+
                 if (prod is null)
                     return (false, $"Nota de Despacho - Detalle: El producto con ID {item.ProductoId} no existe.");
+
                 if (!prod.Activo)
                     return (false, $"Nota de Despacho - Producto ({prod.Nombre}): El producto está inactivo.");
+
                 if (prod.StockActual < item.CantidadTotal)
                     return (false, $"Nota de Despacho - Stock ({prod.Nombre}): Cantidad solicitada ({item.CantidadTotal}) supera el stock disponible ({prod.StockActual}).");
             }
@@ -154,10 +164,12 @@ public class NotaDespachoService(
             }
 
             await context.SaveChangesAsync();
+
             await StockActualizadoPublisher.PublicarAsync(
                 context,
                 stockNotifier,
                 nuevaNota.Detalles.Select(detalle => detalle.ProductoId));
+
             return (true, "Nota de despacho registrada, stock descontado y movimiento de salida generado.");
         }
 
@@ -177,6 +189,7 @@ public class NotaDespachoService(
         foreach (var detAnterior in existente.Detalles)
         {
             var prodAnterior = await context.Productos.FirstOrDefaultAsync(p => p.ProductoId == detAnterior.ProductoId);
+
             if (prodAnterior is not null)
                 prodAnterior.StockActual += detAnterior.Cantidad;
         }
@@ -188,14 +201,17 @@ public class NotaDespachoService(
         foreach (var item in cantidadesNuevas)
         {
             var prod = await context.Productos.FirstOrDefaultAsync(p => p.ProductoId == item.ProductoId);
+
             if (prod is null || prod.StockActual < item.CantidadTotal)
             {
                 foreach (var detAnterior in existente.Detalles)
                 {
                     var prodRev = await context.Productos.FirstOrDefaultAsync(p => p.ProductoId == detAnterior.ProductoId);
+
                     if (prodRev is not null)
                         prodRev.StockActual -= detAnterior.Cantidad;
                 }
+
                 return (false, $"Nota de Despacho - Stock: Stock insuficiente para el producto ID {item.ProductoId} (Disponible: {prod?.StockActual ?? 0}).");
             }
         }
@@ -209,6 +225,7 @@ public class NotaDespachoService(
         existente.TotalDespacho = nota.TotalDespacho;
 
         context.NotaDespachoDetalles.RemoveRange(existente.Detalles);
+
         existente.Detalles = nota.Detalles.Select(d => new NotaDespachoDetalle
         {
             NotaDespachoId = existente.NotaDespachoId,
@@ -239,7 +256,9 @@ public class NotaDespachoService(
         }
 
         await context.SaveChangesAsync();
+
         await StockActualizadoPublisher.PublicarAsync(context, stockNotifier, productosAfectados);
+
         return (true, "Nota de despacho modificada y existencias actualizadas.");
     }
 
@@ -255,16 +274,61 @@ public class NotaDespachoService(
             return (false, "Nota de Despacho: No se encontró la nota a eliminar.");
 
         var productoIdsAfectados = nota.Detalles.Select(detalle => detalle.ProductoId).ToArray();
+
         foreach (var det in nota.Detalles)
         {
             var producto = await context.Productos.FirstOrDefaultAsync(p => p.ProductoId == det.ProductoId);
+
             if (producto is not null)
                 producto.StockActual += det.Cantidad;
         }
 
         context.NotasDespacho.Remove(nota);
+
         await context.SaveChangesAsync();
+
         await StockActualizadoPublisher.PublicarAsync(context, stockNotifier, productoIdsAfectados);
+
         return (true, "Nota de despacho eliminada y existencias devueltas al inventario.");
+    }
+
+    // Métodos requeridos por IServiceResult
+
+    public async Task<Result> Guardar(NotaDespacho nota)
+    {
+        var resultado = await GuardarAsync(nota);
+
+        return resultado.Exito
+            ? Result.Success(true)
+            : Result.Failure(new Error("NotaDespacho.ErrorGuardar", resultado.Mensaje));
+    }
+
+    public async Task<Result<NotaDespacho?>> Buscar(int id)
+    {
+        var nota = await BuscarPorIdAsync(id);
+
+        return nota;
+    }
+
+    public async Task<Result> Eliminar(int id)
+    {
+        var resultado = await EliminarAsync(id);
+
+        return resultado.Exito
+            ? Result.Success(true)
+            : Result.Failure(new Error("NotaDespacho.ErrorEliminar", resultado.Mensaje));
+    }
+
+    public async Task<Result<List<NotaDespacho>>> GetList(
+        Expression<Func<NotaDespacho, bool>> criterio)
+    {
+        await using var context = await dbFactory.CreateDbContextAsync();
+
+        return await context.NotasDespacho
+            .Where(criterio)
+            .AsNoTracking()
+            .Include(n => n.Detalles)
+                .ThenInclude(d => d.Producto)
+            .ToListAsync();
     }
 }

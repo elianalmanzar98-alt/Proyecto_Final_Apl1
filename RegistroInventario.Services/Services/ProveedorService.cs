@@ -1,10 +1,15 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using System.Linq.Expressions;
+using Aplicada1.Core;
+using Microsoft.EntityFrameworkCore;
 using RegistroInventario.Context;
 using RegistroInventario.Models;
 
 namespace RegistroInventario.Services;
 
-public class ProveedorService(IDbContextFactory<AppDbContext> dbFactory)
+public class ProveedorService(
+    IDbContextFactory<AppDbContext> dbFactory
+) : IServiceResult<Proveedor, int>
 {
     public async Task<List<Proveedor>> ConsultarAsync(
         string? filtro = null,
@@ -107,5 +112,42 @@ public class ProveedorService(IDbContextFactory<AppDbContext> dbFactory)
         context.Proveedores.Remove(proveedor);
         await context.SaveChangesAsync();
         return (true, "Proveedor eliminado correctamente.");
+    }
+
+    // Métodos requeridos por IServiceResult
+
+    public async Task<Result> Guardar(Proveedor proveedor)
+    {
+        var resultado = await GuardarAsync(proveedor);
+
+        return resultado.Exito
+            ? Result.Success(true)
+            : Result.Failure(new Error("Proveedor.ErrorGuardar", resultado.Mensaje));
+    }
+
+
+    public async Task<Result<Proveedor?>> Buscar(int id)
+    {
+        return await BuscarPorIdAsync(id);
+    }
+
+    public async Task<Result> Eliminar(int id)
+    {
+        var resultado = await EliminarAsync(id);
+
+        return resultado.Exito
+            ? Result.Success(true)
+            : Result.Failure(new Error("Proveedor.ErrorEliminar", resultado.Mensaje));
+    }
+
+    public async Task<Result<List<Proveedor>>> GetList(
+        Expression<Func<Proveedor, bool>> criterio)
+    {
+        await using var context = await dbFactory.CreateDbContextAsync();
+
+        return await context.Proveedores
+            .Where(criterio)
+            .AsNoTracking()
+            .ToListAsync();
     }
 }
