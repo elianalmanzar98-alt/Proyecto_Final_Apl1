@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.SignalR;
 using RegistroInventario.Hubs;
-using RegistroInventario.Services;
+using RegistroInventario.Shared.Notifications;
 
 namespace RegistroInventario.Notifications;
 

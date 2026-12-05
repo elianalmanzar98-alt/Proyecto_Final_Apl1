@@ -3,9 +3,11 @@ using ApexCharts;
 using Microsoft.EntityFrameworkCore;
 using RegistroInventario.Components;
 using RegistroInventario.Context;
+using RegistroInventario.Data.Initializers;
 using RegistroInventario.Hubs;
 using RegistroInventario.Notifications;
 using RegistroInventario.Services;
+using RegistroInventario.Shared.Notifications;
 
 var builder = WebApplication.CreateBuilder(args);
 
