@@ -41,7 +41,13 @@ public static class ProductoImagenInitializer
 
         var pendientes = ImagenesPorCodigo
             .Where(imagen => productosPorCodigo.TryGetValue(imagen.Key, out var producto) &&
-                            !string.Equals(producto.ImagenUrl, imagen.Value, StringComparison.Ordinal))
+                            string.IsNullOrWhiteSpace(producto.ImagenUrl))
+            .Select(imagen => new
+            {
+                imagen.Key,
+                imagen.Value,
+                ImagenActual = productosPorCodigo[imagen.Key].ImagenUrl
+            })
             .ToArray();
 
         if (pendientes.Length == 0)
@@ -56,7 +62,7 @@ public static class ProductoImagenInitializer
             foreach (var imagen in pendientes)
             {
                 cantidadActualizada += await db.Productos
-                    .Where(producto => producto.Codigo == imagen.Key && producto.ImagenUrl != imagen.Value)
+                    .Where(producto => producto.Codigo == imagen.Key && producto.ImagenUrl == imagen.ImagenActual)
                     .ExecuteUpdateAsync(
                         setters => setters.SetProperty(producto => producto.ImagenUrl, imagen.Value),
                         cancellationToken);
