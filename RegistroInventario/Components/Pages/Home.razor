@@ -40,10 +40,6 @@ else
         <p class="text-secondary mb-0">Resumen actualizado al @FechaActualizacion.ToString("dd/MM/yyyy HH:mm")</p>
     </div>
     <div class="d-flex flex-wrap align-items-center gap-2 d-print-none">
-        <span class="badge rounded-pill @(SignalRConectado ? "text-bg-success" : "text-bg-secondary") px-3 py-2">
-            <span class="me-1" aria-hidden="true">●</span>
-            @(SignalRConectado ? "Tiempo real activo" : "Tiempo real desconectado")
-        </span>
         <button type="button" class="btn btn-outline-secondary" @onclick="CargarDashboardAsync">
             Actualizar
         </button>

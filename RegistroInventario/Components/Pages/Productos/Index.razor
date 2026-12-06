@@ -1,6 +1,4 @@
-﻿﻿
-
-@page "/productos"
+﻿@page "/productos"
 @rendermode InteractiveServer
 @implements IDisposable
 @using RegistroInventario.Models
@@ -69,7 +67,6 @@
                 <label class="form-check-label" for="chkBajoStock">Solo bajo stock</label>
             </div>
         </div>
-
         <div class="col-md-2">
             <label class="form-label">Ingreso desde</label>
             <input type="date" class="form-control" @bind="fechaDesde" />
@@ -96,7 +93,7 @@ else
             <thead class="table-light">
                 <tr>
                     <th>Código</th>
-                    <th>Producto</th>
+                    <th style="min-width: 230px;">Producto</th>
                     <th>Categoría</th>
                     <th>Proveedor</th>
                     <th>Ubicación</th>
@@ -118,64 +115,69 @@ else
                     {
                         var bajoStock = item.StockActual <= item.StockMinimo;
                         <tr>
-                            <td class="fw-semibold">@item.Codigo</td>
+                            <td class="fw-semibold text-nowrap">@item.Codigo</td>
                             <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    @if (ResolverUrlImagen(item.ImagenUrl) is { } urlImagen &&
-                                        !imagenesRotas.Contains((item.ProductoId, urlImagen)))
-                                    {
-                                        <img src="@urlImagen"
-                                             alt="@item.Nombre"
-                                             width="42"
-                                             height="42"
-                                             loading="lazy"
-                                             decoding="async"
-                                             class="rounded border object-fit-cover flex-shrink-0"
-                                             @onerror="() => MarcarImagenProductoFallida(item.ProductoId, urlImagen)" />
-                                    }
-                                    else
-                                    {
-                                        <div class="bg-light border rounded d-flex align-items-center justify-content-center text-secondary flex-shrink-0"
-                                             style="width:42px;height:42px"
-                                             role="img"
-                                             aria-label="Sin imagen de producto">
-                                            <svg xmlns="http://www.w3.org/2000/svg"
-                                                 width="20"
-                                                 height="20"
-                                                 viewBox="0 0 24 24"
-                                                 fill="none"
-                                                 stroke="currentColor"
-                                                 stroke-width="1.5"
-                                                 aria-hidden="true">
-                                                <rect x="3" y="3" width="18" height="18" rx="2" />
-                                                <circle cx="8.5" cy="8.5" r="1.5" />
-                                                <path d="m21 15-5-5L5 21" />
-                                            </svg>
-                                        </div>
-                                    }
-                                    <div class="flex-grow-1 text-break">
-                                        <div class="fw-semibold text-dark">@item.Nombre</div>
+                                <div class="d-flex align-items-center gap-3">
+                                    <div role="button" title="Ver detalles del producto" @onclick="() => Visualizar(item)">
+                                        @if (ResolverUrlImagen(item.ImagenUrl) is { } urlImagen &&
+                                            !imagenesRotas.Contains((item.ProductoId, urlImagen)))
+                                        {
+                                            <img src="@urlImagen"
+                                                 alt="@item.Nombre"
+                                                 width="76"
+                                                 height="76"
+                                                 loading="lazy"
+                                                 decoding="async"
+                                                 class="rounded-3 border shadow-sm object-fit-cover flex-shrink-0"
+                                                 @onerror="() => MarcarImagenProductoFallida(item.ProductoId, urlImagen)" />
+                                        }
+                                        else
+                                        {
+                                            <div class="bg-light border rounded-3 d-flex align-items-center justify-content-center text-secondary flex-shrink-0"
+                                                 style="width:76px;height:76px"
+                                                 role="img"
+                                                 aria-label="Sin imagen de producto">
+                                                <svg xmlns="http://www.w3.org/2000/svg"
+                                                     width="26"
+                                                     height="26"
+                                                     viewBox="0 0 24 24"
+                                                     fill="none"
+                                                     stroke="currentColor"
+                                                     stroke-width="1.5"
+                                                     aria-hidden="true">
+                                                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                                                    <circle cx="8.5" cy="8.5" r="1.5" />
+                                                    <path d="m21 15-5-5L5 21" />
+                                                </svg>
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="flex-grow-1" style="min-width: 150px; max-width: 240px;">
+                                        <div class="fw-semibold text-dark lh-sm">@item.Nombre</div>
                                         <small class="text-muted">@item.UnidadMedida</small>
                                     </div>
                                 </div>
                             </td>
                             <td>@(item.Categoria?.Nombre ?? "-")</td>
                             <td>@(item.Proveedor?.Nombre ?? "-")</td>
-                            <td>@(item.UbicacionAlmacen?.Codigo ?? "Sin asignar")</td>
-                            <td class="text-end">
+                            <td class="text-nowrap">@(item.UbicacionAlmacen?.Codigo ?? "Sin asignar")</td>
+                            <td class="text-end text-nowrap">
                                 <span class="badge @(bajoStock ? "bg-danger" : "bg-info text-dark")">
                                     @item.StockActual / mín. @item.StockMinimo
                                 </span>
                             </td>
-                            <td class="text-end">@item.PrecioCompra.ToString("N2")</td>
-                            <td class="text-end">@item.PrecioVenta.ToString("N2")</td>
-                            <td>
+                            <td class="text-end text-nowrap">@item.PrecioCompra.ToString("N2")</td>
+                            <td class="text-end text-nowrap">@item.PrecioVenta.ToString("N2")</td>
+                            <td class="text-nowrap">
                                 <span class="badge @(item.Activo ? "bg-success" : "bg-secondary")">
                                     @(item.Activo ? "Activo" : "Inactivo")
                                 </span>
                             </td>
                             <td class="text-end text-nowrap">
                                 <div class="d-inline-flex gap-1">
+                                    <button class="btn btn-sm btn-outline-info" style="min-width: 82px;" @onclick="() => Visualizar(item)">
+                                        Visualizar
+                                    </button>
                                     <button class="btn btn-sm btn-outline-primary" style="min-width: 72px;" @onclick="() => Editar(item)">
                                         Editar
                                     </button>
@@ -223,7 +225,6 @@ else
                             }
                         </select>
                     </div>
-
                     <div class="col-md-4">
                         <label class="form-label">Categoría *</label>
                         <select class="form-select" @bind="productoActual.CategoriaId">
@@ -254,7 +255,6 @@ else
                             }
                         </select>
                     </div>
-
                     <div class="col-md-3">
                         <label class="form-label">Precio compra *</label>
                         <div class="input-group">
@@ -279,7 +279,6 @@ else
                         <label class="form-label">Stock mínimo</label>
                         <input type="number" min="0" step="1" class="form-control" @bind="productoActual.StockMinimo" />
                     </div>
-
                     <div class="col-12">
                         @if (PrecioVentaMenorQueCompra)
                         {
@@ -297,7 +296,6 @@ else
                             <div class="small text-success" role="status">Margen de ganancia: RD$ @MargenGanancia.ToString("N2")</div>
                         }
                     </div>
-
                     <div class="col-md-4">
                         <label class="form-label">Fecha ingreso</label>
                         <input type="date" class="form-control" @bind="productoActual.FechaIngreso" />
@@ -362,7 +360,6 @@ else
                             </div>
                         </div>
                     }
-
                     <div class="col-12">
                         <div class="form-check">
                             <input class="form-check-input" type="checkbox" id="chkProdActivo" @bind="productoActual.Activo" />
@@ -379,13 +376,160 @@ else
     </div>
 }
 
+@if (mostrarModalDetalle && productoDetalle is not null)
+{
+    var bajoStockDetalle = productoDetalle.StockActual <= productoDetalle.StockMinimo;
+    var margenDetalle = productoDetalle.PrecioVenta - productoDetalle.PrecioCompra;
+    var urlImagenDetalle = ResolverUrlImagen(productoDetalle.ImagenUrl);
+
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-light">
+                    <div>
+                        <h5 class="modal-title mb-0">@productoDetalle.Nombre</h5>
+                        <small class="text-muted">Código: @productoDetalle.Codigo</small>
+                    </div>
+                    <button type="button" class="btn-close" @onclick="CerrarModalDetalle"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row g-4 align-items-start">
+                        <div class="col-md-5">
+                            <div class="border rounded-3 bg-light p-2 d-flex align-items-center justify-content-center shadow-sm"
+                                 style="min-height: 260px;">
+                                @if (urlImagenDetalle is not null &&
+                                    !imagenesRotas.Contains((productoDetalle.ProductoId, urlImagenDetalle)))
+                                {
+                                    <img src="@urlImagenDetalle"
+                                         alt="@productoDetalle.Nombre"
+                                         class="img-fluid rounded-2"
+                                         style="max-height: 280px; width: 100%; object-fit: contain;"
+                                         @onerror="() => MarcarImagenProductoFallida(productoDetalle.ProductoId, urlImagenDetalle)" />
+                                }
+                                else
+                                {
+                                    <div class="text-center text-secondary py-5">
+                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                             width="48"
+                                             height="48"
+                                             viewBox="0 0 24 24"
+                                             fill="none"
+                                             stroke="currentColor"
+                                             stroke-width="1.5"
+                                             class="mb-2">
+                                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                                            <circle cx="8.5" cy="8.5" r="1.5" />
+                                            <path d="m21 15-5-5L5 21" />
+                                        </svg>
+                                        <div class="small">Sin imagen disponible</div>
+                                    </div>
+                                }
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mt-3 px-1">
+                                <span class="badge @(productoDetalle.Activo ? "bg-success" : "bg-secondary") fs-6">
+                                    @(productoDetalle.Activo ? "Producto Activo" : "Producto Inactivo")
+                                </span>
+                                <span class="badge @(bajoStockDetalle ? "bg-danger" : "bg-info text-dark") fs-6">
+                                    Stock: @productoDetalle.StockActual @productoDetalle.UnidadMedida
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-7">
+                            <h6 class="text-uppercase text-muted small fw-bold mb-3">Características del Producto</h6>
+                            <div class="row g-2">
+                                <div class="col-6">
+                                    <div class="p-2 border rounded bg-light-subtle">
+                                        <small class="text-muted d-block">Categoría</small>
+                                        <span class="fw-semibold">@(productoDetalle.Categoria?.Nombre ?? "Sin categoría")</span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="p-2 border rounded bg-light-subtle">
+                                        <small class="text-muted d-block">Proveedor</small>
+                                        <span class="fw-semibold">@(productoDetalle.Proveedor?.Nombre ?? "Sin proveedor")</span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="p-2 border rounded bg-light-subtle">
+                                        <small class="text-muted d-block">Ubicación en almacén</small>
+                                        <span class="fw-semibold">
+                                            @(productoDetalle.UbicacionAlmacen is not null
+                                                ? $"{productoDetalle.UbicacionAlmacen.Codigo} ({productoDetalle.UbicacionAlmacen.Zona})"
+                                                : "Sin asignar")
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="p-2 border rounded bg-light-subtle">
+                                        <small class="text-muted d-block">Unidad de medida</small>
+                                        <span class="fw-semibold">@productoDetalle.UnidadMedida</span>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-2 border rounded bg-light-subtle">
+                                        <small class="text-muted d-block">Precio compra</small>
+                                        <span class="fw-semibold">RD$ @productoDetalle.PrecioCompra.ToString("N2")</span>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-2 border rounded bg-light-subtle">
+                                        <small class="text-muted d-block">Precio venta</small>
+                                        <span class="fw-semibold text-primary">RD$ @productoDetalle.PrecioVenta.ToString("N2")</span>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-2 border rounded bg-light-subtle">
+                                        <small class="text-muted d-block">Margen</small>
+                                        <span class="fw-semibold @(margenDetalle >= 0 ? "text-success" : "text-danger")">
+                                            RD$ @margenDetalle.ToString("N2")
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="p-2 border rounded bg-light-subtle">
+                                        <small class="text-muted d-block">Stock actual / Mínimo</small>
+                                        <span class="fw-semibold">@productoDetalle.StockActual / @productoDetalle.StockMinimo</span>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="p-2 border rounded bg-light-subtle">
+                                        <small class="text-muted d-block">Fecha de ingreso</small>
+                                        <span class="fw-semibold">@productoDetalle.FechaIngreso.ToString("dd/MM/yyyy")</span>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="p-2 border rounded bg-light-subtle">
+                                        <small class="text-muted d-block">Fecha de vencimiento</small>
+                                        <span class="fw-semibold">
+                                            @(productoDetalle.FechaVencimiento.HasValue
+                                                ? productoDetalle.FechaVencimiento.Value.ToString("dd/MM/yyyy")
+                                                : "No aplica / Sin fecha de vencimiento")
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-outline-primary" @onclick="() => { var prod = productoDetalle; CerrarModalDetalle(); if (prod is not null) Editar(prod); }">
+                        Editar producto
+                    </button>
+                    <button class="btn btn-secondary" @onclick="CerrarModalDetalle">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
 @code {
     private List<Producto> productos = [];
     private List<Categoria> categorias = [];
     private List<Proveedor> proveedores = [];
     private List<UbicacionAlmacen> ubicaciones = [];
-
     private Producto productoActual = new();
+    private Producto? productoDetalle;
     private string? filtro;
     private int categoriaFiltro;
     private int proveedorFiltro;
@@ -393,22 +537,20 @@ else
     private bool soloBajoStock;
     private DateTime? fechaDesde;
     private DateTime? fechaHasta;
-
     private bool cargando = true;
     private bool mostrarModal;
+    private bool mostrarModalDetalle;
     private string? mensaje;
     private bool exito;
     private bool ImagenPreviewFallida;
     private bool exitoImagen;
     private string? mensajeImagen;
     private readonly HashSet<(int ProductoId, string Url)> imagenesRotas = [];
-
     private const long TamanoMaximoImagen = 5 * 1024 * 1024;
     private static readonly HashSet<string> ExtensionesImagenPermitidas = new(StringComparer.OrdinalIgnoreCase)
     {
         ".jpg", ".jpeg", ".png", ".webp"
     };
-
     private static readonly (string Valor, string Etiqueta)[] UnidadesMedida =
     [
         ("Unidad", "Unidad (ud)"),
@@ -421,11 +563,9 @@ else
         ("Gramo (g)", "Gramo (g)"),
         ("Onza (oz)", "Onza (oz)")
     ];
-
     private bool UnidadMedidaAnterior =>
         !string.IsNullOrWhiteSpace(productoActual.UnidadMedida) &&
         !UnidadesMedida.Any(unidad => string.Equals(unidad.Valor, productoActual.UnidadMedida, StringComparison.OrdinalIgnoreCase));
-
     private decimal MargenGanancia => productoActual.PrecioVenta - productoActual.PrecioCompra;
     private bool PrecioVentaMenorQueCompra => productoActual.PrecioVenta < productoActual.PrecioCompra;
     private string? ImagenPreviewUrl => ResolverUrlImagen(productoActual.ImagenUrl);
@@ -433,14 +573,12 @@ else
     protected override async Task OnInitializedAsync()
     {
         Notifier.OnStockActualizado += ActualizarStockAsync;
-
         try
         {
             var resultadoCategorias = await CategoriaService.GetList(c => c.Activa && !c.Eliminado);
             categorias = resultadoCategorias.IsSuccess && resultadoCategorias.Value is not null
                 ? resultadoCategorias.Value
                 : [];
-
             proveedores = await ProveedorService.ConsultarAsync(soloActivos: true);
             ubicaciones = await UbicacionAlmacenService.ConsultarAsync();
             await CargarAsync();
@@ -457,7 +595,6 @@ else
         {
             var producto = await ProductoService.BuscarPorIdAsync(actualizacion.ProductoId);
             var existente = productos.FirstOrDefault(item => item.ProductoId == actualizacion.ProductoId);
-
             if (producto is null)
             {
                 if (existente is not null)
@@ -467,7 +604,6 @@ else
                 }
                 return;
             }
-
             producto.StockActual = actualizacion.StockActual;
             if (!CoincideConFiltros(producto))
             {
@@ -478,12 +614,10 @@ else
                 }
                 return;
             }
-
             if (existente is null)
                 productos.Add(producto);
             else
                 existente.StockActual = actualizacion.StockActual;
-
             productos = productos.OrderBy(item => item.Nombre).ToList();
             StateHasChanged();
         });
@@ -495,26 +629,19 @@ else
             !producto.Codigo.Contains(filtro.Trim(), StringComparison.CurrentCultureIgnoreCase) &&
             !producto.Nombre.Contains(filtro.Trim(), StringComparison.CurrentCultureIgnoreCase))
             return false;
-
         if (categoriaFiltro > 0 && producto.CategoriaId != categoriaFiltro)
             return false;
-
         if (proveedorFiltro > 0 && producto.ProveedorId != proveedorFiltro)
             return false;
-
         if (estadoFiltro == "Activos" && !producto.Activo ||
             estadoFiltro == "Inactivos" && producto.Activo)
             return false;
-
         if (soloBajoStock && producto.StockActual > producto.StockMinimo)
             return false;
-
         if (fechaDesde.HasValue && producto.FechaIngreso.Date < fechaDesde.Value.Date)
             return false;
-
         if (fechaHasta.HasValue && producto.FechaIngreso.Date > fechaHasta.Value.Date)
             return false;
-
         return true;
     }
 
@@ -571,6 +698,18 @@ else
         mostrarModal = true;
     }
 
+    private void Visualizar(Producto item)
+    {
+        productoDetalle = item;
+        mostrarModalDetalle = true;
+    }
+
+    private void CerrarModalDetalle()
+    {
+        mostrarModalDetalle = false;
+        productoDetalle = null;
+    }
+
     private void Editar(Producto item)
     {
         ImagenPreviewFallida = false;
@@ -603,7 +742,6 @@ else
     }
 
     private void RestablecerVistaPrevia() => ImagenPreviewFallida = false;
-
     private void MarcarImagenPreviewFallida() => ImagenPreviewFallida = true;
 
     private void CambiarUrlImagen(ChangeEventArgs args)
@@ -617,13 +755,11 @@ else
     {
         mensajeImagen = null;
         exitoImagen = false;
-
         if (args.FileCount == 0)
         {
             mensajeImagen = "Seleccione una imagen para subir.";
             return;
         }
-
         var archivo = args.File;
         var extension = Path.GetExtension(archivo.Name).ToLowerInvariant();
         if (!ExtensionesImagenPermitidas.Contains(extension))
@@ -631,13 +767,11 @@ else
             mensajeImagen = "Formato no válido. Seleccione un archivo JPG, PNG o WEBP.";
             return;
         }
-
         if (archivo.Size <= 0 || archivo.Size > TamanoMaximoImagen)
         {
             mensajeImagen = "La imagen debe tener un tamaño máximo de 5 MB.";
             return;
         }
-
         string? archivoTemporal = null;
         try
         {
@@ -645,21 +779,17 @@ else
             await using var contenido = new MemoryStream();
             await flujoOrigen.CopyToAsync(contenido);
             var bytes = contenido.ToArray();
-
             if (!ContenidoCoincideConExtension(extension, bytes))
             {
                 mensajeImagen = "El contenido del archivo no coincide con una imagen JPG, PNG o WEBP válida.";
                 return;
             }
-
             var raizWeb = Entorno.WebRootPath ?? Path.Combine(Entorno.ContentRootPath, "wwwroot");
             var carpetaImagenes = Path.GetFullPath(Path.Combine(raizWeb, "imagenes", "productos"));
             Directory.CreateDirectory(carpetaImagenes);
-
             var nombreArchivo = $"{Guid.NewGuid():N}{extension}";
             var rutaFinal = Path.Combine(carpetaImagenes, nombreArchivo);
             archivoTemporal = Path.Combine(carpetaImagenes, $".{Guid.NewGuid():N}.tmp");
-
             await using (var flujoDestino = new FileStream(
                 archivoTemporal,
                 FileMode.CreateNew,
@@ -671,7 +801,6 @@ else
                 await flujoDestino.WriteAsync(bytes.AsMemory());
                 await flujoDestino.FlushAsync();
             }
-
             File.Move(archivoTemporal, rutaFinal);
             archivoTemporal = null;
             productoActual.ImagenUrl = $"/imagenes/productos/{nombreArchivo}";
@@ -734,7 +863,6 @@ else
     {
         if (string.IsNullOrWhiteSpace(valor))
             return null;
-
         var url = valor.Trim();
         if (url.StartsWith('/'))
         {
@@ -745,17 +873,13 @@ else
                 url.Contains('%') ||
                 url.Any(char.IsControl))
                 return null;
-
             var segmentos = url.Split('/');
             if (segmentos.Any(segmento => segmento is "." or ".."))
                 return null;
-
             return ExtensionesImagenPermitidas.Contains(Path.GetExtension(url)) ? url : null;
         }
-
         if (!Uri.TryCreate(url, UriKind.Absolute, out var uri))
             return null;
-
         return (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps) &&
                !string.IsNullOrWhiteSpace(uri.Host) &&
                string.IsNullOrEmpty(uri.UserInfo)
@@ -774,14 +898,12 @@ else
             mensaje = "Producto - Precio de venta: No puede ser menor que el precio de compra.";
             return;
         }
-
         if (productoActual.ImagenUrl?.Length > 300)
         {
             exitoImagen = false;
             mensajeImagen = "La dirección de la imagen no puede superar 300 caracteres.";
             return;
         }
-
         if (!string.IsNullOrWhiteSpace(productoActual.ImagenUrl))
         {
             var urlImagen = ResolverUrlImagen(productoActual.ImagenUrl);
@@ -791,14 +913,12 @@ else
                 mensajeImagen = "Use una URL de imagen HTTP/HTTPS o una ruta local segura.";
                 return;
             }
-
             productoActual.ImagenUrl = urlImagen;
         }
         else
         {
             productoActual.ImagenUrl = null;
         }
-
         var resultado = await ProductoService.GuardarAsync(productoActual);
         exito = resultado.Exito;
         mensaje = resultado.Mensaje;
