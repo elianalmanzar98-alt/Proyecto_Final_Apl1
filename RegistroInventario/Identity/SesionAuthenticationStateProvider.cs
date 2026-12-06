@@ -27,11 +27,14 @@ public sealed class SesionAuthenticationStateProvider : AuthenticationStateProvi
             return new AuthenticationState(new ClaimsPrincipal(new ClaimsIdentity()));
         }
 
+        var rolAutorizacion = string.Equals(usuario.Rol, "Admin", StringComparison.OrdinalIgnoreCase)
+            ? "Administrador"
+            : usuario.Rol;
         var identidad = new ClaimsIdentity(
         [
             new Claim(ClaimTypes.NameIdentifier, usuario.UsuarioSistemaId.ToString()),
             new Claim(ClaimTypes.Name, usuario.NombreUsuario),
-            new Claim(ClaimTypes.Role, usuario.Rol)
+            new Claim(ClaimTypes.Role, rolAutorizacion)
         ],
         authenticationType: "Sesion",
         nameType: ClaimTypes.Name,
