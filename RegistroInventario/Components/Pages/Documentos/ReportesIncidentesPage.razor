@@ -8,154 +8,223 @@
 
 <PageTitle>Reportes de Incidentes</PageTitle>
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <div>
-        <h3 class="mb-1">Reportes de Incidentes</h3>
-        <p class="text-secondary mb-0">Registra y consulta incidencias relacionadas con productos.</p>
-    </div>
-    <div class="d-flex flex-wrap gap-2">
-        <BotonReporte TItem="ReporteIncidente"
-                      Datos="reportes"
-                      Encabezados="Encabezados"
-                      Columnas="Columnas"
-                      OnGenerar="CargarAsync"
-                      NombreArchivo="reporte-incidentes.csv" />
-        <button class="btn btn-primary d-print-none" @onclick="AbrirNuevo">Nuevo Reporte</button>
-    </div>
-</div>
+<div class="bg-body-tertiary rounded-4 p-3 p-md-4">
 
-@if (!string.IsNullOrWhiteSpace(mensaje))
-{
-    <div class="alert @(exito ? "alert-success" : "alert-danger") alert-dismissible fade show d-print-none" role="alert">
-        @mensaje
-        <button type="button" class="btn-close" @onclick="() => mensaje = null"></button>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1"><i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>Reportes de Incidentes</h1>
+            <p class="text-secondary mb-0">Registra y consulta incidencias relacionadas con productos.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <BotonReporte TItem="ReporteIncidente"
+                          Datos="reportes"
+                          Encabezados="Encabezados"
+                          Columnas="Columnas"
+                          OnGenerar="CargarAsync"
+                          NombreArchivo="reporte-incidentes.csv" />
+            <button class="btn btn-primary px-3 shadow-sm d-print-none" @onclick="AbrirNuevo">
+                <i class="bi bi-plus-lg me-1"></i>Nuevo Reporte
+            </button>
+        </div>
     </div>
-}
 
-<div class="row g-3 mb-4">
-    <div class="col-12 col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="small text-secondary text-uppercase">Total Incidencias</div>
-                <div class="display-6 fw-semibold text-primary">@reportes.Count</div>
-                <div class="small text-secondary">Incidencias según los filtros actuales</div>
+    @if (!string.IsNullOrWhiteSpace(mensaje))
+    {
+        <div class="alert @(exito ? "alert-success" : "alert-danger") alert-dismissible fade show shadow-sm d-print-none" role="alert">
+            @mensaje
+            <button type="button" class="btn-close" @onclick="() => mensaje = null"></button>
+        </div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="card bg-white border-0 shadow-sm h-100 overflow-hidden">
+                <div class="d-flex h-100">
+                    <div class="bg-primary px-1"></div>
+                    <div class="card-body py-3 d-flex align-items-center gap-3">
+                        <div class="bg-primary-subtle text-primary rounded-circle p-3 lh-1 fs-4">
+                            <i class="bi bi-clipboard2-data-fill"></i>
+                        </div>
+                        <div>
+                            <div class="small text-secondary fw-semibold text-uppercase">Total Incidencias</div>
+                            <div class="fs-2 fw-bold text-primary lh-1">@reportes.Count</div>
+                            <div class="small text-secondary mt-1">Incidencias según los filtros actuales</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card bg-white border-0 shadow-sm h-100 overflow-hidden">
+                <div class="d-flex h-100">
+                    <div class="bg-danger px-1"></div>
+                    <div class="card-body py-3 d-flex align-items-center gap-3">
+                        <div class="bg-danger-subtle text-danger rounded-circle p-3 lh-1 fs-4">
+                            <i class="bi bi-exclamation-octagon-fill"></i>
+                        </div>
+                        <div>
+                            <div class="small text-secondary fw-semibold text-uppercase">Con Faltante</div>
+                            <div class="fs-2 fw-bold text-danger lh-1">@IncidenciasConFaltante</div>
+                            <div class="small text-secondary mt-1">Incidencias con unidades faltantes</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card bg-white border-0 shadow-sm h-100 overflow-hidden">
+                <div class="d-flex h-100">
+                    <div class="bg-warning px-1"></div>
+                    <div class="card-body py-3 d-flex align-items-center gap-3">
+                        <div class="bg-warning-subtle text-warning-emphasis rounded-circle p-3 lh-1 fs-4">
+                            <i class="bi bi-box-seam"></i>
+                        </div>
+                        <div>
+                            <div class="small text-secondary fw-semibold text-uppercase">Unidades Faltantes</div>
+                            <div class="fs-2 fw-bold text-warning-emphasis lh-1">@UnidadesFaltantes.ToString("0.##")</div>
+                            <div class="small text-secondary mt-1">Suma de faltantes mostrados</div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
-    <div class="col-12 col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="small text-secondary text-uppercase">Abiertas / Pendientes</div>
-                <div class="display-6 fw-semibold text-warning">N/D</div>
-                <div class="small text-secondary">El registro no almacena un estado de cierre.</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-12 col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="small text-secondary text-uppercase">Resueltas</div>
-                <div class="display-6 fw-semibold text-success">N/D</div>
-                <div class="small text-secondary">No hay estado de resolución registrado.</div>
-            </div>
-        </div>
-    </div>
-</div>
 
-<div class="card border-0 shadow-sm mb-3 d-print-none">
-    <div class="card-body row g-2 align-items-end">
-        <div class="col-md-4">
-            <label class="form-label">Buscar</label>
-            <input type="text" class="form-control" placeholder="Guía, descripción, usuario o producto..." @bind="filtro" @bind:event="oninput" />
-        </div>
-        <div class="col-md-3">
-            <label class="form-label">Producto</label>
-            <select class="form-select" @bind="productoFiltro">
-                <option value="0">Todos</option>
-                @foreach (var prod in productos)
-                {
-                    <option value="@prod.ProductoId">@prod.Codigo - @prod.Nombre</option>
-                }
-            </select>
-        </div>
-        <div class="col-md-2">
-            <label class="form-label">Desde</label>
-            <input type="date" class="form-control" @bind="fechaDesde" />
-        </div>
-        <div class="col-md-1">
-            <label class="form-label">Hasta</label>
-            <input type="date" class="form-control" @bind="fechaHasta" />
-        </div>
-        <div class="col-md-2 d-flex gap-1">
-            <button class="btn btn-outline-primary w-100" @onclick="CargarAsync">Filtrar</button>
-            <button class="btn btn-outline-secondary" @onclick="LimpiarFiltrosAsync">Limpiar</button>
-        </div>
-    </div>
-</div>
-
-@if (cargando)
-{
-    <p>Cargando reportes de incidentes...</p>
-}
-else
-{
-    <div class="card border-0 shadow-sm">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-            <thead class="table-light text-secondary small text-uppercase">
-                <tr>
-                    <th>Guía</th>
-                    <th>Fecha</th>
-                    <th>Producto</th>
-                    <th class="text-end">Cant. Total</th>
-                    <th class="text-end">Faltante</th>
-                    <th>Creado Por</th>
-                    <th class="text-end d-print-none">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (reportes.Count == 0)
-                {
-                    <tr><td colspan="7" class="text-center text-secondary py-4">No hay reportes de incidentes registrados.</td></tr>
-                }
-                else
-                {
-                    @foreach (var item in reportes)
+    <div class="card bg-white border-0 shadow-sm mb-4 d-print-none">
+        <div class="card-body row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-secondary mb-1">Buscar</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search text-secondary"></i></span>
+                    <input type="text" class="form-control" placeholder="Guía, descripción, usuario o producto..." @bind="filtro" @bind:event="oninput" />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-secondary mb-1">Producto</label>
+                <select class="form-select" @bind="productoFiltro">
+                    <option value="0">Todos</option>
+                    @foreach (var prod in productos)
                     {
-                        var faltante = item.CantidadFaltante > 0;
-                        <tr>
-                            <td class="fw-semibold">@item.NumeroGuia</td>
-                            <td>@item.FechaIncidente.ToString("dd/MM/yyyy")</td>
-                            <td>@(item.Producto != null ? $"{item.Producto.Codigo} - {item.Producto.Nombre}" : "-")</td>
-                            <td class="text-end">@item.CantidadProducto</td>
-                            <td class="text-end">
-                                <span class="badge @(faltante ? "bg-danger-subtle text-danger" : "bg-info-subtle text-info-emphasis")">
-                                    @(faltante ? "Con faltante" : "Sin faltante") · @item.CantidadFaltante
-                                </span>
-                            </td>
-                            <td>@item.CreadoPor</td>
-                            <td class="text-end d-print-none">
-                                <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => Editar(item)">Editar</button>
-                                <button class="btn btn-sm btn-outline-danger" @onclick="() => EliminarAsync(item.ReporteIncidenteId)">Eliminar</button>
-                            </td>
-                        </tr>
+                        <option value="@prod.ProductoId">@prod.Codigo - @prod.Nombre</option>
                     }
-                }
-            </tbody>
-        </table>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-secondary mb-1">Desde</label>
+                <input type="date" class="form-control" @bind="fechaDesde" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-secondary mb-1">Hasta</label>
+                <input type="date" class="form-control" @bind="fechaHasta" />
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button class="btn btn-primary w-100" @onclick="CargarAsync">
+                    <i class="bi bi-funnel me-1"></i>Filtrar
+                </button>
+                <button class="btn btn-light border" title="Limpiar filtros" @onclick="LimpiarFiltrosAsync">
+                    <i class="bi bi-x-circle"></i>
+                </button>
             </div>
         </div>
     </div>
-}
+
+    @if (cargando)
+    {
+        <div class="d-flex align-items-center gap-2 text-secondary" role="status">
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            <span>Cargando reportes de incidentes...</span>
+        </div>
+    }
+    else
+    {
+        <div class="card bg-white border-0 shadow-sm overflow-hidden">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle mb-0">
+                        <thead class="table-primary text-uppercase small">
+                            <tr>
+                                <th>Guía</th>
+                                <th>Fecha</th>
+                                <th>Producto</th>
+                                <th class="text-end">Cant. Total</th>
+                                <th class="text-end">Faltante</th>
+                                <th>Creado Por</th>
+                                <th class="text-end d-print-none">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (reportes.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="7">
+                                        <div class="text-center text-secondary py-4">
+                                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                            No hay reportes de incidentes registrados.
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var item in reportes)
+                                {
+                                    var faltante = item.CantidadFaltante > 0;
+                                    <tr>
+                                        <td>
+                                            <span class="badge bg-primary-subtle text-primary font-monospace fs-6">@item.NumeroGuia</span>
+                                        </td>
+                                        <td class="text-nowrap">
+                                            <i class="bi bi-calendar-event text-secondary me-1"></i>@item.FechaIncidente.ToString("dd/MM/yyyy")
+                                        </td>
+                                        <td>
+                                            @if (item.Producto != null)
+                                            {
+                                                <div class="small text-secondary font-monospace">@item.Producto.Codigo</div>
+                                                <div class="fw-semibold">@item.Producto.Nombre</div>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-secondary">-</span>
+                                            }
+                                        </td>
+                                        <td class="text-end fw-semibold">@item.CantidadProducto</td>
+                                        <td class="text-end text-nowrap">
+                                            <span class="badge rounded-pill px-3 py-2 @(faltante ? "bg-danger-subtle text-danger" : "bg-success-subtle text-success")">
+                                                <i class="bi @(faltante ? "bi-exclamation-triangle-fill" : "bi-check-circle-fill") me-1"></i>@(faltante ? "Con faltante" : "Sin faltante") · @item.CantidadFaltante
+                                            </span>
+                                        </td>
+                                        <td class="text-nowrap"><i class="bi bi-person text-secondary me-1"></i>@item.CreadoPor</td>
+                                        <td class="text-end text-nowrap d-print-none">
+                                            <div class="d-inline-flex gap-1">
+                                                <button class="btn btn-sm btn-outline-primary" @onclick="() => Editar(item)">
+                                                    <i class="bi bi-pencil-square me-1"></i>Editar
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-danger" title="Eliminar" aria-label="Eliminar" @onclick="() => EliminarAsync(item.ReporteIncidenteId)">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
+</div>
 
 @if (mostrarModal)
 {
-    <div class="modal fade show d-block d-print-none" tabindex="-1">
+    <div class="modal fade show d-block d-print-none" tabindex="-1" style="background-color: rgba(0,0,0,0.45); overflow-y: auto;">
         <div class="modal-dialog modal-lg">
-            <div class="modal-content border-0 shadow-sm">
-                <div class="modal-header">
-                    <h5 class="modal-title">@(reporteActual.ReporteIncidenteId == 0 ? "Nuevo Reporte de Incidente" : $"Editar Reporte {reporteActual.NumeroGuia}")</h5>
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-primary-subtle">
+                    <h5 class="modal-title fw-semibold">
+                        <i class="bi @(reporteActual.ReporteIncidenteId == 0 ? "bi-plus-circle" : "bi-pencil-square") text-primary me-2"></i>@(reporteActual.ReporteIncidenteId == 0 ? "Nuevo Reporte de Incidente" : $"Editar Reporte {reporteActual.NumeroGuia}")
+                    </h5>
                     <button type="button" class="btn-close" @onclick="CerrarModal"></button>
                 </div>
                 <div class="modal-body row g-3">
@@ -198,9 +267,11 @@ else
                         <input type="text" class="form-control" @bind="reporteActual.EvidenciaImagenUrl" />
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" @onclick="CerrarModal">Cancelar</button>
-                    <button class="btn btn-primary" @onclick="GuardarAsync">Guardar Reporte</button>
+                <div class="modal-footer bg-light">
+                    <button class="btn btn-light border" @onclick="CerrarModal">Cancelar</button>
+                    <button class="btn btn-primary" @onclick="GuardarAsync">
+                        <i class="bi bi-check-lg me-1"></i>Guardar Reporte
+                    </button>
                 </div>
             </div>
         </div>
@@ -221,6 +292,9 @@ else
     private bool mostrarModal;
     private string? mensaje;
     private bool exito;
+
+    private int IncidenciasConFaltante => reportes.Count(r => r.CantidadFaltante > 0);
+    private decimal UnidadesFaltantes => reportes.Sum(r => r.CantidadFaltante);
 
     private static readonly IReadOnlyList<string> Encabezados =
     [

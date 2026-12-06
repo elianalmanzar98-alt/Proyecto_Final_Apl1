@@ -8,117 +8,239 @@
 
 <PageTitle>Tareas y Caducidades</PageTitle>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="fw-bold mb-0">Gestión de Tareas y Caducidades</h3>
-</div>
+<div class="bg-body-tertiary rounded-4 p-3 p-md-4">
 
-@if (!string.IsNullOrWhiteSpace(Mensaje))
-{
-    <div class="alert @(EsError ? "alert-danger" : "alert-success") alert-dismissible fade show">
-        @Mensaje
-        <button type="button" class="btn-close" @onclick="() => Mensaje = null"></button>
-    </div>
-}
-
-<div class="card bg-white border-0 shadow-sm mb-4">
-    <div class="card-header bg-white border-bottom fw-semibold text-dark">Nueva Tarea / Alerta de Caducidad</div>
-    <div class="card-body row g-2 align-items-end">
-        <div class="col-md-4">
-            <label class="form-label">Título de tarea</label>
-            <input class="form-control" @bind="Nueva.Titulo" placeholder="Ej: Revisión de vencimientos lote" />
-        </div>
-        <div class="col-md-3">
-            <label class="form-label">Producto vinculado (opcional)</label>
-            <select class="form-select" @bind="Nueva.ProductoId">
-                <option value="">-- General --</option>
-                @foreach (var p in Productos)
-                {
-                    <option value="@p.ProductoId">[@p.Codigo] @p.Nombre</option>
-                }
-            </select>
-        </div>
-        <div class="col-md-2">
-            <label class="form-label">Fecha</label>
-            <input type="date" class="form-control" @bind="Nueva.FechaProgramada" />
-        </div>
-        <div class="col-md-2">
-            <label class="form-label">Prioridad</label>
-            <select class="form-select" @bind="Nueva.Prioridad">
-                <option value="Pendiente">Pendiente</option>
-                <option value="Alerta Próxima">Alerta Próxima</option>
-                <option value="Alerta Máximo">Alerta Máximo</option>
-            </select>
-        </div>
-        <div class="col-md-1">
-            <button class="btn btn-primary w-100" @onclick="GuardarAsync">+</button>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1"><i class="bi bi-list-check text-primary me-2"></i>Gestión de Tareas y Caducidades</h1>
+            <p class="text-secondary mb-0">Programa revisiones y alertas de vencimiento de tus productos.</p>
         </div>
     </div>
-</div>
 
-<div class="card bg-white border-0 shadow-sm mb-3">
-    <div class="card-body row g-2 align-items-end">
-        <div class="col-md-5">
-            <label class="form-label">Buscar</label>
-            <input class="form-control" @bind="Filtro" @bind:event="oninput" placeholder="Título o producto..." />
+    @if (!string.IsNullOrWhiteSpace(Mensaje))
+    {
+        <div class="alert @(EsError ? "alert-danger" : "alert-success") alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi @(EsError ? "bi-exclamation-triangle-fill" : "bi-check-circle-fill") me-2"></i>@Mensaje
+            <button type="button" class="btn-close" @onclick="() => Mensaje = null"></button>
         </div>
-        <div class="col-md-3">
-            <label class="form-label">Prioridad</label>
-            <select class="form-select" @bind="FiltroPrioridad">
-                <option value="Todas">Todas</option>
-                <option value="Pendiente">Pendiente</option>
-                <option value="Alerta Próxima">Alerta Próxima</option>
-                <option value="Alerta Máximo">Alerta Máximo</option>
-            </select>
-        </div>
-        <div class="col-md-2">
-            <label class="form-label">Estado</label>
-            <select class="form-select" @bind="FiltroEstado">
-                <option value="Todas">Todas</option>
-                <option value="Pendientes">Pendientes</option>
-                <option value="Completadas">Completadas</option>
-            </select>
-        </div>
-        <div class="col-md-2">
-            <button class="btn btn-primary w-100" @onclick="CargarAsync">Filtrar</button>
-        </div>
-    </div>
-</div>
+    }
 
-@if (!Lista.Any())
-{
-    <div class="alert alert-secondary">No hay tareas registradas con los filtros actuales.</div>
-}
-else
-{
-    <div class="list-group">
-        @foreach (var t in Lista)
-        {
-            <div class="list-group-item d-flex justify-content-between align-items-center border-bottom">
-                <div class="d-flex align-items-center gap-3">
-                    <input type="checkbox" class="form-check-input" checked="@t.Completada" @onchange="() => ToggleAsync(t.TareaCaducidadId)" />
-                    <div>
-                        <div class="fw-semibold @(t.Completada ? "text-decoration-line-through text-secondary" : "")">
-                            @t.Titulo
+    @* ===== Tarjetas resumen ===== *@
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card bg-white border-0 shadow-sm h-100 overflow-hidden">
+                <div class="d-flex h-100">
+                    <div class="bg-primary px-1"></div>
+                    <div class="card-body py-3 d-flex align-items-center gap-3">
+                        <div class="bg-primary-subtle text-primary rounded-circle p-3 lh-1 fs-4">
+                            <i class="bi bi-clipboard2-data-fill"></i>
                         </div>
-                        <small class="text-secondary">
-                            Fecha: @t.FechaProgramada.ToString("dd/MM/yyyy")
-                            @if (t.Producto is not null)
-                            {
-                                <span> · Producto: [@t.Producto.Codigo] @t.Producto.Nombre</span>
-                            }
-                        </small>
+                        <div>
+                            <div class="small text-secondary fw-semibold text-uppercase">Total</div>
+                            <div class="fs-2 fw-bold text-primary lh-1">@Lista.Count</div>
+                        </div>
                     </div>
                 </div>
-                <div class="d-flex align-items-center gap-2">
-                    <span class="badge @(t.Completada ? "bg-success" : t.Prioridad == "Alerta Máximo" ? "bg-danger" : t.Prioridad == "Alerta Próxima" ? "bg-warning text-dark" : "bg-secondary")">
-                        @(t.Completada ? "Completada" : t.Prioridad)
-                    </span>
-                    <button class="btn btn-sm btn-outline-danger" @onclick="() => EliminarAsync(t.TareaCaducidadId)">Eliminar</button>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card bg-white border-0 shadow-sm h-100 overflow-hidden">
+                <div class="d-flex h-100">
+                    <div class="bg-warning px-1"></div>
+                    <div class="card-body py-3 d-flex align-items-center gap-3">
+                        <div class="bg-warning-subtle text-warning-emphasis rounded-circle p-3 lh-1 fs-4">
+                            <i class="bi bi-hourglass-split"></i>
+                        </div>
+                        <div>
+                            <div class="small text-secondary fw-semibold text-uppercase">Pendientes</div>
+                            <div class="fs-2 fw-bold text-warning-emphasis lh-1">@TotalPendientes</div>
+                        </div>
+                    </div>
                 </div>
             </div>
-        }
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card bg-white border-0 shadow-sm h-100 overflow-hidden">
+                <div class="d-flex h-100">
+                    <div class="bg-danger px-1"></div>
+                    <div class="card-body py-3 d-flex align-items-center gap-3">
+                        <div class="bg-danger-subtle text-danger rounded-circle p-3 lh-1 fs-4">
+                            <i class="bi bi-alarm-fill"></i>
+                        </div>
+                        <div>
+                            <div class="small text-secondary fw-semibold text-uppercase">Vencidas</div>
+                            <div class="fs-2 fw-bold text-danger lh-1">@TotalVencidas</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="card bg-white border-0 shadow-sm h-100 overflow-hidden">
+                <div class="d-flex h-100">
+                    <div class="bg-success px-1"></div>
+                    <div class="card-body py-3 d-flex align-items-center gap-3">
+                        <div class="bg-success-subtle text-success rounded-circle p-3 lh-1 fs-4">
+                            <i class="bi bi-check2-circle"></i>
+                        </div>
+                        <div>
+                            <div class="small text-secondary fw-semibold text-uppercase">Completadas</div>
+                            <div class="fs-2 fw-bold text-success lh-1">@TotalCompletadas</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-}
+
+    @* ===== Formulario nueva tarea ===== *@
+    <div class="card bg-white border-0 shadow-sm mb-4">
+        <div class="card-header bg-primary-subtle border-0 fw-semibold">
+            <i class="bi bi-plus-circle text-primary me-2"></i>Nueva Tarea / Alerta de Caducidad
+        </div>
+        <div class="card-body row g-3 align-items-end">
+            <div class="col-12 col-md-6 col-lg-4">
+                <label class="form-label small fw-semibold text-secondary mb-1">Título de tarea *</label>
+                <input class="form-control" @bind="Nueva.Titulo" placeholder="Ej: Revisión de vencimientos lote" />
+            </div>
+            <div class="col-12 col-md-6 col-lg-3">
+                <label class="form-label small fw-semibold text-secondary mb-1">Producto vinculado (opcional)</label>
+                <select class="form-select" @bind="Nueva.ProductoId">
+                    <option value="">-- General --</option>
+                    @foreach (var p in Productos)
+                    {
+                        <option value="@p.ProductoId">[@p.Codigo] @p.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div class="col-6 col-lg-2">
+                <label class="form-label small fw-semibold text-secondary mb-1">Fecha</label>
+                <input type="date" class="form-control" @bind="Nueva.FechaProgramada" />
+            </div>
+            <div class="col-6 col-lg-2">
+                <label class="form-label small fw-semibold text-secondary mb-1">Prioridad</label>
+                <select class="form-select" @bind="Nueva.Prioridad">
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="Alerta Próxima">Alerta Próxima</option>
+                    <option value="Alerta Máximo">Alerta Máximo</option>
+                </select>
+            </div>
+            <div class="col-12 col-lg-1">
+                <button class="btn btn-primary w-100 shadow-sm" title="Agregar tarea" aria-label="Agregar tarea" @onclick="GuardarAsync">
+                    <i class="bi bi-plus-lg"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @* ===== Filtros ===== *@
+    <div class="card bg-white border-0 shadow-sm mb-4">
+        <div class="card-body row g-2 align-items-end">
+            <div class="col-12 col-md-5">
+                <label class="form-label small fw-semibold text-secondary mb-1">Buscar</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search text-secondary"></i></span>
+                    <input class="form-control" @bind="Filtro" @bind:event="oninput" placeholder="Título o producto..." />
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <label class="form-label small fw-semibold text-secondary mb-1">Prioridad</label>
+                <select class="form-select" @bind="FiltroPrioridad">
+                    <option value="Todas">Todas</option>
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="Alerta Próxima">Alerta Próxima</option>
+                    <option value="Alerta Máximo">Alerta Máximo</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-semibold text-secondary mb-1">Estado</label>
+                <select class="form-select" @bind="FiltroEstado">
+                    <option value="Todas">Todas</option>
+                    <option value="Pendientes">Pendientes</option>
+                    <option value="Completadas">Completadas</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-1">
+                <button class="btn btn-primary w-100" @onclick="CargarAsync">
+                    <i class="bi bi-funnel me-1"></i>Filtrar
+                </button>
+                <button class="btn btn-light border" title="Limpiar filtros" aria-label="Limpiar filtros" @onclick="LimpiarFiltrosAsync">
+                    <i class="bi bi-x-circle"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @* ===== Lista ===== *@
+    @if (cargando)
+    {
+        <div class="d-flex align-items-center gap-2 text-secondary" role="status">
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            <span>Cargando tareas...</span>
+        </div>
+    }
+    else if (!Lista.Any())
+    {
+        <div class="card bg-white border-0 shadow-sm">
+            <div class="card-body text-center text-secondary py-5">
+                <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                No hay tareas registradas con los filtros actuales.
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card bg-white border-0 shadow-sm overflow-hidden">
+            <div class="list-group list-group-flush">
+                @foreach (var t in Lista)
+                {
+                    var vencida = EstaVencida(t);
+                    <div class="list-group-item list-group-item-action d-flex flex-wrap justify-content-between align-items-center gap-3 py-3 border-start border-4 @ClaseBorde(t)">
+                        <div class="d-flex align-items-center gap-3">
+                            <input type="checkbox"
+                                   class="form-check-input fs-5 mt-0 flex-shrink-0"
+                                   title="Marcar como completada"
+                                   checked="@t.Completada"
+                                   @onchange="() => ToggleAsync(t.TareaCaducidadId)" />
+                            <div>
+                                <div class="fw-semibold @(t.Completada ? "text-decoration-line-through text-secondary" : "")">
+                                    @t.Titulo
+                                </div>
+                                <div class="small text-secondary d-flex flex-wrap align-items-center gap-2 mt-1">
+                                    <span class="@(vencida ? "text-danger fw-semibold" : "")">
+                                        <i class="bi bi-calendar-event me-1"></i>@t.FechaProgramada.ToString("dd/MM/yyyy")
+                                        @if (vencida)
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger ms-1">Vencida</span>
+                                        }
+                                    </span>
+                                    @if (t.Producto is not null)
+                                    {
+                                        <span class="badge bg-primary-subtle text-primary font-monospace">@t.Producto.Codigo</span>
+                                        <span>@t.Producto.Nombre</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-light text-secondary border">General</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge rounded-pill px-3 py-2 @ClaseBadge(t)">
+                                <i class="bi @IconoBadge(t) me-1"></i>@(t.Completada ? "Completada" : t.Prioridad)
+                            </span>
+                            <button class="btn btn-sm btn-outline-danger" title="Eliminar" aria-label="Eliminar" @onclick="() => EliminarAsync(t.TareaCaducidadId)">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+</div>
 
 @code {
     private List<TareaCaducidad> Lista = new();
@@ -126,10 +248,37 @@ else
     private TareaCaducidad Nueva = new() { FechaProgramada = DateTime.Today, Prioridad = "Pendiente" };
     private string? Mensaje;
     private bool EsError;
+    private bool cargando = true;
 
     private string? Filtro;
     private string FiltroPrioridad = "Todas";
     private string FiltroEstado = "Todas";
+
+    private int TotalPendientes => Lista.Count(t => !t.Completada);
+    private int TotalCompletadas => Lista.Count(t => t.Completada);
+    private int TotalVencidas => Lista.Count(EstaVencida);
+
+    private static bool EstaVencida(TareaCaducidad t) => !t.Completada && t.FechaProgramada.Date < DateTime.Today;
+
+    private static bool EsPrioridadMaxima(string? prioridad) => prioridad is "Alerta Máximo" or "Alta";
+
+    private static string ClaseBadge(TareaCaducidad t) =>
+        t.Completada ? "bg-success-subtle text-success"
+        : EsPrioridadMaxima(t.Prioridad) ? "bg-danger-subtle text-danger"
+        : t.Prioridad == "Alerta Próxima" ? "bg-warning-subtle text-warning-emphasis"
+        : "bg-secondary-subtle text-secondary-emphasis";
+
+    private static string IconoBadge(TareaCaducidad t) =>
+        t.Completada ? "bi-check-circle-fill"
+        : EsPrioridadMaxima(t.Prioridad) ? "bi-exclamation-octagon-fill"
+        : t.Prioridad == "Alerta Próxima" ? "bi-exclamation-triangle-fill"
+        : "bi-clock";
+
+    private static string ClaseBorde(TareaCaducidad t) =>
+        t.Completada ? "border-success"
+        : EsPrioridadMaxima(t.Prioridad) ? "border-danger"
+        : t.Prioridad == "Alerta Próxima" ? "border-warning"
+        : "border-secondary";
 
     protected override async Task OnInitializedAsync()
     {
@@ -139,6 +288,8 @@ else
 
     private async Task CargarAsync()
     {
+        cargando = true;
+
         bool? soloCompletadas = FiltroEstado switch
         {
             "Completadas" => true,
@@ -147,6 +298,15 @@ else
         };
 
         Lista = await TareaService.ConsultarAsync(Filtro, FiltroPrioridad, soloCompletadas);
+        cargando = false;
+    }
+
+    private async Task LimpiarFiltrosAsync()
+    {
+        Filtro = null;
+        FiltroPrioridad = "Todas";
+        FiltroEstado = "Todas";
+        await CargarAsync();
     }
 
     private async Task GuardarAsync()

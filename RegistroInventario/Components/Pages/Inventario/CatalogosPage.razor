@@ -12,210 +12,240 @@
 
 <PageTitle>Categorías</PageTitle>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-        <h3 class="fw-bold mb-0">Categorías de Productos</h3>
-        <small class="text-secondary">Explora y administra las categorías del inventario</small>
+<div class="bg-body-tertiary rounded-4 p-3 p-md-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1"><i class="bi bi-grid-fill text-primary me-2"></i>Categorías de Productos</h1>
+            <p class="text-secondary mb-0">Explora y administra las categorías del inventario</p>
+        </div>
+        <button class="btn btn-primary px-3 shadow-sm" @onclick="AbrirNuevo">
+            <i class="bi bi-plus-lg me-1"></i>Nueva Categoría
+        </button>
     </div>
-    <button class="btn btn-primary" @onclick="AbrirNuevo">Nueva Categoría</button>
-</div>
 
-@if (!string.IsNullOrWhiteSpace(mensaje))
-{
-    <div class="alert @(exito ? "alert-success" : "alert-danger") alert-dismissible fade show" role="alert">
-        @mensaje
-        <button type="button" class="btn-close" @onclick="() => mensaje = null"></button>
-    </div>
-}
-
-<div class="card bg-white border-0 shadow-sm mb-4">
-    <div class="card-body row g-2 align-items-end">
-        <div class="col-md-4">
-            <label class="form-label">Buscar</label>
-            <input type="text" class="form-control" placeholder="Nombre o descripción..." @bind="filtro" @bind:event="oninput" />
+    @if (!string.IsNullOrWhiteSpace(mensaje))
+    {
+        <div class="alert @(exito ? "alert-success" : "alert-danger") alert-dismissible fade show shadow-sm" role="alert">
+            @mensaje
+            <button type="button" class="btn-close" @onclick="() => mensaje = null"></button>
         </div>
-        <div class="col-md-2">
-            <label class="form-label">Estado</label>
-            <select class="form-select" @bind="estadoFiltro">
-                <option value="Todos">Todos</option>
-                <option value="Activas">Activas</option>
-                <option value="Inactivas">Inactivas</option>
-            </select>
-        </div>
-        <div class="col-md-2">
-            <label class="form-label">Desde</label>
-            <input type="date" class="form-control" @bind="fechaDesde" />
-        </div>
-        <div class="col-md-2">
-            <label class="form-label">Hasta</label>
-            <input type="date" class="form-control" @bind="fechaHasta" />
-        </div>
-        <div class="col-md-2 d-flex gap-1">
-            <button class="btn btn-primary w-100" @onclick="CargarAsync">Filtrar</button>
-            <button class="btn btn-outline-secondary" @onclick="LimpiarFiltrosAsync">Limpiar</button>
-        </div>
-    </div>
-</div>
+    }
 
-@if (cargando)
-{
-    <p class="text-secondary">Cargando categorías...</p>
-}
-else if (categorias.Count == 0)
-{
-    <div class="card bg-white border-0 shadow-sm">
-        <div class="card-body text-center text-secondary py-5">
-            No hay categorías registradas que coincidan con el filtro.
-        </div>
-    </div>
-}
-else
-{
-    <div class="row g-4">
-        @foreach (var item in categorias)
-        {
-            var estiloBanner = ObtenerEstiloCategoria(item.Nombre);
-            var imagenLocal = ObtenerImagenLocalCategoria(item.Nombre);
-            var mostrarFoto = !string.IsNullOrWhiteSpace(imagenLocal) && !imagenesRotas.Contains(item.CategoriaId);
-
-            <div class="col-12 col-md-6 col-lg-4">
-                <div class="card h-100 @(categoriaSeleccionada?.CategoriaId == item.CategoriaId ? "border-primary border-2" : "border-0") shadow-sm overflow-hidden d-flex flex-column"
-                     role="button"
-                     tabindex="0"
-                     @onclick="() => SeleccionarCategoriaAsync(item)"
-                     @onkeydown="args => ManejarTeclaCategoriaAsync(args, item)">
-                    <div class="position-relative d-flex align-items-center justify-content-center"
-                         style="height: 175px; background: @estiloBanner;">
-                        @if (mostrarFoto)
-                        {
-                            <img src="@imagenLocal"
-                                 alt="@item.Nombre"
-                                 loading="lazy"
-                                 class="w-100 h-100 object-fit-cover"
-                                 @onerror="() => MarcarImagenRota(item.CategoriaId)" />
-                        }
-                        else
-                        {
-                            <div class="d-flex flex-column align-items-center justify-content-center text-white text-center px-3">
-                                <div class="rounded-circle d-flex align-items-center justify-content-center mb-2"
-                                     style="width: 64px; height: 64px; background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(4px);">
-                                    <span class="fw-bold fs-4">@ObtenerIniciales(item.Nombre)</span>
-                                </div>
-                                <span class="small text-white-50">Catálogo de Inventario</span>
-                            </div>
-                        }
-
-                        <span class="badge position-absolute top-0 start-0 m-2 @(item.Activa ? "bg-success" : "bg-secondary")">
-                            @(item.Activa ? "ACTIVA" : "INACTIVA")
-                        </span>
-                        @if (categoriaSeleccionada?.CategoriaId == item.CategoriaId)
-                        {
-                            <span class="badge bg-primary position-absolute top-0 end-0 m-2">Seleccionada</span>
-                        }
-                    </div>
-
-                    <div class="card-body d-flex flex-column">
-                        <h5 class="card-title fw-bold mb-1">@item.Nombre</h5>
-                        <p class="card-text text-secondary small flex-grow-1 mb-3">
-                            @(string.IsNullOrWhiteSpace(item.Descripcion) ? "Sin descripción registrada." : item.Descripcion)
-                        </p>
-
-                        <div class="border-top pt-2 mb-3 small text-secondary d-flex justify-content-between">
-                            <span>Registro:</span>
-                            <span class="fw-semibold text-dark">@item.FechaRegistro.ToString("dd/MM/yyyy")</span>
-                        </div>
-
-                        <div class="d-flex gap-2">
-                            <button class="btn btn-sm btn-outline-primary flex-fill" @onclick:stopPropagation="true" @onclick="() => Editar(item)">
-                                Editar
-                            </button>
-                            <button class="btn btn-sm btn-outline-danger flex-fill" @onclick:stopPropagation="true" @onclick="() => EliminarAsync(item.CategoriaId)">
-                                Eliminar
-                            </button>
-                        </div>
-                    </div>
+    <div class="card bg-white border-0 shadow-sm mb-4">
+        <div class="card-body row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold text-secondary mb-1">Buscar</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search text-secondary"></i></span>
+                    <input type="text" class="form-control" placeholder="Nombre o descripción..." @bind="filtro" @bind:event="oninput" />
                 </div>
             </div>
-        }
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-secondary mb-1">Estado</label>
+                <select class="form-select" @bind="estadoFiltro">
+                    <option value="Todos">Todos</option>
+                    <option value="Activas">Activas</option>
+                    <option value="Inactivas">Inactivas</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-secondary mb-1">Desde</label>
+                <input type="date" class="form-control" @bind="fechaDesde" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-secondary mb-1">Hasta</label>
+                <input type="date" class="form-control" @bind="fechaHasta" />
+            </div>
+            <div class="col-md-2 d-flex gap-1">
+                <button class="btn btn-primary w-100" @onclick="CargarAsync">
+                    <i class="bi bi-funnel me-1"></i>Filtrar
+                </button>
+                <button class="btn btn-light border" title="Limpiar filtros" @onclick="LimpiarFiltrosAsync">
+                    <i class="bi bi-x-circle"></i>
+                </button>
+            </div>
+        </div>
     </div>
 
-    @if (categoriaSeleccionada is null)
+    @if (cargando)
     {
-        <div class="alert alert-info mt-4" role="status">
-            Haz clic en una categoría para ver sus productos.
+        <div class="d-flex align-items-center gap-2 text-secondary" role="status">
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            <span>Cargando categorías...</span>
+        </div>
+    }
+    else if (categorias.Count == 0)
+    {
+        <div class="card bg-white border-0 shadow-sm">
+            <div class="card-body text-center text-secondary py-5">
+                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                No hay categorías registradas que coincidan con el filtro.
+            </div>
         </div>
     }
     else
     {
-        <div class="card mt-4">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">Productos en @categoriaSeleccionada.Nombre <span class="text-secondary">(@productosCategoria.Count)</span></h5>
-                <button class="btn btn-outline-secondary btn-sm" @onclick="LimpiarSeleccion">
-                    Ver todos / Cerrar detalle
-                </button>
-            </div>
-            <div class="card-body">
-                @if (!string.IsNullOrWhiteSpace(mensajeProductos))
-                {
-                    <div class="alert alert-danger mb-0" role="alert">@mensajeProductos</div>
-                }
-                else if (productosCategoria.Count == 0)
-                {
-                    <p class="mb-3">No hay productos registrados en esta categoría todavía</p>
-                    <a class="btn btn-primary btn-sm" href="/productos">Agregar producto</a>
-                }
-                else
-                {
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle">
-                            <thead>
-                                <tr>
-                                    <th scope="col">Imagen</th>
-                                    <th scope="col">Código</th>
-                                    <th scope="col">Nombre</th>
-                                    <th scope="col">Stock</th>
-                                    <th scope="col">Precio de venta</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var producto in productosCategoria)
-                                {
-                                    <tr>
-                                        <td>
-                                            <img src="@ObtenerImagenProducto(producto, categoriaSeleccionada)"
-                                                 alt="@producto.Nombre"
-                                                 width="48"
-                                                 height="48"
-                                                 class="rounded object-fit-cover" />
-                                        </td>
-                                        <td>@producto.Codigo</td>
-                                        <td>@producto.Nombre</td>
-                                        <td>
-                                            @producto.StockActual @producto.UnidadMedida
-                                            @if (producto.StockActual <= producto.StockMinimo)
-                                            {
-                                                <span class="badge bg-warning text-dark ms-1">Stock bajo</span>
-                                            }
-                                        </td>
-                                        <td>@producto.PrecioVenta.ToString("C")</td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
+        <div class="row g-4">
+            @foreach (var item in categorias)
+            {
+                var estiloBanner = ObtenerEstiloCategoria(item.Nombre);
+                var imagenLocal = ObtenerImagenLocalCategoria(item.Nombre);
+                var mostrarFoto = !string.IsNullOrWhiteSpace(imagenLocal) && !imagenesRotas.Contains(item.CategoriaId);
+                var estaSeleccionada = categoriaSeleccionada?.CategoriaId == item.CategoriaId;
+
+                <div class="col-12 col-md-6 col-lg-4">
+                    <div class="card h-100 @(estaSeleccionada ? "border-primary border-2 shadow" : "border-0 shadow-sm") overflow-hidden d-flex flex-column"
+                         role="button"
+                         tabindex="0"
+                         @onclick="() => SeleccionarCategoriaAsync(item)"
+                         @onkeydown="args => ManejarTeclaCategoriaAsync(args, item)">
+                        <div class="position-relative d-flex align-items-center justify-content-center"
+                             style="height: 175px; background: @estiloBanner;">
+                            @if (mostrarFoto)
+                            {
+                                <img src="@imagenLocal"
+                                     alt="@item.Nombre"
+                                     loading="lazy"
+                                     class="w-100 h-100 object-fit-cover"
+                                     @onerror="() => MarcarImagenRota(item.CategoriaId)" />
+                            }
+                            else
+                            {
+                                <div class="d-flex flex-column align-items-center justify-content-center text-white text-center px-3">
+                                    <div class="rounded-circle d-flex align-items-center justify-content-center mb-2"
+                                         style="width: 64px; height: 64px; background: rgba(255, 255, 255, 0.18); backdrop-filter: blur(4px);">
+                                        <span class="fw-bold fs-4">@ObtenerIniciales(item.Nombre)</span>
+                                    </div>
+                                    <span class="small text-white-50">Catálogo de Inventario</span>
+                                </div>
+                            }
+
+                            <span class="badge rounded-pill position-absolute top-0 start-0 m-2 px-3 py-2 shadow-sm @(item.Activa ? "bg-success" : "bg-secondary")">
+                                <i class="bi @(item.Activa ? "bi-check-circle-fill" : "bi-pause-circle-fill") me-1"></i>@(item.Activa ? "ACTIVA" : "INACTIVA")
+                            </span>
+                            @if (estaSeleccionada)
+                            {
+                                <span class="badge rounded-pill bg-primary position-absolute top-0 end-0 m-2 px-3 py-2 shadow-sm">
+                                    <i class="bi bi-eye-fill me-1"></i>Seleccionada
+                                </span>
+                            }
+                        </div>
+
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title fw-bold mb-1">@item.Nombre</h5>
+                            <p class="card-text text-secondary small flex-grow-1 mb-3">
+                                @(string.IsNullOrWhiteSpace(item.Descripcion) ? "Sin descripción registrada." : item.Descripcion)
+                            </p>
+
+                            <div class="border-top pt-2 mb-3 small text-secondary d-flex justify-content-between">
+                                <span><i class="bi bi-calendar-event me-1"></i>Registro:</span>
+                                <span class="fw-semibold text-dark">@item.FechaRegistro.ToString("dd/MM/yyyy")</span>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="small text-primary fw-semibold me-auto">
+                                    <i class="bi bi-box-seam me-1"></i>@(estaSeleccionada ? "Viendo productos" : "Ver productos")
+                                </span>
+                                <button class="btn btn-sm btn-outline-primary rounded-pill px-3"
+                                        @onclick:stopPropagation="true" @onclick="() => Editar(item)">
+                                    <i class="bi bi-pencil-square me-1"></i>Editar
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger rounded-circle"
+                                        title="Eliminar"
+                                        @onclick:stopPropagation="true" @onclick="() => EliminarAsync(item.CategoriaId)">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                }
-            </div>
+                </div>
+            }
         </div>
+
+        @if (categoriaSeleccionada is null)
+        {
+            <div class="alert alert-info shadow-sm mt-4 mb-0" role="status">
+                <i class="bi bi-info-circle me-1"></i>Haz clic en una categoría para ver sus productos.
+            </div>
+        }
+        else
+        {
+            <div class="card bg-white border-0 shadow-sm mt-4 overflow-hidden">
+                <div class="card-header bg-primary-subtle border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <h5 class="mb-0 fw-bold">Productos en @categoriaSeleccionada.Nombre <span class="badge bg-primary rounded-pill ms-1">@productosCategoria.Count</span></h5>
+                    <button class="btn btn-light border btn-sm" @onclick="LimpiarSeleccion">
+                        <i class="bi bi-x-lg me-1"></i>Cerrar detalle
+                    </button>
+                </div>
+                <div class="card-body">
+                    @if (!string.IsNullOrWhiteSpace(mensajeProductos))
+                    {
+                        <div class="alert alert-danger mb-0" role="alert">@mensajeProductos</div>
+                    }
+                    else if (productosCategoria.Count == 0)
+                    {
+                        <p class="mb-3">No hay productos registrados en esta categoría todavía</p>
+                        <a class="btn btn-primary btn-sm" href="/productos">
+                            <i class="bi bi-plus-lg me-1"></i>Agregar producto
+                        </a>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover table-striped align-middle mb-0">
+                                <thead class="table-primary text-uppercase small">
+                                    <tr>
+                                        <th scope="col">Imagen</th>
+                                        <th scope="col">Código</th>
+                                        <th scope="col">Nombre</th>
+                                        <th scope="col">Stock</th>
+                                        <th scope="col">Precio de venta</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var producto in productosCategoria)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <img src="@ObtenerImagenProducto(producto, categoriaSeleccionada)"
+                                                     alt="@producto.Nombre"
+                                                     width="48"
+                                                     height="48"
+                                                     class="rounded object-fit-cover" />
+                                            </td>
+                                            <td class="font-monospace">@producto.Codigo</td>
+                                            <td class="fw-semibold">@producto.Nombre</td>
+                                            <td>
+                                                @producto.StockActual @producto.UnidadMedida
+                                                @if (producto.StockActual <= producto.StockMinimo)
+                                                {
+                                                    <span class="badge bg-warning-subtle text-warning-emphasis ms-1">Stock bajo</span>
+                                                }
+                                            </td>
+                                            <td class="fw-semibold">@producto.PrecioVenta.ToString("C")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
     }
-}
+
+</div>
 
 @if (mostrarModal)
 {
     <div class="modal fade show d-block" tabindex="-1" style="background: rgba(0, 0, 0, 0.45);">
         <div class="modal-dialog">
             <div class="modal-content shadow">
-                <div class="modal-header border-bottom">
-                    <h5 class="modal-title fw-semibold">@(categoriaActual.CategoriaId == 0 ? "Nueva Categoría" : "Editar Categoría")</h5>
+                <div class="modal-header bg-primary-subtle border-bottom">
+                    <h5 class="modal-title fw-semibold">
+                        <i class="bi @(categoriaActual.CategoriaId == 0 ? "bi-plus-circle" : "bi-pencil-square") text-primary me-2"></i>@(categoriaActual.CategoriaId == 0 ? "Nueva Categoría" : "Editar Categoría")
+                    </h5>
                     <button type="button" class="btn-close" @onclick="CerrarModal"></button>
                 </div>
                 <div class="modal-body">
@@ -240,9 +270,11 @@ else
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button class="btn btn-outline-secondary" @onclick="CerrarModal">Cancelar</button>
-                    <button class="btn btn-primary" @onclick="GuardarAsync">Guardar</button>
+                <div class="modal-footer bg-light">
+                    <button class="btn btn-light border" @onclick="CerrarModal">Cancelar</button>
+                    <button class="btn btn-primary" @onclick="GuardarAsync">
+                        <i class="bi bi-check-lg me-1"></i>Guardar
+                    </button>
                 </div>
             </div>
         </div>

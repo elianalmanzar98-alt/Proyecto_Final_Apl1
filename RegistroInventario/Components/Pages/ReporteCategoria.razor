@@ -8,217 +8,308 @@
 
 <PageTitle>Reporte de categorías</PageTitle>
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
-    <div>
-        <h1 class="h3 mb-1">Reporte de categorías</h1>
-        <p class="text-secondary mb-0">Fecha de emisión: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</p>
-    </div>
-    @if (!_cargando && _errorCarga is null)
-    {
-        <BotonReporte TItem="ResumenCategoria"
-                      Datos="DatosFiltrados"
-                      Encabezados="Encabezados"
-                      Columnas="Columnas"
-                      OnGenerar="CargarAsync"
-                      NombreArchivo="reporte-categorias.csv" />
-    }
-</div>
+<div class="bg-body-tertiary rounded-4 p-3 p-md-4">
 
-<section class="card shadow-sm mb-4 d-print-none" aria-label="Filtros del reporte">
-    <div class="card-body">
-        <p class="alert alert-info py-2 mb-3">
-            El inventario mostrado es una fotografía actual y se valora como stock actual × precio de compra.
-            El rango de fechas filtra la fecha de registro de las categorías; no reconstruye existencias históricas.
-        </p>
-        <div class="row g-3 align-items-end">
-            <div class="col-12 col-sm-6 col-lg-3">
-                <label for="fechaDesde" class="form-label">Desde</label>
-                <input id="fechaDesde" type="date" class="form-control" @bind="_fechaDesde" />
-            </div>
-            <div class="col-12 col-sm-6 col-lg-3">
-                <label for="fechaHasta" class="form-label">Hasta</label>
-                <input id="fechaHasta" type="date" class="form-control" @bind="_fechaHasta" />
-            </div>
-            <div class="col-12 col-sm-6 col-lg-3">
-                <label for="estadoStock" class="form-label">Estado del inventario</label>
-                <select id="estadoStock" class="form-select" @bind="_estado">
-                    <option value="todos">Todas las categorías</option>
-                    <option value="con-stock">Con stock</option>
-                    <option value="sin-stock">Sin stock</option>
-                </select>
-            </div>
-            <div class="col-12 col-sm-6 col-lg-3 d-flex gap-2">
-                <button type="button"
-                        class="btn btn-primary flex-grow-1"
-                        disabled="@_cargando"
-                        @onclick="AplicarFiltrosAsync">
-                    Aplicar filtros
-                </button>
-                <button type="button"
-                        class="btn btn-outline-secondary"
-                        disabled="@_cargando"
-                        @onclick="LimpiarFiltrosAsync">
-                    Limpiar
-                </button>
-            </div>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1"><i class="bi bi-bar-chart-line-fill text-primary me-2"></i>Reporte de categorías</h1>
+            <p class="text-secondary mb-0">
+                <i class="bi bi-calendar-event me-1"></i>Fecha de emisión: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")
+            </p>
         </div>
-        @if (_errorFiltro is not null)
+        @if (!_cargando && _errorCarga is null)
         {
-            <div class="alert alert-warning mt-3 mb-0" role="alert">@_errorFiltro</div>
+            <BotonReporte TItem="ResumenCategoria"
+                          Datos="DatosFiltrados"
+                          Encabezados="Encabezados"
+                          Columnas="Columnas"
+                          OnGenerar="CargarAsync"
+                          NombreArchivo="reporte-categorias.csv" />
         }
     </div>
-</section>
 
-@if (_cargando)
-{
-    <div class="alert alert-info" role="status">Cargando el reporte...</div>
-}
-else if (_errorCarga is not null)
-{
-    <div class="alert alert-danger" role="alert">
-        <p class="mb-2">@_errorCarga</p>
-        <button type="button" class="btn btn-outline-danger btn-sm" @onclick="CargarAsync">Reintentar</button>
-    </div>
-}
-else
-{
-    <div class="border rounded p-2 mb-3 small">
-        <strong>Filtros aplicados:</strong> @TextoFiltrosAplicados
-        <p class="text-secondary mb-0 mt-1">
-            Las fechas corresponden al registro de la categoría; unidades y valores representan el inventario actual
-            y el valor usa el precio de compra.
-        </p>
-    </div>
-
-    <div class="row g-3 mb-4">
-        <div class="col-12 col-md-6 col-xl-3">
-            <section class="card shadow-sm h-100 report-card">
-                <div class="card-body">
-                    <h2 class="h6 text-secondary">Categorías activas</h2>
-                    <p class="display-6 mb-0">@DatosFiltrados.Count</p>
-                </div>
-            </section>
-        </div>
-        <div class="col-12 col-md-6 col-xl-3">
-            <section class="card shadow-sm h-100 report-card">
-                <div class="card-body">
-                    <h2 class="h6 text-secondary">Unidades en stock</h2>
-                    <p class="display-6 mb-0">@UnidadesTotales.ToString("N0", Cultura)</p>
-                </div>
-            </section>
-        </div>
-        <div class="col-12 col-md-6 col-xl-3">
-            <section class="card shadow-sm h-100 report-card">
-                <div class="card-body">
-                    <h2 class="h6 text-secondary">Valor total (costo de compra)</h2>
-                    <p class="h3 mb-0">@FormatoMoneda(ValorTotal)</p>
-                </div>
-            </section>
-        </div>
-        <div class="col-12 col-md-6 col-xl-3">
-            <section class="card shadow-sm h-100 report-card">
-                <div class="card-body">
-                    <h2 class="h6 text-secondary">Categoría con mayor valor</h2>
-                    @if (CategoriaLider is { } lider)
-                    {
-                        <p class="h5 mb-1">@lider.Categoria</p>
-                        <p class="mb-0">@FormatoMoneda(lider.ValorInventario)</p>
-                        <p class="small text-secondary mb-0">@lider.Cantidad productos activos</p>
-                    }
-                    else
-                    {
-                        <p class="mb-0 text-secondary">No hay valor de inventario para determinar un líder.</p>
-                    }
-                </div>
-            </section>
-        </div>
-    </div>
-
-    <section class="card shadow-sm mb-4 report-card">
+    @* ===== Filtros ===== *@
+    <section class="card bg-white border-0 shadow-sm mb-4 d-print-none" aria-label="Filtros del reporte">
         <div class="card-body">
-            <h2 class="h5">Valor de inventario a costo de compra por categoría</h2>
-            @if (DatosFiltrados.Count == 0)
+            <div class="alert alert-info border-0 d-flex align-items-start gap-2 py-2 mb-3">
+                <i class="bi bi-info-circle-fill mt-1"></i>
+                <div class="small">
+                    El inventario mostrado es una fotografía actual y se valora como stock actual × precio de compra.
+                    El rango de fechas filtra la fecha de registro de las categorías; no reconstruye existencias históricas.
+                </div>
+            </div>
+            <div class="row g-3 align-items-end">
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label for="fechaDesde" class="form-label small fw-semibold text-secondary mb-1">Desde</label>
+                    <input id="fechaDesde" type="date" class="form-control" @bind="_fechaDesde" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label for="fechaHasta" class="form-label small fw-semibold text-secondary mb-1">Hasta</label>
+                    <input id="fechaHasta" type="date" class="form-control" @bind="_fechaHasta" />
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3">
+                    <label for="estadoStock" class="form-label small fw-semibold text-secondary mb-1">Estado del inventario</label>
+                    <select id="estadoStock" class="form-select" @bind="_estado">
+                        <option value="todos">Todas las categorías</option>
+                        <option value="con-stock">Con stock</option>
+                        <option value="sin-stock">Sin stock</option>
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 col-lg-3 d-flex gap-2">
+                    <button type="button"
+                            class="btn btn-primary flex-grow-1"
+                            disabled="@_cargando"
+                            @onclick="AplicarFiltrosAsync">
+                        <i class="bi bi-funnel me-1"></i>Aplicar filtros
+                    </button>
+                    <button type="button"
+                            class="btn btn-light border"
+                            title="Limpiar filtros"
+                            aria-label="Limpiar filtros"
+                            disabled="@_cargando"
+                            @onclick="LimpiarFiltrosAsync">
+                        <i class="bi bi-x-circle"></i>
+                    </button>
+                </div>
+            </div>
+            @if (_errorFiltro is not null)
             {
-                <p class="text-secondary mb-0">No hay categorías que coincidan con los filtros aplicados.</p>
-            }
-            else if (ValorTotal <= 0)
-            {
-                <p class="text-secondary mb-0">No hay valor de inventario distinto de cero para representar.</p>
-            }
-            else
-            {
-                <ApexChart TItem="ResumenCategoria"
-                           Options="_opcionesGrafico"
-                           Height="360">
-                    <ApexPointSeries TItem="ResumenCategoria"
-                                     Items="DatosFiltrados"
-                                     Name="Valor en inventario"
-                                     SeriesType="SeriesType.Bar"
-                                     XValue="categoria => categoria.Categoria"
-                                     YValue="categoria => categoria.ValorInventario" />
-                </ApexChart>
+                <div class="alert alert-warning mt-3 mb-0" role="alert">
+                    <i class="bi bi-exclamation-triangle-fill me-2"></i>@_errorFiltro
+                </div>
             }
         </div>
     </section>
 
-    <section class="card shadow-sm report-card">
-        <div class="card-body">
-            <h2 class="h5">Detalle por categoría</h2>
-            <div class="table-responsive">
-                <table class="table table-striped table-hover align-middle report-table mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th scope="col">Categoría</th>
-                            <th scope="col" class="text-end">Productos activos</th>
-                            <th scope="col" class="text-end">Unidades en stock</th>
-                            <th scope="col" class="text-end">Valor inventariado a costo de compra</th>
-                            <th scope="col" class="text-end">Participación</th>
-                            <th scope="col">Estado</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @if (DatosFiltrados.Count == 0)
-                        {
+    @if (_cargando)
+    {
+        <div class="d-flex align-items-center gap-2 text-secondary" role="status">
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            <span>Cargando el reporte...</span>
+        </div>
+    }
+    else if (_errorCarga is not null)
+    {
+        <div class="alert alert-danger shadow-sm" role="alert">
+            <p class="mb-2"><i class="bi bi-exclamation-octagon-fill me-2"></i>@_errorCarga</p>
+            <button type="button" class="btn btn-outline-danger btn-sm" @onclick="CargarAsync">
+                <i class="bi bi-arrow-clockwise me-1"></i>Reintentar
+            </button>
+        </div>
+    }
+    else
+    {
+        @* ===== Filtros aplicados ===== *@
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-4 small">
+            <span class="fw-semibold text-secondary"><i class="bi bi-filter-circle me-1"></i>Filtros aplicados:</span>
+            @foreach (var filtro in FiltrosAplicados)
+            {
+                <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2">@filtro</span>
+            }
+            <span class="text-secondary w-100">
+                Las fechas corresponden al registro de la categoría; unidades y valores representan el inventario actual
+                y el valor usa el precio de compra.
+            </span>
+        </div>
+
+        @* ===== Tarjetas resumen ===== *@
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-6 col-xl-3">
+                <section class="card bg-white border-0 shadow-sm h-100 overflow-hidden report-card">
+                    <div class="d-flex h-100">
+                        <div class="bg-primary px-1"></div>
+                        <div class="card-body py-3 d-flex align-items-center gap-3">
+                            <div class="bg-primary-subtle text-primary rounded-circle p-3 lh-1 fs-4">
+                                <i class="bi bi-tags-fill"></i>
+                            </div>
+                            <div>
+                                <h2 class="small text-secondary fw-semibold text-uppercase mb-1">Categorías activas</h2>
+                                <p class="fs-2 fw-bold text-primary lh-1 mb-0">@DatosFiltrados.Count</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            <div class="col-12 col-md-6 col-xl-3">
+                <section class="card bg-white border-0 shadow-sm h-100 overflow-hidden report-card">
+                    <div class="d-flex h-100">
+                        <div class="bg-success px-1"></div>
+                        <div class="card-body py-3 d-flex align-items-center gap-3">
+                            <div class="bg-success-subtle text-success rounded-circle p-3 lh-1 fs-4">
+                                <i class="bi bi-box-seam-fill"></i>
+                            </div>
+                            <div>
+                                <h2 class="small text-secondary fw-semibold text-uppercase mb-1">Unidades en stock</h2>
+                                <p class="fs-2 fw-bold text-success lh-1 mb-0">@UnidadesTotales.ToString("N0", Cultura)</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            <div class="col-12 col-md-6 col-xl-3">
+                <section class="card bg-white border-0 shadow-sm h-100 overflow-hidden report-card">
+                    <div class="d-flex h-100">
+                        <div class="bg-warning px-1"></div>
+                        <div class="card-body py-3 d-flex align-items-center gap-3">
+                            <div class="bg-warning-subtle text-warning-emphasis rounded-circle p-3 lh-1 fs-4">
+                                <i class="bi bi-cash-stack"></i>
+                            </div>
+                            <div>
+                                <h2 class="small text-secondary fw-semibold text-uppercase mb-1">Valor total (costo)</h2>
+                                <p class="fs-4 fw-bold text-warning-emphasis lh-1 mb-0">@FormatoMoneda(ValorTotal)</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            <div class="col-12 col-md-6 col-xl-3">
+                <section class="card bg-white border-0 shadow-sm h-100 overflow-hidden report-card">
+                    <div class="d-flex h-100">
+                        <div class="bg-info px-1"></div>
+                        <div class="card-body py-3 d-flex align-items-center gap-3">
+                            <div class="bg-info-subtle text-info-emphasis rounded-circle p-3 lh-1 fs-4">
+                                <i class="bi bi-trophy-fill"></i>
+                            </div>
+                            <div>
+                                <h2 class="small text-secondary fw-semibold text-uppercase mb-1">Categoría con mayor valor</h2>
+                                @if (CategoriaLider is { } lider)
+                                {
+                                    <p class="fw-bold lh-sm mb-0">@lider.Categoria</p>
+                                    <p class="small text-secondary mb-0">
+                                        @FormatoMoneda(lider.ValorInventario) · @lider.Cantidad productos
+                                    </p>
+                                }
+                                else
+                                {
+                                    <p class="small text-secondary mb-0">Sin valor de inventario para determinar un líder.</p>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        @* ===== Gráfico ===== *@
+        <section class="card bg-white border-0 shadow-sm mb-4 overflow-hidden report-card">
+            <div class="card-header bg-primary-subtle border-0 fw-semibold">
+                <h2 class="h6 fw-semibold mb-0">
+                    <i class="bi bi-bar-chart-fill text-primary me-2"></i>Valor de inventario a costo de compra por categoría
+                </h2>
+            </div>
+            <div class="card-body">
+                @if (DatosFiltrados.Count == 0)
+                {
+                    <div class="text-center text-secondary py-4">
+                        <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                        No hay categorías que coincidan con los filtros aplicados.
+                    </div>
+                }
+                else if (ValorTotal <= 0)
+                {
+                    <div class="text-center text-secondary py-4">
+                        <i class="bi bi-graph-down fs-2 d-block mb-2"></i>
+                        No hay valor de inventario distinto de cero para representar.
+                    </div>
+                }
+                else
+                {
+                    <ApexChart TItem="ResumenCategoria"
+                               Options="_opcionesGrafico"
+                               Height="360">
+                        <ApexPointSeries TItem="ResumenCategoria"
+                                         Items="DatosFiltrados"
+                                         Name="Valor en inventario"
+                                         SeriesType="SeriesType.Bar"
+                                         XValue="categoria => categoria.Categoria"
+                                         YValue="categoria => categoria.ValorInventario" />
+                    </ApexChart>
+                }
+            </div>
+        </section>
+
+        @* ===== Tabla detalle ===== *@
+        <section class="card bg-white border-0 shadow-sm overflow-hidden report-card">
+            <div class="card-header bg-primary-subtle border-0">
+                <h2 class="h6 fw-semibold mb-0">
+                    <i class="bi bi-table text-primary me-2"></i>Detalle por categoría
+                </h2>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle mb-0 report-table">
+                        <thead class="table-primary text-uppercase small">
                             <tr>
-                                <td colspan="6" class="text-center text-secondary py-4">
-                                    No hay resultados para los filtros seleccionados.
-                                </td>
+                                <th scope="col">Categoría</th>
+                                <th scope="col" class="text-end">Productos activos</th>
+                                <th scope="col" class="text-end">Unidades en stock</th>
+                                <th scope="col" class="text-end">Valor a costo de compra</th>
+                                <th scope="col" style="min-width: 160px;">Participación</th>
+                                <th scope="col">Estado</th>
                             </tr>
-                        }
-                        else
-                        {
-                            @foreach (var categoria in DatosFiltrados)
+                        </thead>
+                        <tbody>
+                            @if (DatosFiltrados.Count == 0)
                             {
                                 <tr>
-                                    <th scope="row">@categoria.Categoria</th>
-                                    <td class="text-end">@categoria.Cantidad.ToString("N0", Cultura)</td>
-                                    <td class="text-end">@categoria.UnidadesEnStock.ToString("N0", Cultura)</td>
-                                    <td class="text-end">@FormatoMoneda(categoria.ValorInventario)</td>
-                                    <td class="text-end">@categoria.Participacion.ToString("N2", Cultura)%</td>
-                                    <td>
-                                        <span class="badge @(categoria.UnidadesEnStock > 0 ? "text-bg-success" : "text-bg-secondary")">
-                                            @(categoria.UnidadesEnStock > 0 ? "Con stock" : "Sin stock")
-                                        </span>
+                                    <td colspan="6">
+                                        <div class="text-center text-secondary py-4">
+                                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                            No hay resultados para los filtros seleccionados.
+                                        </div>
                                     </td>
                                 </tr>
                             }
-                        }
-                    </tbody>
-                    <tfoot class="table-light">
-                        <tr>
-                            <th scope="row">Total</th>
-                            <td class="text-end">@ProductosActivosTotales.ToString("N0", Cultura)</td>
-                            <td class="text-end">@UnidadesTotales.ToString("N0", Cultura)</td>
-                            <td class="text-end">@FormatoMoneda(ValorTotal)</td>
-                            <td class="text-end">@(ValorTotal > 0 ? "100.00%" : "0.00%")</td>
-                            <td>—</td>
-                        </tr>
-                    </tfoot>
-                </table>
+                            else
+                            {
+                                @foreach (var categoria in DatosFiltrados)
+                                {
+                                    var conStock = categoria.UnidadesEnStock > 0;
+                                    <tr>
+                                        <th scope="row" class="fw-semibold">
+                                            <i class="bi bi-tag text-secondary me-1"></i>@categoria.Categoria
+                                        </th>
+                                        <td class="text-end">@categoria.Cantidad.ToString("N0", Cultura)</td>
+                                        <td class="text-end">@categoria.UnidadesEnStock.ToString("N0", Cultura)</td>
+                                        <td class="text-end fw-semibold text-nowrap">@FormatoMoneda(categoria.ValorInventario)</td>
+                                        <td>
+                                            <div class="d-flex align-items-center gap-2">
+                                                <div class="progress flex-grow-1" role="progressbar"
+                                                     aria-label="Participación de @categoria.Categoria"
+                                                     aria-valuenow="@((int)categoria.Participacion)"
+                                                     aria-valuemin="0" aria-valuemax="100"
+                                                     style="height: 8px;">
+                                                    <div class="progress-bar" style="width: @(categoria.Participacion.ToString("F2", CultureInfo.InvariantCulture))%"></div>
+                                                </div>
+                                                <span class="small text-secondary text-nowrap">@categoria.Participacion.ToString("N2", Cultura)%</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge rounded-pill px-3 py-2 @(conStock ? "bg-success-subtle text-success" : "bg-secondary-subtle text-secondary-emphasis")">
+                                                <i class="bi @(conStock ? "bi-check-circle-fill" : "bi-dash-circle") me-1"></i>@(conStock ? "Con stock" : "Sin stock")
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                        <tfoot class="table-primary">
+                            <tr>
+                                <th scope="row">Total</th>
+                                <td class="text-end fw-bold">@ProductosActivosTotales.ToString("N0", Cultura)</td>
+                                <td class="text-end fw-bold">@UnidadesTotales.ToString("N0", Cultura)</td>
+                                <td class="text-end fw-bold text-nowrap">@FormatoMoneda(ValorTotal)</td>
+                                <td class="fw-bold">@(ValorTotal > 0 ? "100.00%" : "0.00%")</td>
+                                <td>—</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
             </div>
-        </div>
-    </section>
-}
+        </section>
+    }
+
+</div>
 
 @code {
     private static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("es-DO");
@@ -248,6 +339,7 @@ else
         Colors = ["#0d6efd", "#198754", "#fd7e14", "#6f42c1", "#20c997", "#dc3545", "#0dcaf0", "#6c757d"],
         DataLabels = new DataLabels { Enabled = false },
         Grid = new Grid { BorderColor = "#e9ecef" },
+        Legend = new Legend { Show = false },
         PlotOptions = new PlotOptions
         {
             Bar = new PlotOptionsBar { Horizontal = true, Distributed = true }
@@ -304,7 +396,7 @@ else
         .Where(categoria => categoria.ValorInventario > 0)
         .MaxBy(categoria => categoria.ValorInventario);
 
-    private string TextoFiltrosAplicados
+    private IEnumerable<string> FiltrosAplicados
     {
         get
         {
@@ -319,11 +411,11 @@ else
             };
 
             if (_fechaDesdeAplicada.HasValue)
-                filtros.Add($"Desde { _fechaDesdeAplicada.Value.ToString("dd/MM/yyyy", Cultura) }");
+                filtros.Add($"Desde {_fechaDesdeAplicada.Value.ToString("dd/MM/yyyy", Cultura)}");
             if (_fechaHastaAplicada.HasValue)
-                filtros.Add($"Hasta { _fechaHastaAplicada.Value.ToString("dd/MM/yyyy", Cultura) }");
+                filtros.Add($"Hasta {_fechaHastaAplicada.Value.ToString("dd/MM/yyyy", Cultura)}");
 
-            return string.Join(" · ", filtros);
+            return filtros;
         }
     }
 

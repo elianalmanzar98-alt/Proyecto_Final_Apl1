@@ -6,168 +6,238 @@
 
 <PageTitle>Usuarios del Sistema</PageTitle>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-        <h3 class="mb-1">Usuarios del Sistema</h3>
-        <p class="text-secondary mb-0">Administra las cuentas, roles y accesos del sistema.</p>
+<div class="bg-body-tertiary rounded-4 p-3 p-md-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1"><i class="bi bi-people-fill text-primary me-2"></i>Usuarios del Sistema</h1>
+            <p class="text-secondary mb-0">Administra las cuentas, roles y accesos del sistema.</p>
+        </div>
+        <button class="btn btn-primary px-3 shadow-sm" @onclick="AbrirNuevo">
+            <i class="bi bi-person-plus-fill me-1"></i>Nuevo Usuario
+        </button>
     </div>
-    <button class="btn btn-primary" @onclick="AbrirNuevo">Nuevo Usuario</button>
+
+    @if (!string.IsNullOrWhiteSpace(mensaje))
+    {
+        <div class="alert @(exito ? "alert-success" : "alert-danger") alert-dismissible fade show shadow-sm" role="alert">
+            <i class="bi @(exito ? "bi-check-circle-fill" : "bi-exclamation-triangle-fill") me-2"></i>@mensaje
+            <button type="button" class="btn-close" @onclick="() => mensaje = null"></button>
+        </div>
+    }
+
+    @* ===== Tarjetas resumen ===== *@
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="card bg-white border-0 shadow-sm h-100 overflow-hidden">
+                <div class="d-flex h-100">
+                    <div class="bg-primary px-1"></div>
+                    <div class="card-body py-3 d-flex align-items-center gap-3">
+                        <div class="bg-primary-subtle text-primary rounded-circle p-3 lh-1 fs-4">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <div>
+                            <div class="small text-secondary fw-semibold text-uppercase">Total Usuarios</div>
+                            <div class="fs-2 fw-bold text-primary lh-1">@usuarios.Count</div>
+                            <div class="small text-secondary mt-1">Usuarios según los filtros actuales</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card bg-white border-0 shadow-sm h-100 overflow-hidden">
+                <div class="d-flex h-100">
+                    <div class="bg-success px-1"></div>
+                    <div class="card-body py-3 d-flex align-items-center gap-3">
+                        <div class="bg-success-subtle text-success rounded-circle p-3 lh-1 fs-4">
+                            <i class="bi bi-person-check-fill"></i>
+                        </div>
+                        <div>
+                            <div class="small text-secondary fw-semibold text-uppercase">Usuarios Activos</div>
+                            <div class="fs-2 fw-bold text-success lh-1">@UsuariosActivos</div>
+                            <div class="small text-secondary mt-1">Cuentas habilitadas</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card bg-white border-0 shadow-sm h-100 overflow-hidden">
+                <div class="d-flex h-100">
+                    <div class="bg-info px-1"></div>
+                    <div class="card-body py-3 d-flex align-items-center gap-3">
+                        <div class="bg-info-subtle text-info-emphasis rounded-circle p-3 lh-1 fs-4">
+                            <i class="bi bi-shield-lock-fill"></i>
+                        </div>
+                        <div>
+                            <div class="small text-secondary fw-semibold text-uppercase">Administradores</div>
+                            <div class="fs-2 fw-bold text-info-emphasis lh-1">@Administradores</div>
+                            <div class="small text-secondary mt-1">Usuarios con rol de administrador</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* ===== Filtros ===== *@
+    <div class="card bg-white border-0 shadow-sm mb-4">
+        <div class="card-body row g-2 align-items-end">
+            <div class="col-12 col-md-4">
+                <label class="form-label small fw-semibold text-secondary mb-1">Buscar</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search text-secondary"></i></span>
+                    <input type="text" class="form-control" placeholder="Nombre o usuario..." @bind="filtro" @bind:event="oninput" />
+                </div>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-semibold text-secondary mb-1">Rol</label>
+                <select class="form-select" @bind="rolFiltro">
+                    <option value="Todos">Todos</option>
+                    <option value="Administrador">Administrador</option>
+                    <option value="Almacenista">Almacenista</option>
+                    <option value="Comprador">Comprador</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-semibold text-secondary mb-1">Estado</label>
+                <select class="form-select" @bind="estadoFiltro">
+                    <option value="Todos">Todos</option>
+                    <option value="Activos">Activos</option>
+                    <option value="Inactivos">Inactivos</option>
+                </select>
+            </div>
+            <div class="col-12 col-md-2">
+                <label class="form-label small fw-semibold text-secondary mb-1">Desde</label>
+                <input type="date" class="form-control" @bind="fechaDesde" />
+            </div>
+            <div class="col-12 col-md-2 d-flex gap-1">
+                <button class="btn btn-primary w-100" @onclick="CargarAsync">
+                    <i class="bi bi-funnel me-1"></i>Filtrar
+                </button>
+                <button class="btn btn-light border" title="Limpiar filtros" aria-label="Limpiar filtros" @onclick="LimpiarFiltrosAsync">
+                    <i class="bi bi-x-circle"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @* ===== Tabla ===== *@
+    @if (cargando)
+    {
+        <div class="d-flex align-items-center gap-2 text-secondary" role="status">
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            <span>Cargando usuarios...</span>
+        </div>
+    }
+    else
+    {
+        <div class="card bg-white border-0 shadow-sm overflow-hidden">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle mb-0">
+                        <thead class="table-primary text-uppercase small">
+                            <tr>
+                                <th>Nombre Completo</th>
+                                <th>Usuario</th>
+                                <th>Rol</th>
+                                <th>Fecha Creación</th>
+                                <th>Estado</th>
+                                <th class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (usuarios.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="6">
+                                        <div class="text-center text-secondary py-4">
+                                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                            No hay usuarios registrados.
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var item in usuarios)
+                                {
+                                    <tr>
+                                        <td class="text-nowrap">
+                                            <span class="rounded-circle bg-primary-subtle text-primary fw-semibold small d-inline-flex justify-content-center align-items-center p-2 me-2" aria-hidden="true">
+                                                @ObtenerIniciales(item.NombreCompleto)
+                                            </span>
+                                            <span class="fw-semibold">@item.NombreCompleto</span>
+                                        </td>
+                                        <td class="font-monospace text-secondary">@item.NombreUsuario</td>
+                                        <td>
+                                            <span class="badge rounded-pill px-3 py-2 @ObtenerClaseRol(item.Rol)">
+                                                <i class="bi @ObtenerIconoRol(item.Rol) me-1"></i>@item.Rol
+                                            </span>
+                                        </td>
+                                        <td class="text-nowrap">
+                                            <i class="bi bi-calendar-event text-secondary me-1"></i>@item.FechaCreacion.ToString("dd/MM/yyyy")
+                                        </td>
+                                        <td>
+                                            <span class="badge rounded-pill px-3 py-2 @(item.Activo ? "bg-success-subtle text-success" : "bg-secondary-subtle text-secondary-emphasis")">
+                                                <i class="bi @(item.Activo ? "bi-check-circle-fill" : "bi-dash-circle") me-1"></i>@(item.Activo ? "Activo" : "Inactivo")
+                                            </span>
+                                        </td>
+                                        <td class="text-end text-nowrap">
+                                            <div class="d-inline-flex gap-1">
+                                                <button class="btn btn-sm btn-outline-primary" @onclick="() => Editar(item)">
+                                                    <i class="bi bi-pencil-square me-1"></i>Editar
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-danger" title="Eliminar" aria-label="Eliminar" @onclick="() => EliminarAsync(item.UsuarioSistemaId)">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
 </div>
-
-@if (!string.IsNullOrWhiteSpace(mensaje))
-{
-    <div class="alert @(exito ? "alert-success" : "alert-danger") alert-dismissible fade show" role="alert">
-        @mensaje
-        <button type="button" class="btn-close" @onclick="() => mensaje = null"></button>
-    </div>
-}
-
-<div class="row g-3 mb-4">
-    <div class="col-12 col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="small text-secondary text-uppercase">Total Usuarios</div>
-                <div class="display-6 fw-semibold text-primary">@usuarios.Count</div>
-                <div class="small text-secondary">Usuarios según los filtros actuales</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-12 col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="small text-secondary text-uppercase">Usuarios Activos</div>
-                <div class="display-6 fw-semibold text-success">@UsuariosActivos</div>
-                <div class="small text-secondary">Cuentas habilitadas</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-12 col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="small text-secondary text-uppercase">Administradores</div>
-                <div class="display-6 fw-semibold text-info">@Administradores</div>
-                <div class="small text-secondary">Usuarios con rol de administrador</div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="card border-0 shadow-sm mb-3">
-    <div class="card-body row g-2 align-items-end">
-        <div class="col-md-4">
-            <label class="form-label">Buscar</label>
-            <input type="text" class="form-control" placeholder="Nombre o usuario..." @bind="filtro" @bind:event="oninput" />
-        </div>
-        <div class="col-md-2">
-            <label class="form-label">Rol</label>
-            <select class="form-select" @bind="rolFiltro">
-                <option value="Todos">Todos</option>
-                <option value="Administrador">Administrador</option>
-                <option value="Almacenista">Almacenista</option>
-                <option value="Comprador">Comprador</option>
-            </select>
-        </div>
-        <div class="col-md-2">
-            <label class="form-label">Estado</label>
-            <select class="form-select" @bind="estadoFiltro">
-                <option value="Todos">Todos</option>
-                <option value="Activos">Activos</option>
-                <option value="Inactivos">Inactivos</option>
-            </select>
-        </div>
-        <div class="col-md-2">
-            <label class="form-label">Desde</label>
-            <input type="date" class="form-control" @bind="fechaDesde" />
-        </div>
-        <div class="col-md-2 d-flex gap-1">
-            <button class="btn btn-outline-primary w-100" @onclick="CargarAsync">Filtrar</button>
-            <button class="btn btn-outline-secondary" @onclick="LimpiarFiltrosAsync">Limpiar</button>
-        </div>
-    </div>
-</div>
-
-@if (cargando)
-{
-    <p>Cargando usuarios...</p>
-}
-else
-{
-    <div class="card border-0 shadow-sm">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-            <thead class="table-light text-secondary small text-uppercase">
-                <tr>
-                    <th>Nombre Completo</th>
-                    <th>Usuario</th>
-                    <th>Rol</th>
-                    <th>Fecha Creación</th>
-                    <th>Estado</th>
-                    <th class="text-end">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (usuarios.Count == 0)
-                {
-                    <tr><td colspan="6" class="text-center text-secondary py-4">No hay usuarios registrados.</td></tr>
-                }
-                else
-                {
-                    @foreach (var item in usuarios)
-                    {
-                        <tr>
-                            <td>
-                                <span class="rounded-circle bg-primary-subtle text-primary fw-semibold d-inline-flex justify-content-center align-items-center p-2 me-2" aria-hidden="true">
-                                    @ObtenerIniciales(item.NombreCompleto)
-                                </span>
-                                <span class="fw-semibold">@item.NombreCompleto</span>
-                            </td>
-                            <td>@item.NombreUsuario</td>
-                            <td><span class="badge @ObtenerClaseRol(item.Rol)">@item.Rol</span></td>
-                            <td>@item.FechaCreacion.ToString("dd/MM/yyyy")</td>
-                            <td>
-                                <span class="badge @(item.Activo ? "bg-success-subtle text-success" : "bg-secondary-subtle text-secondary")">
-                                    @(item.Activo ? "Activo" : "Inactivo")
-                                </span>
-                            </td>
-                            <td class="text-end">
-                                <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => Editar(item)">Editar</button>
-                                <button class="btn btn-sm btn-outline-danger" @onclick="() => EliminarAsync(item.UsuarioSistemaId)">Eliminar</button>
-                            </td>
-                        </tr>
-                    }
-                }
-            </tbody>
-        </table>
-            </div>
-        </div>
-    </div>
-}
 
 @if (mostrarModal)
 {
-    <div class="modal fade show d-block" tabindex="-1">
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.45); overflow-y: auto;">
         <div class="modal-dialog">
-            <div class="modal-content border-0 shadow-sm">
-                <div class="modal-header">
-                    <h5 class="modal-title">@(usuarioActual.UsuarioSistemaId == 0 ? "Nuevo Usuario" : "Editar Usuario")</h5>
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-primary-subtle">
+                    <h5 class="modal-title fw-semibold">
+                        <i class="bi @(usuarioActual.UsuarioSistemaId == 0 ? "bi-person-plus-fill" : "bi-pencil-square") text-primary me-2"></i>@(usuarioActual.UsuarioSistemaId == 0 ? "Nuevo Usuario" : "Editar Usuario")
+                    </h5>
                     <button type="button" class="btn-close" @onclick="CerrarModal"></button>
                 </div>
                 <div class="modal-body row g-3">
                     <div class="col-12">
-                        <label class="form-label">Nombre completo *</label>
+                        <label class="form-label small fw-semibold text-secondary mb-1">Nombre completo *</label>
                         <input type="text" class="form-control" @bind="usuarioActual.NombreCompleto" />
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">Nombre de usuario *</label>
-                        <input type="text" class="form-control" @bind="usuarioActual.NombreUsuario" />
+                        <label class="form-label small fw-semibold text-secondary mb-1">Nombre de usuario *</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="bi bi-person text-secondary"></i></span>
+                            <input type="text" class="form-control" @bind="usuarioActual.NombreUsuario" />
+                        </div>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">Contraseña *</label>
-                        <input type="password" class="form-control" @bind="usuarioActual.Clave" />
+                        <label class="form-label small fw-semibold text-secondary mb-1">Contraseña *</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="bi bi-key text-secondary"></i></span>
+                            <input type="password" class="form-control" @bind="usuarioActual.Clave" />
+                        </div>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">Rol *</label>
+                        <label class="form-label small fw-semibold text-secondary mb-1">Rol *</label>
                         <select class="form-select" @bind="usuarioActual.Rol">
                             <option value="Administrador">Administrador</option>
                             <option value="Almacenista">Almacenista</option>
@@ -175,19 +245,21 @@ else
                         </select>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label">Fecha creación</label>
+                        <label class="form-label small fw-semibold text-secondary mb-1">Fecha creación</label>
                         <input type="date" class="form-control" @bind="usuarioActual.FechaCreacion" />
                     </div>
                     <div class="col-12">
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="chkUsrActivo" @bind="usuarioActual.Activo" />
-                            <label class="form-check-label" for="chkUsrActivo">Activo</label>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="chkUsrActivo" @bind="usuarioActual.Activo" />
+                            <label class="form-check-label" for="chkUsrActivo">Cuenta activa</label>
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" @onclick="CerrarModal">Cancelar</button>
-                    <button class="btn btn-primary" @onclick="GuardarAsync">Guardar</button>
+                <div class="modal-footer bg-light">
+                    <button class="btn btn-light border" @onclick="CerrarModal">Cancelar</button>
+                    <button class="btn btn-primary" @onclick="GuardarAsync">
+                        <i class="bi bi-check-lg me-1"></i>Guardar
+                    </button>
                 </div>
             </div>
         </div>
@@ -208,10 +280,13 @@ else
     private bool exito;
 
     private int UsuariosActivos => usuarios.Count(u => u.Activo);
-    private int Administradores => usuarios.Count(u =>
-        string.Equals(u.Rol, "Administrador", StringComparison.OrdinalIgnoreCase));
+    private int Administradores => usuarios.Count(u => EsAdministrador(u.Rol));
 
     protected override async Task OnInitializedAsync() => await CargarAsync();
+
+    private static bool EsAdministrador(string? rol) =>
+        string.Equals(rol, "Administrador", StringComparison.OrdinalIgnoreCase)
+        || string.Equals(rol, "Admin", StringComparison.OrdinalIgnoreCase);
 
     private static string ObtenerIniciales(string? nombreCompleto)
     {
@@ -227,10 +302,21 @@ else
     private static string ObtenerClaseRol(string? rol) =>
         rol?.ToLowerInvariant() switch
         {
-            "administrador" => "bg-primary-subtle text-primary",
+            "administrador" or "admin" => "bg-primary-subtle text-primary",
             "almacenista" => "bg-info-subtle text-info-emphasis",
             "comprador" => "bg-success-subtle text-success",
-            _ => "bg-secondary-subtle text-secondary"
+            "consulta" => "bg-warning-subtle text-warning-emphasis",
+            _ => "bg-secondary-subtle text-secondary-emphasis"
+        };
+
+    private static string ObtenerIconoRol(string? rol) =>
+        rol?.ToLowerInvariant() switch
+        {
+            "administrador" or "admin" => "bi-shield-lock-fill",
+            "almacenista" => "bi-box-seam-fill",
+            "comprador" => "bi-cart-fill",
+            "consulta" => "bi-eye-fill",
+            _ => "bi-person-fill"
         };
 
     private async Task CargarAsync()

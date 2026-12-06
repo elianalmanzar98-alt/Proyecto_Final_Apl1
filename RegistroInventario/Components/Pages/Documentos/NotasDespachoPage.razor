@@ -9,137 +9,198 @@
 
 <PageTitle>Notas de Despacho</PageTitle>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <div>
-        <h3 class="fw-bold mb-1">Notas de Despacho</h3>
-        <p class="text-secondary mb-0">Registra y consulta los despachos de productos.</p>
+<div class="bg-body-tertiary rounded-4 p-3 p-md-4">
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1"><i class="bi bi-box-arrow-up-right text-primary me-2"></i>Notas de Despacho</h1>
+            <p class="text-secondary mb-0">Registra y consulta los despachos de productos.</p>
+        </div>
+        <button class="btn btn-primary px-3 shadow-sm" @onclick="AbrirNueva">
+            <i class="bi bi-plus-lg me-1"></i>Nueva Nota
+        </button>
     </div>
-    <button class="btn btn-primary" @onclick="AbrirNueva">Nueva Nota</button>
+
+    @if (!string.IsNullOrWhiteSpace(mensaje))
+    {
+        <div class="alert @(exito ? "alert-success" : "alert-danger") alert-dismissible fade show shadow-sm" role="alert">
+            @mensaje
+            <button type="button" class="btn-close" @onclick="() => mensaje = null"></button>
+        </div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="card bg-white border-0 shadow-sm h-100 overflow-hidden">
+                <div class="d-flex h-100">
+                    <div class="bg-primary px-1"></div>
+                    <div class="card-body py-3 d-flex align-items-center gap-3">
+                        <div class="bg-primary-subtle text-primary rounded-circle p-3 lh-1 fs-4">
+                            <i class="bi bi-journal-text"></i>
+                        </div>
+                        <div>
+                            <div class="small text-secondary fw-semibold text-uppercase">Total Notas de Despacho</div>
+                            <div class="fs-2 fw-bold text-primary lh-1">@notas.Count</div>
+                            <div class="small text-secondary mt-1">Notas según los filtros actuales</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card bg-white border-0 shadow-sm h-100 overflow-hidden">
+                <div class="d-flex h-100">
+                    <div class="bg-success px-1"></div>
+                    <div class="card-body py-3 d-flex align-items-center gap-3">
+                        <div class="bg-success-subtle text-success rounded-circle p-3 lh-1 fs-4">
+                            <i class="bi bi-box-seam-fill"></i>
+                        </div>
+                        <div>
+                            <div class="small text-secondary fw-semibold text-uppercase">Unidades Despachadas</div>
+                            <div class="fs-2 fw-bold text-success lh-1">@UnidadesDespachadas</div>
+                            <div class="small text-secondary mt-1">Unidades en las notas mostradas</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card bg-white border-0 shadow-sm h-100 overflow-hidden">
+                <div class="d-flex h-100">
+                    <div class="bg-info px-1"></div>
+                    <div class="card-body py-3 d-flex align-items-center gap-3">
+                        <div class="bg-info-subtle text-info-emphasis rounded-circle p-3 lh-1 fs-4">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                        <div>
+                            <div class="small text-secondary fw-semibold text-uppercase">Despachos Recientes</div>
+                            <div class="fs-2 fw-bold text-info-emphasis lh-1">@DespachosRecientes</div>
+                            <div class="small text-secondary mt-1">Últimos 30 días</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card bg-white border-0 shadow-sm mb-4">
+        <div class="card-body row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold text-secondary mb-1">Buscar</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search text-secondary"></i></span>
+                    <input type="text" class="form-control" placeholder="Número, dirección, recibido por o encargado..." @bind="filtro" @bind:event="oninput" />
+                </div>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-secondary mb-1">Desde</label>
+                <input type="date" class="form-control" @bind="fechaDesde" />
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold text-secondary mb-1">Hasta</label>
+                <input type="date" class="form-control" @bind="fechaHasta" />
+            </div>
+            <div class="col-md-3 d-flex gap-1">
+                <button class="btn btn-primary w-100" @onclick="CargarAsync">
+                    <i class="bi bi-funnel me-1"></i>Filtrar
+                </button>
+                <button class="btn btn-light border" title="Limpiar filtros" @onclick="LimpiarFiltrosAsync">
+                    <i class="bi bi-x-circle"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="d-flex align-items-center gap-2 text-secondary" role="status">
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            <span>Cargando notas de despacho...</span>
+        </div>
+    }
+    else
+    {
+        <div class="card bg-white border-0 shadow-sm overflow-hidden">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle mb-0">
+                        <thead class="table-primary text-uppercase small">
+                            <tr>
+                                <th>Número</th>
+                                <th>Fecha Emisión</th>
+                                <th>Dirección Entrega</th>
+                                <th>Recibido Por</th>
+                                <th>Encargado</th>
+                                <th class="text-end">Total</th>
+                                <th class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (notas.Count == 0)
+                            {
+                                <tr>
+                                    <td colspan="7">
+                                        <div class="text-center text-secondary py-4">
+                                            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                            No hay notas de despacho registradas.
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                @foreach (var nota in notas)
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="badge bg-primary-subtle text-primary font-monospace fs-6">@nota.NumeroNota</span>
+                                        </td>
+                                        <td class="text-nowrap">
+                                            <i class="bi bi-calendar-event text-secondary me-1"></i>@nota.FechaEmision.ToString("dd/MM/yyyy")
+                                        </td>
+                                        <td>
+                                            <i class="bi bi-geo-alt text-danger me-1"></i>@nota.DireccionEntrega
+                                        </td>
+                                        <td class="text-nowrap"><i class="bi bi-person-check text-success me-1"></i>@nota.RecibidoPor</td>
+                                        <td class="text-nowrap"><i class="bi bi-person-badge text-primary me-1"></i>@nota.EncargadoDespacho</td>
+                                        <td class="text-end text-nowrap">
+                                            <span class="badge bg-success-subtle text-success fs-6">RD$ @nota.TotalDespacho.ToString("N2")</span>
+                                        </td>
+                                        <td class="text-end text-nowrap">
+                                            <div class="d-inline-flex gap-1">
+                                                <button class="btn btn-sm btn-outline-primary" title="Editar" aria-label="Editar" @onclick="() => Editar(nota)">
+                                                    <i class="bi bi-pencil-square me-1"></i>Editar
+                                                </button>
+                                                <button class="btn btn-sm btn-outline-danger" title="Eliminar" aria-label="Eliminar" @onclick="() => EliminarAsync(nota.NotaDespachoId)">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
 </div>
-
-@if (!string.IsNullOrWhiteSpace(mensaje))
-{
-    <div class="alert @(exito ? "alert-success" : "alert-danger") alert-dismissible fade show" role="alert">
-        @mensaje
-        <button type="button" class="btn-close" @onclick="() => mensaje = null"></button>
-    </div>
-}
-
-<div class="row g-3 mb-4">
-    <div class="col-12 col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="small text-secondary text-uppercase">Total Notas de Despacho</div>
-                <div class="display-6 fw-semibold text-primary">@notas.Count</div>
-                <div class="small text-secondary">Notas según los filtros actuales</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-12 col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="small text-secondary text-uppercase">Unidades Despachadas</div>
-                <div class="display-6 fw-semibold text-success">@UnidadesDespachadas</div>
-                <div class="small text-secondary">Unidades incluidas en las notas mostradas</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-12 col-md-4">
-        <div class="card border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="small text-secondary text-uppercase">Despachos Recientes</div>
-                <div class="display-6 fw-semibold text-info">@DespachosRecientes</div>
-                <div class="small text-secondary">Últimos 30 días</div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="card border-0 shadow-sm mb-3">
-    <div class="card-body row g-2 align-items-end">
-        <div class="col-md-5">
-            <label class="form-label">Buscar</label>
-            <input type="text" class="form-control" placeholder="Número, dirección, recibido por o encargado..." @bind="filtro" @bind:event="oninput" />
-        </div>
-        <div class="col-md-2">
-            <label class="form-label">Desde</label>
-            <input type="date" class="form-control" @bind="fechaDesde" />
-        </div>
-        <div class="col-md-2">
-            <label class="form-label">Hasta</label>
-            <input type="date" class="form-control" @bind="fechaHasta" />
-        </div>
-        <div class="col-md-3 d-flex gap-1">
-            <button class="btn btn-primary w-100" @onclick="CargarAsync">Filtrar</button>
-            <button class="btn btn-outline-secondary" @onclick="LimpiarFiltrosAsync">Limpiar</button>
-        </div>
-    </div>
-</div>
-
-@if (cargando)
-{
-    <p class="text-secondary">Cargando notas de despacho...</p>
-}
-else
-{
-    <div class="card border-0 shadow-sm">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
-            <thead class="table-light text-secondary small text-uppercase">
-                <tr>
-                    <th>Número</th>
-                    <th>Fecha Emisión</th>
-                    <th>Dirección Entrega</th>
-                    <th>Recibido Por</th>
-                    <th>Encargado</th>
-                    <th class="text-end">Total</th>
-                    <th class="text-end">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (notas.Count == 0)
-                {
-                    <tr><td colspan="7" class="text-center text-secondary py-4">No hay notas de despacho registradas.</td></tr>
-                }
-                else
-                {
-                    @foreach (var nota in notas)
-                    {
-                        <tr>
-                            <td class="fw-semibold">@nota.NumeroNota</td>
-                            <td>@nota.FechaEmision.ToString("dd/MM/yyyy")</td>
-                            <td>@nota.DireccionEntrega</td>
-                            <td>@nota.RecibidoPor</td>
-                            <td>@nota.EncargadoDespacho</td>
-                            <td class="text-end fw-semibold">
-                                <span class="badge bg-success-subtle text-success">@nota.TotalDespacho.ToString("N2")</span>
-                            </td>
-                            <td class="text-end">
-                                <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => Editar(nota)">Editar</button>
-                                <button class="btn btn-sm btn-outline-danger" @onclick="() => EliminarAsync(nota.NotaDespachoId)">Eliminar</button>
-                            </td>
-                        </tr>
-                    }
-                }
-            </tbody>
-        </table>
-            </div>
-        </div>
-    </div>
-}
 
 @if (mostrarModal)
 {
-    <div class="modal fade show d-block" tabindex="-1">
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.45); overflow-y: auto;">
         <div class="modal-dialog modal-xl">
-            <div class="modal-content border-0 shadow-sm">
-                <div class="modal-header border-bottom">
-                    <h5 class="modal-title fw-semibold">@(notaActual.NotaDespachoId == 0 ? "Nueva Nota de Despacho" : $"Editar Nota {notaActual.NumeroNota}")</h5>
-                    <button type="button" class="btn-close btn-close" @onclick="CerrarModal"></button>
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-primary-subtle border-bottom">
+                    <h5 class="modal-title fw-semibold">
+                        <i class="bi @(notaActual.NotaDespachoId == 0 ? "bi-plus-circle" : "bi-pencil-square") text-primary me-2"></i>@(notaActual.NotaDespachoId == 0 ? "Nueva Nota de Despacho" : $"Editar Nota {notaActual.NumeroNota}")
+                    </h5>
+                    <button type="button" class="btn-close" @onclick="CerrarModal"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="row g-3 mb-3">
+                    <div class="row g-3 mb-4">
                         <div class="col-md-3">
                             <label class="form-label">Número de nota *</label>
                             <input type="text" class="form-control" @bind="notaActual.NumeroNota" />
@@ -167,13 +228,15 @@ else
                     </div>
 
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <h6 class="mb-0 fw-semibold">Productos a Despachar</h6>
-                        <button type="button" class="btn btn-sm btn-outline-primary" @onclick="AgregarLinea">Agregar línea</button>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-list-ul text-primary me-1"></i>Productos a Despachar</h6>
+                        <button type="button" class="btn btn-sm btn-outline-primary rounded-pill px-3" @onclick="AgregarLinea">
+                            <i class="bi bi-plus-lg me-1"></i>Agregar línea
+                        </button>
                     </div>
 
                     <div class="table-responsive">
                         <table class="table table-bordered table-hover align-middle">
-                            <thead class="table-light text-secondary small text-uppercase">
+                            <thead class="table-primary text-uppercase small">
                                 <tr>
                                     <th>Producto (Stock disp.)</th>
                                     <th>Cantidad</th>
@@ -199,7 +262,7 @@ else
                                             </select>
                                             @if (prodSeleccionado is not null)
                                             {
-                                                <small><span class="badge bg-info-subtle text-info-emphasis">Disponible: @prodSeleccionado.StockActual @prodSeleccionado.UnidadMedida</span></small>
+                                                <small><span class="badge bg-info-subtle text-info-emphasis mt-1">Disponible: @prodSeleccionado.StockActual @prodSeleccionado.UnidadMedida</span></small>
                                             }
                                         </td>
                                         <td>
@@ -212,9 +275,11 @@ else
                                                    value="@det.PrecioUnitario"
                                                    @onchange="e => RecalcularLinea(det, precioStr: e.Value?.ToString())" />
                                         </td>
-                                        <td class="text-end fw-semibold">@((det.Cantidad * det.PrecioUnitario).ToString("N2"))</td>
+                                        <td class="text-end fw-semibold text-nowrap">@((det.Cantidad * det.PrecioUnitario).ToString("N2"))</td>
                                         <td class="text-center">
-                                            <button type="button" class="btn btn-sm btn-outline-danger" @onclick="() => QuitarLinea(det)">×</button>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" title="Quitar línea" aria-label="Quitar línea" @onclick="() => QuitarLinea(det)">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
                                         </td>
                                     </tr>
                                 }
@@ -222,13 +287,18 @@ else
                         </table>
                     </div>
 
-                    <div class="text-end">
-                        <h5 class="mb-0">Total Despacho: <span class="text-secondary fw-semibold">@CalcularTotalActual().ToString("N2")</span></h5>
+                    <div class="d-flex justify-content-end">
+                        <div class="bg-primary-subtle rounded-3 px-4 py-2 text-end">
+                            <div class="small text-secondary fw-semibold text-uppercase">Total Despacho</div>
+                            <div class="fs-4 fw-bold text-primary lh-1">RD$ @CalcularTotalActual().ToString("N2")</div>
+                        </div>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button class="btn btn-outline-secondary" @onclick="CerrarModal">Cancelar</button>
-                    <button class="btn btn-primary" @onclick="GuardarAsync">Guardar Despacho</button>
+                <div class="modal-footer bg-light">
+                    <button class="btn btn-light border" @onclick="CerrarModal">Cancelar</button>
+                    <button class="btn btn-primary" @onclick="GuardarAsync">
+                        <i class="bi bi-check-lg me-1"></i>Guardar Despacho
+                    </button>
                 </div>
             </div>
         </div>
