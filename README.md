@@ -1,4 +1,3 @@
-# Proyecto_Final_Apl1
 # GoldCrew — Sistema de Gestión de Inventario y Almacén (`Proyecto_Final_Apl1`)
 
 **GoldCrew** es una aplicación web desarrollada en **.NET 11 (Blazor)** y **SQL Server** orientada a digitalizar, automatizar y controlar de manera integral las operaciones del área de inventario y almacén de **Gold Club Tenares**.
