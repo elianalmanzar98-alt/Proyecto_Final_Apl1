@@ -1,10 +1,13 @@
 using System.Globalization;
 using ApexCharts;
+using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using RegistroInventario.Components;
 using RegistroInventario.Context;
 using RegistroInventario.Data.Initializers;
 using RegistroInventario.Hubs;
+using RegistroInventario.Identity;
 using RegistroInventario.Notifications;
 using RegistroInventario.Services;
 using RegistroInventario.Shared.Notifications;
@@ -18,8 +21,12 @@ CultureInfo.DefaultThreadCurrentCulture = cultura;
 CultureInfo.DefaultThreadCurrentUICulture = cultura;
 
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+builder.Services.AddAuthorizationCore();
+builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddApexCharts();
 builder.Services.AddSignalR();
+new IdentityBuilder(typeof(IdentityUser), builder.Services)
+    .AddErrorDescriber<IdentityErroresEspanol>();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
 if (string.IsNullOrWhiteSpace(connectionString))
@@ -43,6 +50,8 @@ builder.Services.AddScoped<NotaDespachoService>();
 builder.Services.AddScoped<MovimientoInventarioService>();
 builder.Services.AddScoped<UsuarioSistemaService>();
 builder.Services.AddScoped<SesionService>();
+builder.Services.AddScoped<AuthenticationStateProvider, SesionAuthenticationStateProvider>();
+builder.Services.AddScoped<ToastNotificacionService>();
 builder.Services.AddScoped<TareaCaducidadService>();
 builder.Services.AddScoped<InventarioActualizadoNotifier>();
 builder.Services.AddScoped<IStockActualizadoNotifier, SignalRStockActualizadoNotifier>();

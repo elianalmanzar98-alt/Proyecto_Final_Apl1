@@ -1,0 +1,74 @@
+@implements IDisposable
+@using RegistroInventario.Services
+@inject ToastNotificacionService Notificaciones
+
+@if (mensaje is not null)
+{
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" aria-live="polite" aria-atomic="true">
+        <div class="toast show border-0 shadow-sm @(mensaje.Tipo == TipoToast.Exito ? "bg-success-subtle text-success" : "bg-danger-subtle text-danger")"
+             role="status">
+            <div class="toast-body d-flex align-items-center gap-2">
+                <span class="flex-grow-1">@mensaje.Texto</span>
+                <button type="button" class="btn-close" aria-label="Cerrar notificación" @onclick="Cerrar"></button>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    private ToastMensaje? mensaje;
+    private CancellationTokenSource? temporizador;
+
+    protected override void OnInitialized()
+    {
+        Notificaciones.NotificacionSolicitada += Mostrar;
+    }
+
+    private void Mostrar(ToastMensaje nuevaNotificacion)
+    {
+        _ = InvokeAsync(() => MostrarAsync(nuevaNotificacion));
+    }
+
+    private async Task MostrarAsync(ToastMensaje nuevaNotificacion)
+    {
+        temporizador?.Cancel();
+
+        var tokenSource = new CancellationTokenSource();
+        temporizador = tokenSource;
+        mensaje = nuevaNotificacion;
+        StateHasChanged();
+
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(5), tokenSource.Token);
+        }
+        catch (OperationCanceledException) when (tokenSource.IsCancellationRequested)
+        {
+            tokenSource.Dispose();
+            return;
+        }
+
+        if (ReferenceEquals(temporizador, tokenSource))
+        {
+            mensaje = null;
+            temporizador = null;
+            StateHasChanged();
+        }
+
+        tokenSource.Dispose();
+    }
+
+    private void Cerrar()
+    {
+        temporizador?.Cancel();
+        temporizador = null;
+        mensaje = null;
+    }
+
+    public void Dispose()
+    {
+        Notificaciones.NotificacionSolicitada -= Mostrar;
+        temporizador?.Cancel();
+        temporizador = null;
+    }
+}
