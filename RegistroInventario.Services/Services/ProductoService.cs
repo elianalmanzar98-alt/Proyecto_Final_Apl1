@@ -133,8 +133,6 @@ public class ProductoService(
         if (existente is null)
             return (false, "Producto: No se encontró el registro a modificar.");
 
-        var stockAnterior = existente.StockActual;
-
         existente.Codigo = producto.Codigo;
         existente.Nombre = producto.Nombre;
         existente.UnidadMedida = producto.UnidadMedida;
@@ -144,16 +142,16 @@ public class ProductoService(
         existente.StockMinimo = producto.StockMinimo;
         existente.FechaVencimiento = producto.FechaVencimiento;
         existente.FechaIngreso = producto.FechaIngreso;
-        existente.ImagenUrl = producto.ImagenUrl;
+        existente.ImagenUrl = string.IsNullOrWhiteSpace(producto.ImagenUrl)
+            ? null
+            : producto.ImagenUrl.Trim();
         existente.Activo = producto.Activo;
         existente.CategoriaId = producto.CategoriaId;
         existente.ProveedorId = producto.ProveedorId;
         existente.UbicacionAlmacenId = producto.UbicacionAlmacenId;
 
         await context.SaveChangesAsync();
-
-        if (existente.StockActual != stockAnterior)
-            await StockActualizadoPublisher.PublicarAsync(context, stockNotifier, [existente.ProductoId]);
+        await StockActualizadoPublisher.PublicarAsync(context, stockNotifier, [existente.ProductoId]);
 
         return (true, "Producto modificado correctamente.");
     }

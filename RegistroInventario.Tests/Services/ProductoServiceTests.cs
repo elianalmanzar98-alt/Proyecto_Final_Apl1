@@ -31,8 +31,12 @@ public sealed class ProductoServiceTests
 
         recuperado!.Nombre = "Producto actualizado";
         recuperado.StockActual = 6;
+        var imagenPersonalizada = $" https://example.com/{new string('a', 350)}.jpg ";
+        recuperado.ImagenUrl = imagenPersonalizada;
         Assert.True((await service.GuardarAsync(recuperado)).Exito);
-        Assert.Equal("Producto actualizado", (await service.BuscarPorIdAsync(producto.ProductoId))?.Nombre);
+        var productoActualizado = await service.BuscarPorIdAsync(producto.ProductoId);
+        Assert.Equal("Producto actualizado", productoActualizado?.Nombre);
+        Assert.Equal(imagenPersonalizada.Trim(), productoActualizado?.ImagenUrl);
         Assert.Equal(2, notifier.Actualizaciones.Count);
 
         Assert.True((await service.EliminarAsync(producto.ProductoId)).Exito);

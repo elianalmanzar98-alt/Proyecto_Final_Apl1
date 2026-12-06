@@ -306,7 +306,7 @@ else
                     </div>
                     <div class="col-md-8">
                         <label class="form-label">URL Imagen</label>
-                        <input type="text" class="form-control" maxlength="300"
+                        <input type="text" class="form-control" maxlength="500"
                                value="@productoActual.ImagenUrl"
                                @oninput="CambiarUrlImagen"
                                placeholder="https://..." />
@@ -568,7 +568,9 @@ else
         !UnidadesMedida.Any(unidad => string.Equals(unidad.Valor, productoActual.UnidadMedida, StringComparison.OrdinalIgnoreCase));
     private decimal MargenGanancia => productoActual.PrecioVenta - productoActual.PrecioCompra;
     private bool PrecioVentaMenorQueCompra => productoActual.PrecioVenta < productoActual.PrecioCompra;
-    private string? ImagenPreviewUrl => ResolverUrlImagen(productoActual.ImagenUrl);
+    private string? ImagenPreviewUrl =>
+        ResolverUrlImagen(productoActual.ImagenUrl) ??
+        ResolverUrlImagen(ObtenerImagenRespaldoCategoria(productoActual.CategoriaId));
 
     protected override async Task OnInitializedAsync()
     {
@@ -751,6 +753,25 @@ else
         RestablecerVistaPrevia();
     }
 
+    private string? ObtenerImagenRespaldoCategoria(int categoriaId)
+    {
+        var nombre = categorias.FirstOrDefault(categoria => categoria.CategoriaId == categoriaId)?.Nombre?.ToLowerInvariant()
+            ?? string.Empty;
+
+        if (nombre.Contains("ron") || nombre.Contains("destil") || nombre.Contains("licor"))
+            return "/imagenes/categorias/rones.jpg";
+        if (nombre.Contains("cervez") || nombre.Contains("malta"))
+            return "/imagenes/categorias/cervezas.jpg";
+        if (nombre.Contains("agua") || nombre.Contains("refresc") || nombre.Contains("bebid"))
+            return "/imagenes/categorias/bebidas.jpg";
+        if (nombre.Contains("bar") || nombre.Contains("insumo"))
+            return "/imagenes/categorias/bar.jpg";
+        if (nombre.Contains("snack") || nombre.Contains("aperitiv") || nombre.Contains("picader"))
+            return "/imagenes/categorias/snacks.jpg";
+
+        return null;
+    }
+
     private async Task SubirImagenAsync(InputFileChangeEventArgs args)
     {
         mensajeImagen = null;
@@ -898,10 +919,10 @@ else
             mensaje = "Producto - Precio de venta: No puede ser menor que el precio de compra.";
             return;
         }
-        if (productoActual.ImagenUrl?.Length > 300)
+        if (productoActual.ImagenUrl?.Length > 500)
         {
             exitoImagen = false;
-            mensajeImagen = "La dirección de la imagen no puede superar 300 caracteres.";
+            mensajeImagen = "La dirección de la imagen no puede superar 500 caracteres.";
             return;
         }
         if (!string.IsNullOrWhiteSpace(productoActual.ImagenUrl))
