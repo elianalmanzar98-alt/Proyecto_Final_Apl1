@@ -7,238 +7,292 @@
 
 <PageTitle>Ubicaciones de Almacén</PageTitle>
 
-<div class="row g-3 align-items-end mb-4">
-    <div class="col-12 col-xl-5">
-        <h1 class="h3 fw-bold mb-1">Ubicaciones de Almacén</h1>
-        <p class="text-secondary mb-0">Organiza las zonas, pasillos y estantes físicos donde se almacenan los productos.</p>
-    </div>
-    <div class="col-12 col-xl-7">
-        <div class="d-flex flex-wrap gap-2">
-            <div class="flex-grow-1">
+<div class="bg-body-tertiary rounded-4 p-3 p-md-4">
+
+    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1"><i class="bi bi-geo-alt-fill text-primary me-2"></i>Ubicaciones de Almacén</h1>
+            <p class="text-secondary mb-0">Organiza las zonas, pasillos y estantes físicos donde se almacenan los productos.</p>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <div style="min-width: 240px;">
                 <label class="visually-hidden" for="buscarUbicacion">Buscar ubicación</label>
                 <input id="buscarUbicacion" type="search" class="form-control"
-                       placeholder="Código, nombre o descripción..."
+                       placeholder="Buscar código o zona..."
                        @bind="filtro" @bind:event="oninput" />
             </div>
-            <button class="btn btn-primary" @onclick="AbrirNuevo">+ Nueva Ubicación</button>
+            <button type="button" class="btn btn-primary px-3 shadow-sm" @onclick="AbrirNuevo">
+                <i class="bi bi-plus-lg me-1"></i>Nueva Ubicación
+            </button>
         </div>
     </div>
-</div>
 
-@if (!string.IsNullOrWhiteSpace(mensaje))
-{
-    <div class="alert @(exito ? "alert-success" : "alert-danger") alert-dismissible fade show" role="alert">
-        @mensaje
-        <button type="button" class="btn-close" @onclick="() => mensaje = null"></button>
-    </div>
-}
+    @if (!string.IsNullOrWhiteSpace(mensaje))
+    {
+        <div class="alert @(exito ? "alert-success" : "alert-danger") alert-dismissible fade show shadow-sm" role="alert">
+            @mensaje
+            <button type="button" class="btn-close" @onclick="() => mensaje = null"></button>
+        </div>
+    }
 
-<div class="row g-3 mb-4">
-    <div class="col-12 col-md-4">
-        <div class="card bg-white border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="small text-secondary text-uppercase">Total Ubicaciones</div>
-                <div class="display-6 fw-semibold text-primary">@ubicacionesActivas.Count</div>
-                <div class="small text-secondary">Ubicaciones activas registradas</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-12 col-md-4">
-        <div class="card bg-white border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="small text-secondary text-uppercase">Ubicaciones con Productos</div>
-                <div class="display-6 fw-semibold">
-                    <span class="badge bg-success-subtle text-success">@UbicacionesConProductos</span>
-                </div>
-                <div class="small text-secondary">Ubicaciones con uno o más productos asignados</div>
-            </div>
-        </div>
-    </div>
-    <div class="col-12 col-md-4">
-        <div class="card bg-white border-0 shadow-sm h-100">
-            <div class="card-body">
-                <div class="small text-secondary text-uppercase">Productos Ubicados</div>
-                <div class="display-6 fw-semibold">
-                    <span class="badge bg-info-subtle text-info-emphasis">@TotalProductosUbicados</span>
-                </div>
-                <div class="small text-secondary">Productos activos asignados a una ubicación</div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<div class="card bg-white border-0 shadow-sm mb-4">
-    <div class="card-body row g-2 align-items-end">
+    <div class="row g-3 mb-4">
         <div class="col-12 col-md-4">
-            <label class="form-label">Disponibilidad</label>
-            <select class="form-select" @bind="estadoOcupacion">
-                <option value="Todos">Todas</option>
-                <option value="Ocupadas">Ocupadas</option>
-                <option value="Libres">Libres</option>
-            </select>
-        </div>
-        <div class="col-12 col-md-4">
-            <label class="form-label">Desde</label>
-            <input type="date" class="form-control" @bind="fechaDesde" />
-        </div>
-        <div class="col-12 col-md-4">
-            <label class="form-label">Hasta</label>
-            <input type="date" class="form-control" @bind="fechaHasta" />
-        </div>
-        <div class="col-12 d-flex flex-wrap gap-2 justify-content-md-end">
-            <button class="btn btn-primary w-100" @onclick="CargarAsync">Filtrar</button>
-            <button class="btn btn-outline-secondary" @onclick="LimpiarFiltrosAsync">Limpiar</button>
-        </div>
-    </div>
-</div>
-
-@if (cargando)
-{
-    <p class="text-secondary">Cargando ubicaciones...</p>
-}
-else if (ubicaciones.Count == 0)
-{
-    <div class="card bg-white border-0 shadow-sm">
-        <div class="card-body text-center text-secondary py-5">
-            No hay ubicaciones registradas que coincidan con el filtro.
-        </div>
-    </div>
-}
-else
-{
-    <div class="row g-3">
-        @foreach (var item in ubicaciones)
-        {
-            var productosEnUbicacion = ProductosDeUbicacion(item);
-
-            <div class="col-12 col-md-4">
-                <div class="card bg-white border-0 shadow-sm h-100 d-flex flex-column">
-                    <div class="card-body d-flex flex-column">
-                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                            <span class="badge bg-primary-subtle text-primary fs-6 font-monospace px-2 py-1">@item.Codigo</span>
-                            <span class="badge @(item.Ocupada ? "bg-warning-subtle text-warning-emphasis" : "bg-success-subtle text-success")">
-                                @(item.Ocupada ? "Ocupada" : "Libre")
-                            </span>
+            <div class="card bg-white border-0 shadow-sm h-100 overflow-hidden">
+                <div class="d-flex h-100">
+                    <div class="bg-primary px-1"></div>
+                    <div class="card-body py-3 d-flex align-items-center gap-3">
+                        <div class="bg-primary-subtle text-primary rounded-circle p-3 lh-1 fs-4">
+                            <i class="bi bi-geo-alt-fill"></i>
                         </div>
-
-                        <h2 class="h5 fw-bold mb-1">@item.Zona</h2>
-                        <p class="text-secondary mb-3">Zona física de almacenamiento: @item.Zona</p>
-
-                        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                            <span class="badge @(productosEnUbicacion.Count > 0 ? "bg-success-subtle text-success" : "bg-secondary-subtle text-secondary")">
-                                @productosEnUbicacion.Count productos
-                            </span>
-                            <span class="small text-secondary">Capacidad: @item.CapacidadMaxima.ToString("0.##")</span>
-                        </div>
-
-                        <div class="small text-secondary d-flex justify-content-between border-top pt-2 mb-3 mt-auto">
-                            <span>Fecha creación:</span>
-                            <span class="fw-semibold text-body">@item.FechaCreacion.ToString("dd/MM/yyyy")</span>
-                        </div>
-
-                        <button class="btn btn-outline-primary btn-sm" @onclick="() => SeleccionarUbicacion(item)">
-                            Ver productos
-                        </button>
-
-                        <div class="d-flex gap-2">
-                            <button class="btn btn-sm btn-outline-primary flex-fill" @onclick="() => Editar(item)">
-                                Editar
-                            </button>
-                            <button class="btn btn-sm btn-outline-danger flex-fill" @onclick="() => EliminarAsync(item.UbicacionAlmacenId)">
-                                Eliminar
-                            </button>
+                        <div>
+                            <div class="small text-secondary fw-semibold text-uppercase">Total Ubicaciones</div>
+                            <div class="fs-2 fw-bold lh-1">@ubicacionesActivas.Count</div>
+                            <div class="small text-secondary mt-1">Ubicaciones activas registradas</div>
                         </div>
                     </div>
                 </div>
             </div>
-        }
-    </div>
-}
-
-@if (ubicacionSeleccionada is not null)
-{
-    var productosSeleccionados = ProductosDeUbicacion(ubicacionSeleccionada);
-    <div class="card bg-white border-0 shadow-sm mt-4"
-         tabindex="-1"
-         @ref="detalleUbicacionElement">
-        <div class="card-header bg-white d-flex flex-wrap justify-content-between align-items-center gap-2">
-            <div>
-                <h2 class="h5 fw-semibold mb-1">Productos en @ubicacionSeleccionada.Codigo · @ubicacionSeleccionada.Zona</h2>
-                <p class="text-secondary small mb-0">@productosSeleccionados.Count producto(s) asignado(s)</p>
+        </div>
+        <div class="col-12 col-md-4">
+            <div class="card bg-white border-0 shadow-sm h-100 overflow-hidden">
+                <div class="d-flex h-100">
+                    <div class="bg-success px-1"></div>
+                    <div class="card-body py-3 d-flex align-items-center gap-3">
+                        <div class="bg-success-subtle text-success rounded-circle p-3 lh-1 fs-4">
+                            <i class="bi bi-box-seam-fill"></i>
+                        </div>
+                        <div>
+                            <div class="small text-secondary fw-semibold text-uppercase">Ubicaciones con Productos</div>
+                            <div class="d-flex align-items-baseline gap-2">
+                                <span class="fs-2 fw-bold lh-1">@UbicacionesConProductos</span>
+                                <span class="badge bg-success-subtle text-success rounded-pill">Activas</span>
+                            </div>
+                            <div class="small text-secondary mt-1">Con uno o más productos asignados</div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <button class="btn btn-outline-secondary btn-sm" @onclick="LimpiarSeleccion">
-                Cerrar detalle
-            </button>
         </div>
-        <div class="card-body">
-            @if (productosSeleccionados.Count == 0)
-            {
-                <div class="alert alert-info mb-0" role="status">
-                    Esta ubicación todavía no tiene productos asignados.
+        <div class="col-12 col-md-4">
+            <div class="card bg-white border-0 shadow-sm h-100 overflow-hidden">
+                <div class="d-flex h-100">
+                    <div class="bg-info px-1"></div>
+                    <div class="card-body py-3 d-flex align-items-center gap-3">
+                        <div class="bg-info-subtle text-info-emphasis rounded-circle p-3 lh-1 fs-4">
+                            <i class="bi bi-boxes"></i>
+                        </div>
+                        <div>
+                            <div class="small text-secondary fw-semibold text-uppercase">Productos Ubicados</div>
+                            <div class="d-flex align-items-baseline gap-2">
+                                <span class="fs-2 fw-bold lh-1">@TotalProductosUbicados</span>
+                                <span class="badge bg-info-subtle text-info-emphasis rounded-pill">Asignados</span>
+                            </div>
+                            <div class="small text-secondary mt-1">Productos activos en una ubicación</div>
+                        </div>
+                    </div>
                 </div>
-            }
-            else
-            {
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light text-secondary small text-uppercase">
-                            <tr>
-                                <th scope="col">Código</th>
-                                <th scope="col">Nombre</th>
-                                <th scope="col">Categoría</th>
-                                <th scope="col">Stock Actual</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var producto in productosSeleccionados)
-                            {
-                                var bajoStock = producto.StockActual <= producto.StockMinimo;
-                                <tr>
-                                    <td class="fw-semibold">@producto.Codigo</td>
-                                    <td>@producto.Nombre</td>
-                                    <td>@(producto.Categoria?.Nombre ?? "Sin categoría")</td>
-                                    <td class="text-nowrap">
-                                        @producto.StockActual @producto.UnidadMedida
-                                        @if (bajoStock)
-                                        {
-                                            <span class="badge bg-warning-subtle text-warning-emphasis ms-1">Stock bajo</span>
-                                        }
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            }
+            </div>
         </div>
     </div>
-}
+
+    <div class="card bg-white border-0 shadow-sm mb-4">
+        <div class="card-body py-3">
+            <div class="row g-2 align-items-end">
+                <div class="col-12 col-md-4 col-lg-3">
+                    <label class="form-label small fw-semibold text-secondary mb-1">Disponibilidad</label>
+                    <select class="form-select form-select-sm" @bind="estadoOcupacion">
+                        <option value="Todos">Todas</option>
+                        <option value="Ocupadas">Ocupadas</option>
+                        <option value="Libres">Libres</option>
+                    </select>
+                </div>
+                <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                    <label class="form-label small fw-semibold text-secondary mb-1">Desde</label>
+                    <input type="date" class="form-control form-control-sm" @bind="fechaDesde" />
+                </div>
+                <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+                    <label class="form-label small fw-semibold text-secondary mb-1">Hasta</label>
+                    <input type="date" class="form-control form-control-sm" @bind="fechaHasta" />
+                </div>
+                <div class="col-12 col-lg-3 d-flex gap-2 justify-content-lg-end">
+                    <button type="button" class="btn btn-primary btn-sm flex-fill flex-lg-grow-0 px-3" @onclick="CargarAsync">
+                        <i class="bi bi-funnel me-1"></i>Filtrar
+                    </button>
+                    <button type="button" class="btn btn-light btn-sm border flex-fill flex-lg-grow-0 px-3" @onclick="LimpiarFiltrosAsync">
+                        Limpiar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="card bg-white border-0 shadow-sm">
+            <div class="card-body py-4 text-secondary">
+                Cargando ubicaciones...
+            </div>
+        </div>
+    }
+    else if (ubicaciones.Count == 0)
+    {
+        <div class="card bg-white border-0 shadow-sm">
+            <div class="card-body text-center text-secondary py-5">
+                No hay ubicaciones registradas que coincidan con el filtro.
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var item in ubicaciones)
+            {
+                var productosEnUbicacion = ProductosDeUbicacion(item);
+                var estaSeleccionada = ubicacionSeleccionada?.UbicacionAlmacenId == item.UbicacionAlmacenId;
+
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="card bg-white h-100 overflow-hidden @(estaSeleccionada ? "shadow border border-primary" : "shadow-sm border-0")">
+                        @* Franja de color según estado *@
+                        <div class="@(item.Ocupada ? "bg-warning" : "bg-success") py-1"></div>
+
+                        <div class="card-body d-flex flex-column p-3 p-md-4">
+                            <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                <span class="badge bg-primary-subtle text-primary font-monospace fs-6 px-2 py-1">
+                                    <i class="bi bi-pin-map-fill me-1"></i>@item.Codigo
+                                </span>
+                                <span class="badge rounded-pill @(item.Ocupada ? "bg-warning-subtle text-warning-emphasis" : "bg-success-subtle text-success")">
+                                    @(item.Ocupada ? "Ocupada" : "Libre")
+                                </span>
+                            </div>
+
+                            <h2 class="h5 fw-bold text-dark mb-2">
+                                <i class="bi bi-building text-primary me-1"></i>@item.Zona
+                            </h2>
+
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                                <span class="badge @(productosEnUbicacion.Count > 0 ? "bg-success-subtle text-success" : "bg-secondary-subtle text-secondary")">
+                                    @productosEnUbicacion.Count @(productosEnUbicacion.Count == 1 ? "producto" : "productos")
+                                </span>
+                                <span class="small text-secondary">
+                                    Capacidad: <strong class="text-dark fw-semibold">@item.CapacidadMaxima.ToString("0.##")</strong>
+                                </span>
+                            </div>
+
+                            <div class="small text-secondary d-flex justify-content-between align-items-center border-top pt-2 mb-3 mt-auto">
+                                <span>Creada el</span>
+                                <span class="fw-medium text-dark">@item.FechaCreacion.ToString("dd/MM/yyyy")</span>
+                            </div>
+
+                            <div class="d-flex align-items-center justify-content-between gap-2 pt-1">
+                                <button type="button"
+                                        class="btn btn-sm rounded-pill @(estaSeleccionada ? "btn-primary" : "btn-outline-primary")"
+                                        @onclick="() => SeleccionarUbicacion(item)">
+                                    <i class="bi bi-eye me-1"></i>@(estaSeleccionada ? "Viendo productos" : "Ver productos")
+                                </button>
+
+                                <div class="d-flex gap-1">
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" title="Editar" @onclick="() => Editar(item)">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-outline-danger" title="Eliminar" @onclick="() => EliminarAsync(item.UbicacionAlmacenId)">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    @if (ubicacionSeleccionada is not null)
+    {
+        var productosSeleccionados = ProductosDeUbicacion(ubicacionSeleccionada);
+        <div class="card bg-white border-0 shadow-sm mt-4 overflow-hidden"
+             tabindex="-1"
+             @ref="detalleUbicacionElement">
+            <div class="card-header bg-primary-subtle border-bottom py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h2 class="h5 fw-bold mb-0">Productos en @ubicacionSeleccionada.Codigo · @ubicacionSeleccionada.Zona</h2>
+                    <p class="text-secondary small mb-0">@productosSeleccionados.Count producto(s) asignado(s)</p>
+                </div>
+                <button type="button" class="btn btn-light border btn-sm" @onclick="LimpiarSeleccion">
+                    Cerrar detalle
+                </button>
+            </div>
+            <div class="card-body">
+                @if (productosSeleccionados.Count == 0)
+                {
+                    <div class="alert alert-info mb-0" role="status">
+                        Esta ubicación todavía no tiene productos asignados.
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped align-middle mb-0">
+                            <thead class="table-primary text-uppercase small">
+                                <tr>
+                                    <th scope="col">Código</th>
+                                    <th scope="col">Nombre</th>
+                                    <th scope="col">Categoría</th>
+                                    <th scope="col">Stock Actual</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var producto in productosSeleccionados)
+                                {
+                                    var bajoStock = producto.StockActual <= producto.StockMinimo;
+                                    <tr>
+                                        <td class="fw-semibold font-monospace">@producto.Codigo</td>
+                                        <td>@producto.Nombre</td>
+                                        <td>@(producto.Categoria?.Nombre ?? "Sin categoría")</td>
+                                        <td class="text-nowrap">
+                                            @producto.StockActual @producto.UnidadMedida
+                                            @if (bajoStock)
+                                            {
+                                                <span class="badge bg-warning-subtle text-warning-emphasis ms-1">Stock bajo</span>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+
+</div>
 
 @if (mostrarModal)
 {
     <div class="modal-backdrop fade show"></div>
     <div class="modal fade show d-block" tabindex="-1">
-        <div class="modal-dialog">
-            <div class="modal-content bg-white border-0 shadow-sm">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content bg-white border-0 shadow">
                 <div class="modal-header border-bottom">
-                    <h5 class="modal-title fw-semibold">@(ubicacionActual.UbicacionAlmacenId == 0 ? "Nueva Ubicación" : "Editar Ubicación")</h5>
+                    <h5 class="modal-title fw-bold">@(ubicacionActual.UbicacionAlmacenId == 0 ? "Nueva Ubicación" : "Editar Ubicación")</h5>
                     <button type="button" class="btn-close" @onclick="CerrarModal"></button>
                 </div>
                 <div class="modal-body row g-3">
                     <div class="col-12 col-md-6">
-                        <label class="form-label">Código *</label>
+                        <label class="form-label small fw-semibold">Código *</label>
                         <input type="text" class="form-control" @bind="ubicacionActual.Codigo" />
                     </div>
                     <div class="col-12 col-md-6">
-                        <label class="form-label">Zona / Pasillo *</label>
+                        <label class="form-label small fw-semibold">Zona / Pasillo *</label>
                         <input type="text" class="form-control" @bind="ubicacionActual.Zona" />
                     </div>
                     <div class="col-12 col-md-6">
-                        <label class="form-label">Capacidad máxima *</label>
+                        <label class="form-label small fw-semibold">Capacidad máxima *</label>
                         <input type="number" step="0.01" class="form-control" @bind="ubicacionActual.CapacidadMaxima" />
                     </div>
                     <div class="col-12 col-md-6">
-                        <label class="form-label">Fecha creación</label>
+                        <label class="form-label small fw-semibold">Fecha creación</label>
                         <input type="date" class="form-control" @bind="ubicacionActual.FechaCreacion" />
                     </div>
                     <div class="col-12">
@@ -248,9 +302,9 @@ else
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button class="btn btn-outline-secondary" @onclick="CerrarModal">Cancelar</button>
-                    <button class="btn btn-primary" @onclick="GuardarAsync">Guardar</button>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-light border" @onclick="CerrarModal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" @onclick="GuardarAsync">Guardar</button>
                 </div>
             </div>
         </div>

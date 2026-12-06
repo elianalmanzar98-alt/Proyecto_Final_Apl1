@@ -14,193 +14,294 @@
 
 <PageTitle>Productos</PageTitle>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="mb-0">Catálogo de Productos</h3>
-    <button class="btn btn-primary" @onclick="AbrirNuevo">Nuevo Producto</button>
-</div>
+<div class="bg-body-tertiary rounded-4 p-3 p-md-4">
 
-@if (!string.IsNullOrWhiteSpace(mensaje))
-{
-    <div class="alert @(exito ? "alert-success" : "alert-danger") alert-dismissible fade show" role="alert">
-        @mensaje
-        <button type="button" class="btn-close" @onclick="() => mensaje = null"></button>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 fw-bold mb-1"><i class="bi bi-box-seam-fill text-primary me-2"></i>Catálogo de Productos</h1>
+            <p class="text-secondary mb-0">Consulta, registra y controla el stock de los productos del inventario</p>
+        </div>
+        <button class="btn btn-primary px-3 shadow-sm" @onclick="AbrirNuevo">
+            <i class="bi bi-plus-lg me-1"></i>Nuevo Producto
+        </button>
     </div>
-}
 
-<div class="card mb-3">
-    <div class="card-body row g-2 align-items-end">
-        <div class="col-md-3">
-            <label class="form-label">Buscar</label>
-            <input type="text" class="form-control" placeholder="Código o nombre..." @bind="filtro" @bind:event="oninput" />
+    @if (!string.IsNullOrWhiteSpace(mensaje))
+    {
+        <div class="alert @(exito ? "alert-success" : "alert-danger") alert-dismissible fade show shadow-sm" role="alert">
+            @mensaje
+            <button type="button" class="btn-close" @onclick="() => mensaje = null"></button>
         </div>
-        <div class="col-md-2">
-            <label class="form-label">Categoría</label>
-            <select class="form-select" @bind="categoriaFiltro">
-                <option value="0">Todas</option>
-                @foreach (var cat in categorias)
-                {
-                    <option value="@cat.CategoriaId">@cat.Nombre</option>
-                }
-            </select>
-        </div>
-        <div class="col-md-2">
-            <label class="form-label">Proveedor</label>
-            <select class="form-select" @bind="proveedorFiltro">
-                <option value="0">Todos</option>
-                @foreach (var prov in proveedores)
-                {
-                    <option value="@prov.ProveedorId">@prov.Nombre</option>
-                }
-            </select>
-        </div>
-        <div class="col-md-2">
-            <label class="form-label">Estado</label>
-            <select class="form-select" @bind="estadoFiltro">
-                <option value="Todos">Todos</option>
-                <option value="Activos">Activos</option>
-                <option value="Inactivos">Inactivos</option>
-            </select>
-        </div>
-        <div class="col-md-3 d-flex align-items-center gap-3 pb-1">
-            <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="chkBajoStock" @bind="soloBajoStock" />
-                <label class="form-check-label" for="chkBajoStock">Solo bajo stock</label>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-4">
+            <div class="card bg-white border-0 shadow-sm h-100 overflow-hidden">
+                <div class="d-flex h-100">
+                    <div class="bg-primary px-1"></div>
+                    <div class="card-body py-3 d-flex align-items-center gap-3">
+                        <div class="bg-primary-subtle text-primary rounded-circle p-3 lh-1 fs-4">
+                            <i class="bi bi-boxes"></i>
+                        </div>
+                        <div>
+                            <div class="small text-secondary fw-semibold text-uppercase">Total Productos</div>
+                            <div class="fs-2 fw-bold lh-1">@productos.Count</div>
+                            <div class="small text-secondary mt-1">Que coinciden con los filtros</div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
-        <div class="col-md-2">
-            <label class="form-label">Ingreso desde</label>
-            <input type="date" class="form-control" @bind="fechaDesde" />
+        <div class="col-12 col-md-4">
+            <div class="card bg-white border-0 shadow-sm h-100 overflow-hidden">
+                <div class="d-flex h-100">
+                    <div class="bg-success px-1"></div>
+                    <div class="card-body py-3 d-flex align-items-center gap-3">
+                        <div class="bg-success-subtle text-success rounded-circle p-3 lh-1 fs-4">
+                            <i class="bi bi-check-circle-fill"></i>
+                        </div>
+                        <div>
+                            <div class="small text-secondary fw-semibold text-uppercase">Productos Activos</div>
+                            <div class="fs-2 fw-bold text-success lh-1">@TotalActivos</div>
+                            <div class="small text-secondary mt-1">Disponibles en el catálogo</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="col-md-2">
-            <label class="form-label">Ingreso hasta</label>
-            <input type="date" class="form-control" @bind="fechaHasta" />
-        </div>
-        <div class="col-md-3 d-flex gap-1">
-            <button class="btn btn-primary w-100" @onclick="CargarAsync">Filtrar</button>
-            <button class="btn btn-outline-secondary" @onclick="LimpiarFiltrosAsync">Limpiar</button>
+        <div class="col-12 col-md-4">
+            <div class="card bg-white border-0 shadow-sm h-100 overflow-hidden">
+                <div class="d-flex h-100">
+                    <div class="bg-danger px-1"></div>
+                    <div class="card-body py-3 d-flex align-items-center gap-3">
+                        <div class="bg-danger-subtle text-danger rounded-circle p-3 lh-1 fs-4">
+                            <i class="bi bi-exclamation-triangle-fill"></i>
+                        </div>
+                        <div>
+                            <div class="small text-secondary fw-semibold text-uppercase">Bajo Stock</div>
+                            <div class="fs-2 fw-bold text-danger lh-1">@TotalBajoStock</div>
+                            <div class="small text-secondary mt-1">En o por debajo del mínimo</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-</div>
 
-@if (cargando)
-{
-    <p>Cargando productos...</p>
-}
-else
-{
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead class="table-light">
-                <tr>
-                    <th>Código</th>
-                    <th style="min-width: 230px;">Producto</th>
-                    <th>Categoría</th>
-                    <th>Proveedor</th>
-                    <th>Ubicación</th>
-                    <th class="text-end">Stock</th>
-                    <th class="text-end">Compra</th>
-                    <th class="text-end">Venta</th>
-                    <th>Estado</th>
-                    <th class="text-end">Acciones</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (productos.Count == 0)
-                {
-                    <tr><td colspan="10" class="text-center text-muted py-4">No hay productos que coincidan con el filtro.</td></tr>
-                }
-                else
-                {
-                    @foreach (var item in productos)
+    <div class="card bg-white border-0 shadow-sm mb-4">
+        <div class="card-body row g-2 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-secondary mb-1">Buscar</label>
+                <div class="input-group">
+                    <span class="input-group-text bg-white"><i class="bi bi-search text-secondary"></i></span>
+                    <input type="text" class="form-control" placeholder="Código o nombre..." @bind="filtro" @bind:event="oninput" />
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-secondary mb-1">Categoría</label>
+                <select class="form-select" @bind="categoriaFiltro">
+                    <option value="0">Todas</option>
+                    @foreach (var cat in categorias)
                     {
-                        var bajoStock = item.StockActual <= item.StockMinimo;
+                        <option value="@cat.CategoriaId">@cat.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-secondary mb-1">Proveedor</label>
+                <select class="form-select" @bind="proveedorFiltro">
+                    <option value="0">Todos</option>
+                    @foreach (var prov in proveedores)
+                    {
+                        <option value="@prov.ProveedorId">@prov.Nombre</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-secondary mb-1">Estado</label>
+                <select class="form-select" @bind="estadoFiltro">
+                    <option value="Todos">Todos</option>
+                    <option value="Activos">Activos</option>
+                    <option value="Inactivos">Inactivos</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-secondary mb-1">Ingreso desde</label>
+                <input type="date" class="form-control" @bind="fechaDesde" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-semibold text-secondary mb-1">Ingreso hasta</label>
+                <input type="date" class="form-control" @bind="fechaHasta" />
+            </div>
+            <div class="col-md-2 pb-2">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" id="chkBajoStock" @bind="soloBajoStock" />
+                    <label class="form-check-label small" for="chkBajoStock">Solo bajo stock</label>
+                </div>
+            </div>
+            <div class="col-md-4 d-flex gap-1">
+                <button class="btn btn-primary w-100" @onclick="CargarAsync">
+                    <i class="bi bi-funnel me-1"></i>Filtrar
+                </button>
+                <button class="btn btn-light border" title="Limpiar filtros" @onclick="LimpiarFiltrosAsync">
+                    <i class="bi bi-x-circle"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @if (cargando)
+    {
+        <div class="d-flex align-items-center gap-2 text-secondary" role="status">
+            <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+            <span>Cargando productos...</span>
+        </div>
+    }
+    else
+    {
+        <div class="card bg-white border-0 shadow-sm overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped align-middle mb-0">
+                    <thead class="table-primary text-uppercase small">
                         <tr>
-                            <td class="fw-semibold text-nowrap">@item.Codigo</td>
-                            <td>
-                                <div class="d-flex align-items-center gap-3">
-                                    <div role="button" title="Ver detalles del producto" @onclick="() => Visualizar(item)">
-                                        @if (ResolverUrlImagen(item.ImagenUrl) is { } urlImagen &&
-                                            !imagenesRotas.Contains((item.ProductoId, urlImagen)))
+                            <th>Código</th>
+                            <th style="min-width: 230px;">Producto</th>
+                            <th>Categoría</th>
+                            <th>Proveedor</th>
+                            <th>Ubicación</th>
+                            <th class="text-end">Stock</th>
+                            <th class="text-end">Compra</th>
+                            <th class="text-end">Venta</th>
+                            <th>Estado</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (productos.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="10">
+                                    <div class="text-center text-secondary py-4">
+                                        <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                                        No hay productos que coincidan con el filtro.
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var item in productos)
+                            {
+                                var bajoStock = item.StockActual <= item.StockMinimo;
+                                <tr>
+                                    <td class="text-nowrap">
+                                        <span class="badge bg-primary-subtle text-primary font-monospace">@item.Codigo</span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div role="button" title="Ver detalles del producto" @onclick="() => Visualizar(item)">
+                                                @if (ResolverUrlImagen(item.ImagenUrl) is { } urlImagen &&
+                                                    !imagenesRotas.Contains((item.ProductoId, urlImagen)))
+                                                {
+                                                    <img src="@urlImagen"
+                                                         alt="@item.Nombre"
+                                                         width="76"
+                                                         height="76"
+                                                         loading="lazy"
+                                                         decoding="async"
+                                                         class="rounded-3 border shadow-sm object-fit-cover flex-shrink-0"
+                                                         @onerror="() => MarcarImagenProductoFallida(item.ProductoId, urlImagen)" />
+                                                }
+                                                else
+                                                {
+                                                    <div class="bg-light border rounded-3 d-flex align-items-center justify-content-center text-secondary flex-shrink-0"
+                                                         style="width:76px;height:76px"
+                                                         role="img"
+                                                         aria-label="Sin imagen de producto">
+                                                        <svg xmlns="http://www.w3.org/2000/svg"
+                                                             width="26"
+                                                             height="26"
+                                                             viewBox="0 0 24 24"
+                                                             fill="none"
+                                                             stroke="currentColor"
+                                                             stroke-width="1.5"
+                                                             aria-hidden="true">
+                                                            <rect x="3" y="3" width="18" height="18" rx="2" />
+                                                            <circle cx="8.5" cy="8.5" r="1.5" />
+                                                            <path d="m21 15-5-5L5 21" />
+                                                        </svg>
+                                                    </div>
+                                                }
+                                            </div>
+                                            <div class="flex-grow-1" style="min-width: 150px; max-width: 240px;">
+                                                <div class="fw-semibold text-dark lh-sm">@item.Nombre</div>
+                                                <small class="text-secondary">@item.UnidadMedida</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary-subtle text-secondary-emphasis fw-medium text-wrap text-start">@(item.Categoria?.Nombre ?? "-")</span>
+                                    </td>
+                                    <td class="small">@(item.Proveedor?.Nombre ?? "-")</td>
+                                    <td class="text-nowrap">
+                                        @if (item.UbicacionAlmacen is not null)
                                         {
-                                            <img src="@urlImagen"
-                                                 alt="@item.Nombre"
-                                                 width="76"
-                                                 height="76"
-                                                 loading="lazy"
-                                                 decoding="async"
-                                                 class="rounded-3 border shadow-sm object-fit-cover flex-shrink-0"
-                                                 @onerror="() => MarcarImagenProductoFallida(item.ProductoId, urlImagen)" />
+                                            <span class="small"><i class="bi bi-pin-map-fill text-primary me-1"></i>@item.UbicacionAlmacen.Codigo</span>
                                         }
                                         else
                                         {
-                                            <div class="bg-light border rounded-3 d-flex align-items-center justify-content-center text-secondary flex-shrink-0"
-                                                 style="width:76px;height:76px"
-                                                 role="img"
-                                                 aria-label="Sin imagen de producto">
-                                                <svg xmlns="http://www.w3.org/2000/svg"
-                                                     width="26"
-                                                     height="26"
-                                                     viewBox="0 0 24 24"
-                                                     fill="none"
-                                                     stroke="currentColor"
-                                                     stroke-width="1.5"
-                                                     aria-hidden="true">
-                                                    <rect x="3" y="3" width="18" height="18" rx="2" />
-                                                    <circle cx="8.5" cy="8.5" r="1.5" />
-                                                    <path d="m21 15-5-5L5 21" />
-                                                </svg>
-                                            </div>
+                                            <span class="small text-secondary">Sin asignar</span>
                                         }
-                                    </div>
-                                    <div class="flex-grow-1" style="min-width: 150px; max-width: 240px;">
-                                        <div class="fw-semibold text-dark lh-sm">@item.Nombre</div>
-                                        <small class="text-muted">@item.UnidadMedida</small>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>@(item.Categoria?.Nombre ?? "-")</td>
-                            <td>@(item.Proveedor?.Nombre ?? "-")</td>
-                            <td class="text-nowrap">@(item.UbicacionAlmacen?.Codigo ?? "Sin asignar")</td>
-                            <td class="text-end text-nowrap">
-                                <span class="badge @(bajoStock ? "bg-danger" : "bg-info text-dark")">
-                                    @item.StockActual / mín. @item.StockMinimo
-                                </span>
-                            </td>
-                            <td class="text-end text-nowrap">@item.PrecioCompra.ToString("N2")</td>
-                            <td class="text-end text-nowrap">@item.PrecioVenta.ToString("N2")</td>
-                            <td class="text-nowrap">
-                                <span class="badge @(item.Activo ? "bg-success" : "bg-secondary")">
-                                    @(item.Activo ? "Activo" : "Inactivo")
-                                </span>
-                            </td>
-                            <td class="text-end text-nowrap">
-                                <div class="d-inline-flex gap-1">
-                                    <button class="btn btn-sm btn-outline-info" style="min-width: 82px;" @onclick="() => Visualizar(item)">
-                                        Visualizar
-                                    </button>
-                                    <button class="btn btn-sm btn-outline-primary" style="min-width: 72px;" @onclick="() => Editar(item)">
-                                        Editar
-                                    </button>
-                                    <button class="btn btn-sm btn-outline-danger" style="min-width: 72px;" @onclick="() => EliminarAsync(item.ProductoId)">
-                                        Eliminar
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    }
-                }
-            </tbody>
-        </table>
-    </div>
-}
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <span class="badge rounded-pill px-3 py-2 @(bajoStock ? "bg-danger-subtle text-danger" : "bg-info-subtle text-info-emphasis")">
+                                            @if (bajoStock)
+                                            {
+                                                <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                            }
+                                            @item.StockActual / mín. @item.StockMinimo
+                                        </span>
+                                    </td>
+                                    <td class="text-end text-nowrap">@item.PrecioCompra.ToString("N2")</td>
+                                    <td class="text-end text-nowrap fw-semibold">@item.PrecioVenta.ToString("N2")</td>
+                                    <td class="text-nowrap">
+                                        <span class="badge rounded-pill px-3 py-2 @(item.Activo ? "bg-success-subtle text-success" : "bg-secondary-subtle text-secondary")">
+                                            <i class="bi @(item.Activo ? "bi-check-circle-fill" : "bi-pause-circle-fill") me-1"></i>@(item.Activo ? "Activo" : "Inactivo")
+                                        </span>
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <div class="d-inline-flex gap-1">
+                                            <button class="btn btn-sm btn-outline-info" title="Visualizar" aria-label="Visualizar" @onclick="() => Visualizar(item)">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-primary" title="Editar" aria-label="Editar" @onclick="() => Editar(item)">
+                                                <i class="bi bi-pencil-square"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger" title="Eliminar" aria-label="Eliminar" @onclick="() => EliminarAsync(item.ProductoId)">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+</div>
 
 @if (mostrarModal)
 {
-    <div class="modal fade show d-block" tabindex="-1">
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.45); overflow-y: auto;">
         <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">@(productoActual.ProductoId == 0 ? "Nuevo Producto" : "Editar Producto")</h5>
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-primary-subtle">
+                    <h5 class="modal-title fw-semibold">
+                        <i class="bi @(productoActual.ProductoId == 0 ? "bi-plus-circle" : "bi-pencil-square") text-primary me-2"></i>@(productoActual.ProductoId == 0 ? "Nuevo Producto" : "Editar Producto")
+                    </h5>
                     <button type="button" class="btn-close" @onclick="CerrarModal"></button>
                 </div>
                 <div class="modal-body row g-3">
@@ -283,7 +384,7 @@ else
                         @if (PrecioVentaMenorQueCompra)
                         {
                             <div class="alert alert-warning py-2 mb-0" role="status">
-                                El precio de venta no puede ser menor que el precio de compra.
+                                <i class="bi bi-exclamation-triangle-fill me-1"></i>El precio de venta no puede ser menor que el precio de compra.
                                 Pérdida: RD$ @Math.Abs(MargenGanancia).ToString("N2")
                             </div>
                         }
@@ -293,7 +394,7 @@ else
                         }
                         else if (productoActual.PrecioCompra > 0 && productoActual.PrecioVenta > 0)
                         {
-                            <div class="small text-success" role="status">Margen de ganancia: RD$ @MargenGanancia.ToString("N2")</div>
+                            <div class="small text-success" role="status"><i class="bi bi-graph-up-arrow me-1"></i>Margen de ganancia: RD$ @MargenGanancia.ToString("N2")</div>
                         }
                     </div>
                     <div class="col-md-4">
@@ -367,9 +468,11 @@ else
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button class="btn btn-secondary" @onclick="CerrarModal">Cancelar</button>
-                    <button class="btn btn-primary" disabled="@PrecioVentaMenorQueCompra" @onclick="GuardarAsync">Guardar</button>
+                <div class="modal-footer bg-light">
+                    <button class="btn btn-light border" @onclick="CerrarModal">Cancelar</button>
+                    <button class="btn btn-primary" disabled="@PrecioVentaMenorQueCompra" @onclick="GuardarAsync">
+                        <i class="bi bi-check-lg me-1"></i>Guardar
+                    </button>
                 </div>
             </div>
         </div>
@@ -382,13 +485,13 @@ else
     var margenDetalle = productoDetalle.PrecioVenta - productoDetalle.PrecioCompra;
     var urlImagenDetalle = ResolverUrlImagen(productoDetalle.ImagenUrl);
 
-    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);">
+    <div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5); overflow-y: auto;">
         <div class="modal-dialog modal-lg modal-dialog-centered">
             <div class="modal-content border-0 shadow">
-                <div class="modal-header bg-light">
+                <div class="modal-header bg-primary-subtle">
                     <div>
-                        <h5 class="modal-title mb-0">@productoDetalle.Nombre</h5>
-                        <small class="text-muted">Código: @productoDetalle.Codigo</small>
+                        <h5 class="modal-title fw-bold mb-0">@productoDetalle.Nombre</h5>
+                        <small class="text-secondary font-monospace">Código: @productoDetalle.Codigo</small>
                     </div>
                     <button type="button" class="btn-close" @onclick="CerrarModalDetalle"></button>
                 </div>
@@ -426,33 +529,33 @@ else
                                 }
                             </div>
                             <div class="d-flex justify-content-between align-items-center mt-3 px-1">
-                                <span class="badge @(productoDetalle.Activo ? "bg-success" : "bg-secondary") fs-6">
-                                    @(productoDetalle.Activo ? "Producto Activo" : "Producto Inactivo")
+                                <span class="badge rounded-pill px-3 py-2 @(productoDetalle.Activo ? "bg-success-subtle text-success" : "bg-secondary-subtle text-secondary")">
+                                    <i class="bi @(productoDetalle.Activo ? "bi-check-circle-fill" : "bi-pause-circle-fill") me-1"></i>@(productoDetalle.Activo ? "Producto Activo" : "Producto Inactivo")
                                 </span>
-                                <span class="badge @(bajoStockDetalle ? "bg-danger" : "bg-info text-dark") fs-6">
+                                <span class="badge rounded-pill px-3 py-2 @(bajoStockDetalle ? "bg-danger-subtle text-danger" : "bg-info-subtle text-info-emphasis")">
                                     Stock: @productoDetalle.StockActual @productoDetalle.UnidadMedida
                                 </span>
                             </div>
                         </div>
 
                         <div class="col-md-7">
-                            <h6 class="text-uppercase text-muted small fw-bold mb-3">Características del Producto</h6>
+                            <h6 class="text-uppercase text-secondary small fw-bold mb-3">Características del Producto</h6>
                             <div class="row g-2">
                                 <div class="col-6">
                                     <div class="p-2 border rounded bg-light-subtle">
-                                        <small class="text-muted d-block">Categoría</small>
+                                        <small class="text-secondary d-block"><i class="bi bi-tag me-1"></i>Categoría</small>
                                         <span class="fw-semibold">@(productoDetalle.Categoria?.Nombre ?? "Sin categoría")</span>
                                     </div>
                                 </div>
                                 <div class="col-6">
                                     <div class="p-2 border rounded bg-light-subtle">
-                                        <small class="text-muted d-block">Proveedor</small>
+                                        <small class="text-secondary d-block"><i class="bi bi-truck me-1"></i>Proveedor</small>
                                         <span class="fw-semibold">@(productoDetalle.Proveedor?.Nombre ?? "Sin proveedor")</span>
                                     </div>
                                 </div>
                                 <div class="col-6">
                                     <div class="p-2 border rounded bg-light-subtle">
-                                        <small class="text-muted d-block">Ubicación en almacén</small>
+                                        <small class="text-secondary d-block"><i class="bi bi-pin-map me-1"></i>Ubicación en almacén</small>
                                         <span class="fw-semibold">
                                             @(productoDetalle.UbicacionAlmacen is not null
                                                 ? $"{productoDetalle.UbicacionAlmacen.Codigo} ({productoDetalle.UbicacionAlmacen.Zona})"
@@ -462,25 +565,25 @@ else
                                 </div>
                                 <div class="col-6">
                                     <div class="p-2 border rounded bg-light-subtle">
-                                        <small class="text-muted d-block">Unidad de medida</small>
+                                        <small class="text-secondary d-block"><i class="bi bi-rulers me-1"></i>Unidad de medida</small>
                                         <span class="fw-semibold">@productoDetalle.UnidadMedida</span>
                                     </div>
                                 </div>
                                 <div class="col-4">
                                     <div class="p-2 border rounded bg-light-subtle">
-                                        <small class="text-muted d-block">Precio compra</small>
+                                        <small class="text-secondary d-block">Precio compra</small>
                                         <span class="fw-semibold">RD$ @productoDetalle.PrecioCompra.ToString("N2")</span>
                                     </div>
                                 </div>
                                 <div class="col-4">
                                     <div class="p-2 border rounded bg-light-subtle">
-                                        <small class="text-muted d-block">Precio venta</small>
+                                        <small class="text-secondary d-block">Precio venta</small>
                                         <span class="fw-semibold text-primary">RD$ @productoDetalle.PrecioVenta.ToString("N2")</span>
                                     </div>
                                 </div>
                                 <div class="col-4">
                                     <div class="p-2 border rounded bg-light-subtle">
-                                        <small class="text-muted d-block">Margen</small>
+                                        <small class="text-secondary d-block">Margen</small>
                                         <span class="fw-semibold @(margenDetalle >= 0 ? "text-success" : "text-danger")">
                                             RD$ @margenDetalle.ToString("N2")
                                         </span>
@@ -488,19 +591,19 @@ else
                                 </div>
                                 <div class="col-6">
                                     <div class="p-2 border rounded bg-light-subtle">
-                                        <small class="text-muted d-block">Stock actual / Mínimo</small>
+                                        <small class="text-secondary d-block">Stock actual / Mínimo</small>
                                         <span class="fw-semibold">@productoDetalle.StockActual / @productoDetalle.StockMinimo</span>
                                     </div>
                                 </div>
                                 <div class="col-6">
                                     <div class="p-2 border rounded bg-light-subtle">
-                                        <small class="text-muted d-block">Fecha de ingreso</small>
+                                        <small class="text-secondary d-block"><i class="bi bi-calendar-event me-1"></i>Fecha de ingreso</small>
                                         <span class="fw-semibold">@productoDetalle.FechaIngreso.ToString("dd/MM/yyyy")</span>
                                     </div>
                                 </div>
                                 <div class="col-12">
                                     <div class="p-2 border rounded bg-light-subtle">
-                                        <small class="text-muted d-block">Fecha de vencimiento</small>
+                                        <small class="text-secondary d-block"><i class="bi bi-calendar-x me-1"></i>Fecha de vencimiento</small>
                                         <span class="fw-semibold">
                                             @(productoDetalle.FechaVencimiento.HasValue
                                                 ? productoDetalle.FechaVencimiento.Value.ToString("dd/MM/yyyy")
@@ -512,11 +615,11 @@ else
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer">
+                <div class="modal-footer bg-light">
                     <button class="btn btn-outline-primary" @onclick="() => { var prod = productoDetalle; CerrarModalDetalle(); if (prod is not null) Editar(prod); }">
-                        Editar producto
+                        <i class="bi bi-pencil-square me-1"></i>Editar producto
                     </button>
-                    <button class="btn btn-secondary" @onclick="CerrarModalDetalle">Cerrar</button>
+                    <button class="btn btn-light border" @onclick="CerrarModalDetalle">Cerrar</button>
                 </div>
             </div>
         </div>
@@ -571,6 +674,8 @@ else
     private string? ImagenPreviewUrl =>
         ResolverUrlImagen(productoActual.ImagenUrl) ??
         ResolverUrlImagen(ObtenerImagenRespaldoCategoria(productoActual.CategoriaId));
+    private int TotalActivos => productos.Count(p => p.Activo);
+    private int TotalBajoStock => productos.Count(p => p.StockActual <= p.StockMinimo);
 
     protected override async Task OnInitializedAsync()
     {
