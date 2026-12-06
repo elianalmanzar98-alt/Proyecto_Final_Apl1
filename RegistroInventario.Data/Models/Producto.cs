@@ -38,7 +38,7 @@ public class Producto
 
     public DateTime FechaIngreso { get; set; } = DateTime.Today;
 
-    [StringLength(300)]
+    [StringLength(500)]
     public string? ImagenUrl { get; set; }
 
     public bool Activo { get; set; } = true;

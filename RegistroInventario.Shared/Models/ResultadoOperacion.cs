@@ -1,4 +1,4 @@
-﻿namespace RegistroInventario.Services;
+﻿namespace RegistroInventario.Shared.Models;
 
 public class ResultadoOperacion
 {

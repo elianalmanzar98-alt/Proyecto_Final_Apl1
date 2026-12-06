@@ -8,7 +8,8 @@ public class ContextoDesignTimeFactory : IDesignTimeDbContextFactory<AppDbContex
     public AppDbContext CreateDbContext(string[] args)
     {
         var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
-        optionsBuilder.UseSqlite("Data Source=RegistroInventario.db");
+        optionsBuilder.UseSqlServer(
+            "Server=localhost\\SQLEXPRESS;Database=RegistroInventarioDb;Trusted_Connection=True;TrustServerCertificate=True;");
         return new AppDbContext(optionsBuilder.Options);
     }
 }

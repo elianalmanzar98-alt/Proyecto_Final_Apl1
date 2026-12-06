@@ -4,6 +4,8 @@ using Aplicada1.Core;
 using Microsoft.EntityFrameworkCore;
 using RegistroInventario.Context;
 using RegistroInventario.Models;
+using RegistroInventario.Services.Notifications;
+using RegistroInventario.Shared.Notifications;
 
 namespace RegistroInventario.Services;
 

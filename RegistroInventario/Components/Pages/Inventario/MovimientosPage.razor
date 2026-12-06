@@ -1,147 +1,293 @@
 ﻿@page "/movimientos-inventario"
 @rendermode InteractiveServer
+@implements IDisposable
 @using RegistroInventario.Models
 @using RegistroInventario.Services
+@using RegistroInventario.Shared.Notifications
 @inject MovimientoInventarioService MovimientoInventarioService
-@inject ProductoService ProductoService
+@inject InventarioActualizadoNotifier Notifier
 
-<PageTitle>Movimientos de Inventario</PageTitle>
+<PageTitle>Movimientos de Inventario (Kardex)</PageTitle>
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="fw-bold mb-0">Kardex / Movimientos de Inventario</h3>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Movimientos de Inventario (Kardex)</h1>
+        <p class="text-secondary mb-0">Trazabilidad detallada de entradas por compras, salidas por despacho y bajas registradas.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <BotonReporte TItem="MovimientoInventario"
+                      Datos="movimientos"
+                      Encabezados="Encabezados"
+                      Columnas="Columnas"
+                      OnGenerar="CargarAsync"
+                      NombreArchivo="movimientos-inventario.csv" />
+        <button type="button" class="btn btn-outline-primary" @onclick="CargarAsync" disabled="@cargando">
+            <span class="me-1" aria-hidden="true">↻</span>Refrescar datos
+        </button>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card bg-white border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-secondary text-uppercase">Total Movimientos</div>
+                <div class="display-6 fw-semibold text-primary">@movimientos.Count</div>
+                <div class="small text-secondary">Movimientos que coinciden con los filtros</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card bg-white border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-secondary text-uppercase">Total Entradas (+)</div>
+                <div class="display-6 fw-semibold">
+                    <span class="badge bg-success-subtle text-success">@TotalEntradas</span>
+                </div>
+                <div class="small text-secondary">Unidades ingresadas</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card bg-white border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-secondary text-uppercase">Total Salidas (-)</div>
+                <div class="display-6 fw-semibold">
+                    <span class="badge bg-danger-subtle text-danger">@TotalSalidas</span>
+                </div>
+                <div class="small text-secondary">Unidades despachadas y dadas de baja</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card bg-white border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-secondary text-uppercase">Última Actividad</div>
+                @if (UltimoMovimiento is null)
+                {
+                    <div class="fs-4 fw-semibold text-secondary">Sin registros</div>
+                }
+                else
+                {
+                    <div class="fs-4 fw-semibold text-info">@UltimoMovimiento.FechaMovimiento.ToString("dd/MM/yyyy HH:mm")</div>
+                    <div class="small text-secondary">@UltimoMovimiento.TipoMovimiento</div>
+                }
+            </div>
+        </div>
+    </div>
 </div>
 
 <div class="card bg-white border-0 shadow-sm mb-3">
-    <div class="card-body row g-2 align-items-end">
-        <div class="col-md-3">
-            <label class="form-label">Buscar</label>
-            <input type="text" class="form-control" placeholder="Documento, responsable, producto..." @bind="filtro" @bind:event="oninput" />
+    <div class="card-body">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <span class="small text-secondary text-uppercase me-1">Tipo de movimiento</span>
+            <button type="button" class="btn @(tipoFiltro == "Todos" ? "btn-primary" : "btn-outline-primary") btn-sm" @onclick="MostrarTodosAsync">
+                Todos
+            </button>
+            <button type="button" class="btn @(tipoFiltro == "Entradas" ? "btn-primary" : "btn-outline-primary") btn-sm" @onclick="MostrarEntradasAsync">
+                Entradas
+            </button>
+            <button type="button" class="btn @(tipoFiltro == "Salidas" ? "btn-primary" : "btn-outline-primary") btn-sm" @onclick="MostrarSalidasAsync">
+                Salidas
+            </button>
         </div>
-        <div class="col-md-2">
-            <label class="form-label">Tipo</label>
-            <select class="form-select" @bind="tipoFiltro">
-                <option value="Todos">Todos</option>
-                <option value="Entrada">Entrada</option>
-                <option value="Salida">Salida</option>
-                <option value="Baja">Baja</option>
-            </select>
-        </div>
-        <div class="col-md-3">
-            <label class="form-label">Producto</label>
-            <select class="form-select" @bind="productoFiltro">
-                <option value="0">Todos</option>
-                @foreach (var prod in productos)
-                {
-                    <option value="@prod.ProductoId">@prod.Codigo - @prod.Nombre</option>
-                }
-            </select>
-        </div>
-        <div class="col-md-2">
-            <label class="form-label">Desde</label>
-            <input type="date" class="form-control" @bind="fechaDesde" />
-        </div>
-        <div class="col-md-2">
-            <label class="form-label">Hasta</label>
-            <input type="date" class="form-control" @bind="fechaHasta" />
-        </div>
-        <div class="col-12 d-flex justify-content-end gap-2 mt-2">
-            <button class="btn btn-primary" @onclick="CargarAsync">Filtrar</button>
-            <button class="btn btn-outline-secondary" @onclick="LimpiarFiltrosAsync">Limpiar</button>
+
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-md-6">
+                <label class="form-label" for="filtroMovimientos">Buscar</label>
+                <input id="filtroMovimientos" type="search" class="form-control"
+                       placeholder="Producto, código, documento o responsable..."
+                       @bind="filtro" @bind:event="oninput" @bind:after="CargarAsync" />
+            </div>
+            <div class="col-12 col-sm-6 col-md-2">
+                <label class="form-label" for="movimientosDesde">Desde</label>
+                <input id="movimientosDesde" type="date" class="form-control"
+                       @bind="fechaDesde" @bind:after="CargarAsync" />
+            </div>
+            <div class="col-12 col-sm-6 col-md-2">
+                <label class="form-label" for="movimientosHasta">Hasta</label>
+                <input id="movimientosHasta" type="date" class="form-control"
+                       @bind="fechaHasta" @bind:after="CargarAsync" />
+            </div>
+            <div class="col-12 col-md-2 d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-outline-secondary" @onclick="LimpiarFiltrosAsync">
+                    Limpiar filtros
+                </button>
+            </div>
         </div>
     </div>
 </div>
 
 @if (cargando)
 {
-    <p class="text-secondary">Cargando movimientos...</p>
+    <div class="d-flex align-items-center gap-2 text-secondary" role="status">
+        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        <span>Cargando movimientos...</span>
+    </div>
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead>
-                <tr class="table-light">
-                    <th>Fecha</th>
-                    <th>Tipo</th>
-                    <th>Documento</th>
-                    <th>Producto</th>
-                    <th class="text-end">Cantidad</th>
-                    <th class="text-end">Stock Ant.</th>
-                    <th class="text-end">Stock Post.</th>
-                    <th class="text-end">Monto</th>
-                    <th>Responsable</th>
-                </tr>
-            </thead>
-            <tbody>
-                @if (movimientos.Count == 0)
-                {
-                    <tr><td colspan="9" class="text-center text-secondary py-4">No hay movimientos registrados.</td></tr>
-                }
-                else
-                {
-                    @foreach (var mov in movimientos)
-                    {
-                        var badgeClass = mov.TipoMovimiento switch
-                        {
-                            "Entrada" => "bg-success",
-                            "Salida" => "bg-warning text-dark",
-                            "Baja" => "bg-danger",
-                            _ => "bg-secondary"
-                        };
+    <div class="card bg-white border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light text-secondary small text-uppercase">
                         <tr>
-                            <td>@mov.FechaMovimiento.ToString("dd/MM/yyyy")</td>
-                            <td><span class="badge @badgeClass">@mov.TipoMovimiento</span></td>
-                            <td class="fw-semibold">@mov.DocumentoReferencia</td>
-                            <td>@(mov.Producto != null ? $"{mov.Producto.Codigo} - {mov.Producto.Nombre}" : "-")</td>
-                            <td class="text-end fw-semibold">@mov.Cantidad</td>
-                            <td class="text-end">@mov.StockAnterior</td>
-                            <td class="text-end">@mov.StockPosterior</td>
-                            <td class="text-end">@mov.MontoTotal.ToString("N2")</td>
-                            <td>@mov.Responsable</td>
+                            <th scope="col">Fecha y Hora</th>
+                            <th scope="col">Tipo</th>
+                            <th scope="col">Producto</th>
+                            <th scope="col" class="text-end">Cantidad</th>
+                            <th scope="col">Documento / Motivo</th>
                         </tr>
-                    }
-                }
-            </tbody>
-        </table>
+                    </thead>
+                    <tbody>
+                        @if (movimientos.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="5">
+                                    <div class="alert alert-light border text-center mb-0">
+                                        No hay movimientos que coincidan con los filtros seleccionados.
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var mov in movimientos)
+                            {
+                                var esEntrada = string.Equals(mov.TipoMovimiento, "Entrada", StringComparison.OrdinalIgnoreCase);
+                                var claseTipo = esEntrada
+                                    ? "bg-success-subtle text-success"
+                                    : string.Equals(mov.TipoMovimiento, "Salida", StringComparison.OrdinalIgnoreCase) ||
+                                      string.Equals(mov.TipoMovimiento, "Baja", StringComparison.OrdinalIgnoreCase)
+                                        ? "bg-danger-subtle text-danger"
+                                        : "bg-secondary-subtle text-secondary";
+                                <tr>
+                                    <td class="text-nowrap">@mov.FechaMovimiento.ToString("dd/MM/yyyy HH:mm")</td>
+                                    <td><span class="badge @claseTipo">@mov.TipoMovimiento</span></td>
+                                    <td>
+                                        @if (mov.Producto is not null)
+                                        {
+                                            <div class="small text-secondary">@mov.Producto.Codigo</div>
+                                            <div class="fw-semibold">@mov.Producto.Nombre</div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-secondary">Producto no disponible</span>
+                                        }
+                                    </td>
+                                    <td class="text-end text-nowrap">
+                                        <span class="badge @(esEntrada ? "bg-success-subtle text-success" : "bg-danger-subtle text-danger")">
+                                            @($"{(esEntrada ? "+" : "-")}{mov.Cantidad}")
+                                        </span>
+                                        <span class="small text-secondary">@(mov.Producto?.UnidadMedida ?? "unid.")</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary-subtle text-secondary">@mov.DocumentoReferencia</span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 }
 
 @code {
     private List<MovimientoInventario> movimientos = [];
-    private List<Producto> productos = [];
 
     private string? filtro;
     private string tipoFiltro = "Todos";
-    private int productoFiltro;
     private DateTime? fechaDesde;
     private DateTime? fechaHasta;
     private bool cargando = true;
 
+    private int TotalEntradas => movimientos
+        .Where(m => string.Equals(m.TipoMovimiento, "Entrada", StringComparison.OrdinalIgnoreCase))
+        .Sum(m => m.Cantidad);
+    private int TotalSalidas => movimientos
+        .Where(m => string.Equals(m.TipoMovimiento, "Salida", StringComparison.OrdinalIgnoreCase) ||
+                    string.Equals(m.TipoMovimiento, "Baja", StringComparison.OrdinalIgnoreCase))
+        .Sum(m => m.Cantidad);
+    private MovimientoInventario? UltimoMovimiento => movimientos
+        .OrderByDescending(m => m.FechaMovimiento)
+        .FirstOrDefault();
+
+    private static readonly IReadOnlyList<string> Encabezados =
+    [
+        "Fecha y hora",
+        "Tipo",
+        "Código de producto",
+        "Producto",
+        "Cantidad",
+        "Unidad",
+        "Documento / motivo"
+    ];
+
+    private static readonly IReadOnlyList<Func<MovimientoInventario, string?>> Columnas =
+    [
+        mov => mov.FechaMovimiento.ToString("dd/MM/yyyy HH:mm"),
+        mov => mov.TipoMovimiento,
+        mov => mov.Producto?.Codigo,
+        mov => mov.Producto?.Nombre,
+        mov => $"{(string.Equals(mov.TipoMovimiento, "Entrada", StringComparison.OrdinalIgnoreCase) ? "+" : "-")}{mov.Cantidad}",
+        mov => mov.Producto?.UnidadMedida,
+        mov => mov.DocumentoReferencia
+    ];
+
     protected override async Task OnInitializedAsync()
     {
-        productos = await ProductoService.ConsultarAsync();
+        Notifier.OnStockActualizado += AlActualizarInventarioAsync;
         await CargarAsync();
     }
+
+    private Task AlActualizarInventarioAsync(StockActualizado _) =>
+        InvokeAsync(CargarAsync);
 
     private async Task CargarAsync()
     {
         cargando = true;
-        movimientos = await MovimientoInventarioService.ConsultarAsync(
+        var tipoServicio = tipoFiltro == "Entradas" ? "Entrada" : "Todos";
+        var resultado = await MovimientoInventarioService.ConsultarAsync(
             filtro: filtro,
-            tipoMovimiento: tipoFiltro,
-            productoId: productoFiltro > 0 ? productoFiltro : null,
+            tipoMovimiento: tipoServicio,
             fechaDesde: fechaDesde,
             fechaHasta: fechaHasta);
+
+        movimientos = tipoFiltro == "Salidas"
+            ? resultado.Where(m =>
+                string.Equals(m.TipoMovimiento, "Salida", StringComparison.OrdinalIgnoreCase) ||
+                string.Equals(m.TipoMovimiento, "Baja", StringComparison.OrdinalIgnoreCase)).ToList()
+            : resultado;
+
         cargando = false;
+    }
+
+    private Task MostrarTodosAsync() => CambiarTipoAsync("Todos");
+
+    private Task MostrarEntradasAsync() => CambiarTipoAsync("Entradas");
+
+    private Task MostrarSalidasAsync() => CambiarTipoAsync("Salidas");
+
+    private async Task CambiarTipoAsync(string tipo)
+    {
+        tipoFiltro = tipo;
+        await CargarAsync();
     }
 
     private async Task LimpiarFiltrosAsync()
     {
         filtro = null;
         tipoFiltro = "Todos";
-        productoFiltro = 0;
         fechaDesde = null;
         fechaHasta = null;
         await CargarAsync();
+    }
+
+    public void Dispose()
+    {
+        Notifier.OnStockActualizado -= AlActualizarInventarioAsync;
     }
 }

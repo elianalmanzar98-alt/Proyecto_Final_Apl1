@@ -9,7 +9,10 @@
 <PageTitle>Órdenes de Compra</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="mb-0">Órdenes de Compra</h3>
+    <div>
+        <h3 class="mb-1">Órdenes de Compra</h3>
+        <p class="text-secondary mb-0">Gestiona las solicitudes de compra y consulta su estado.</p>
+    </div>
     <button class="btn btn-primary" @onclick="AbrirNueva">Nueva Orden</button>
 </div>
 
@@ -21,7 +24,37 @@
     </div>
 }
 
-<div class="card mb-3">
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-secondary text-uppercase">Total Órdenes</div>
+                <div class="display-6 fw-semibold text-primary">@ordenes.Count</div>
+                <div class="small text-secondary">Órdenes según los filtros actuales</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-secondary text-uppercase">Pendientes</div>
+                <div class="display-6 fw-semibold text-warning">@OrdenesPendientes</div>
+                <div class="small text-secondary">Pendientes de liquidación</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-secondary text-uppercase">Recibidas / Completadas</div>
+                <div class="display-6 fw-semibold text-success">@OrdenesCompletadas</div>
+                <div class="small text-secondary">Órdenes liquidadas</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
     <div class="card-body row g-2 align-items-end">
         <div class="col-md-3">
             <label class="form-label">Buscar</label>
@@ -66,9 +99,11 @@
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle">
-            <thead class="table-dark">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-secondary small text-uppercase">
                 <tr>
                     <th>Número</th>
                     <th>Fecha</th>
@@ -82,7 +117,7 @@ else
             <tbody>
                 @if (ordenes.Count == 0)
                 {
-                    <tr><td colspan="7" class="text-center text-muted py-4">No hay órdenes de compra registradas.</td></tr>
+                    <tr><td colspan="7" class="text-center text-secondary py-4">No hay órdenes de compra registradas.</td></tr>
                 }
                 else
                 {
@@ -95,7 +130,7 @@ else
                             <td>@(orden.Proveedor?.Nombre ?? "-")</td>
                             <td>@orden.Responsable</td>
                             <td>
-                                <span class="badge @(liquidada ? "bg-success" : "bg-warning text-dark")">
+                                <span class="badge @(liquidada ? "bg-success-subtle text-success" : "bg-warning-subtle text-warning-emphasis")">
                                     @orden.Estado
                                 </span>
                             </td>
@@ -103,9 +138,9 @@ else
                             <td class="text-end">
                                 @if (!liquidada)
                                 {
-                                    <button class="btn btn-sm btn-success me-1" @onclick="() => LiquidarAsync(orden.OrdenCompraId)">Liquidar</button>
-                                    <button class="btn btn-sm btn-warning me-1" @onclick="() => Editar(orden)">Editar</button>
-                                    <button class="btn btn-sm btn-danger" @onclick="() => EliminarAsync(orden.OrdenCompraId)">Eliminar</button>
+                                    <button class="btn btn-sm btn-outline-success me-1" @onclick="() => LiquidarAsync(orden.OrdenCompraId)">Liquidar</button>
+                                    <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => Editar(orden)">Editar</button>
+                                    <button class="btn btn-sm btn-outline-danger" @onclick="() => EliminarAsync(orden.OrdenCompraId)">Eliminar</button>
                                 }
                                 else
                                 {
@@ -117,6 +152,8 @@ else
                 }
             </tbody>
         </table>
+            </div>
+        </div>
     </div>
 }
 
@@ -124,7 +161,7 @@ else
 {
     <div class="modal fade show d-block" tabindex="-1">
         <div class="modal-dialog modal-xl">
-            <div class="modal-content">
+            <div class="modal-content border-0 shadow-sm">
                 <div class="modal-header">
                     <h5 class="modal-title">
                         @(soloLecturaModal ? $"Orden {ordenActual.NumeroOrden}" : ordenActual.OrdenCompraId == 0 ? "Nueva Orden de Compra" : $"Editar Orden {ordenActual.NumeroOrden}")
@@ -176,8 +213,8 @@ else
                     }
 
                     <div class="table-responsive">
-                        <table class="table table-bordered align-middle">
-                            <thead class="table-light">
+                        <table class="table table-bordered table-hover align-middle">
+                            <thead class="table-light text-secondary small text-uppercase">
                                 <tr>
                                     <th>Producto</th>
                                     <th>Lote</th>
@@ -265,6 +302,11 @@ else
     private bool soloLecturaModal;
     private string? mensaje;
     private bool exito;
+
+    private int OrdenesPendientes => ordenes.Count(o =>
+        string.Equals(o.Estado, "Pendiente", StringComparison.OrdinalIgnoreCase));
+    private int OrdenesCompletadas => ordenes.Count(o =>
+        string.Equals(o.Estado, "Liquidada", StringComparison.OrdinalIgnoreCase));
 
     protected override async Task OnInitializedAsync()
     {
