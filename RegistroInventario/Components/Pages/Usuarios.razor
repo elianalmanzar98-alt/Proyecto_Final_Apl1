@@ -236,6 +236,12 @@
                             <input type="password" class="form-control" @bind="usuarioActual.Clave" />
                         </div>
                     </div>
+                    <div class="col-12">
+                        <div class="alert alert-light border small mb-0" role="note">
+                            <i class="bi bi-shield-lock text-primary me-1" aria-hidden="true"></i>
+                            La contraseña debe tener al menos 4 caracteres.
+                        </div>
+                    </div>
                     <div class="col-md-6">
                         <label class="form-label small fw-semibold text-secondary mb-1">Rol *</label>
                         <select class="form-select" @bind="usuarioActual.Rol">
