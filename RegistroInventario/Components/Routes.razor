@@ -6,7 +6,18 @@
         @if (SesionService.EstaAutenticado ||
              routeData.PageType == typeof(RegistroInventario.Components.Pages.Account.Login))
         {
-            <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+            <AuthorizeRouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)">
+                <NotAuthorized Context="authenticationState">
+                    @if (authenticationState.User.Identity?.IsAuthenticated == true)
+                    {
+                        <RegistroInventario.Components.Pages.AccesoDenegado />
+                    }
+                    else
+                    {
+                        <RedirectToLogin />
+                    }
+                </NotAuthorized>
+            </AuthorizeRouteView>
         }
         else
         {
