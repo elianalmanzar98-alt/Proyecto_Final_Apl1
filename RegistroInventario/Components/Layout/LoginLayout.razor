@@ -1,0 +1,67 @@
+@inherits LayoutComponentBase
+
+<div class="login-shell min-vh-100 d-flex flex-column">
+    <header class="login-header">
+        <div class="container d-flex align-items-center py-3">
+            <a class="brand text-decoration-none d-inline-flex align-items-center gap-2" href="/">
+                <span class="brand-badge">RI</span>
+                <span class="brand-text">Registro<span class="brand-accent">Inventario</span></span>
+            </a>
+        </div>
+    </header>
+
+    <main class="container flex-grow-1 d-flex align-items-center justify-content-center py-5">
+        <div class="col-12 col-md-8 col-lg-6 col-xl-5">
+            @Body
+        </div>
+    </main>
+
+    <footer class="login-footer text-center small py-3">
+        Sistema de gestión de inventario
+    </footer>
+</div>
+
+<style>
+    .login-shell {
+        background:
+            radial-gradient(circle at 15% 10%, rgba(251, 191, 36, 0.10), transparent 40%),
+            linear-gradient(180deg, #eef1f6 0%, #e2e8f0 100%);
+    }
+
+    .login-header {
+        background: #0f172a;
+        border-bottom: 3px solid #fbbf24;
+        box-shadow: 0 2px 12px rgba(15, 23, 42, 0.15);
+    }
+
+    .brand-badge {
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #fbbf24, #f59e0b);
+        color: #0f172a;
+        font-weight: 800;
+        font-size: 0.9rem;
+    }
+
+    .brand-text {
+        color: #f8fafc;
+        font-weight: 600;
+        font-size: 1.2rem;
+        letter-spacing: 0.3px;
+    }
+
+    .brand-accent {
+        color: #fbbf24;
+        font-weight: 800;
+    }
+
+    .login-footer {
+        color: #64748b;
+        border-top: 1px solid #cbd5e1;
+        background: rgba(255, 255, 255, 0.4);
+    }
+</style>

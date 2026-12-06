@@ -1,81 +1,226 @@
 ﻿@implements IDisposable
 @using RegistroInventario.Services
 @inject SesionService SesionService
-@inject NavigationManager NavigationManager
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-black border-bottom border-warning px-4 py-2">
-    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-warning" href="/">
-        <span class="badge rounded-circle border border-warning text-warning p-2">RI</span>
-        <span>RegistroInventario</span>
-    </a>
+<nav class="d-flex flex-column justify-content-between h-100 p-3 bg-white" aria-label="Navegación principal">
+    <div class="d-flex flex-column gap-3">
+        <!-- Marca / Logo -->
+        <a class="d-flex align-items-center gap-2 text-decoration-none pb-3 border-bottom" href="/">
+            <div class="d-flex align-items-center justify-content-center rounded-3 fw-bold text-dark flex-shrink-0 shadow-sm"
+                 style="width: 38px; height: 38px; background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);">
+                RI
+            </div>
+            <div class="lh-1 overflow-hidden">
+                <div class="fw-bold text-dark text-truncate" style="font-size: 0.98rem;">RegistroInventario</div>
+                <small class="text-secondary" style="font-size: 0.72rem;">Gestión de Almacén</small>
+            </div>
+        </a>
 
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
-            aria-controls="menuPrincipal" aria-expanded="false" aria-label="Alternar navegación">
-        <span class="navbar-toggler-icon"></span>
-    </button>
+        <!-- General -->
+        <div>
+            <div class="px-2 mb-1 fw-semibold text-uppercase text-secondary" style="font-size: 0.68rem; letter-spacing: 0.06em;">
+                General
+            </div>
+            <div class="nav nav-pills flex-column gap-1">
+                <NavLink class="nav-link d-flex align-items-center gap-2 py-2 px-2 rounded-3" href="/" Match="NavLinkMatch.All">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                        <polyline points="9 22 9 12 15 12 15 22" />
+                    </svg>
+                    <span>Inicio</span>
+                </NavLink>
+            </div>
+        </div>
 
-    <div class="collapse navbar-collapse" id="menuPrincipal">
-        <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-2">
-            <li class="nav-item">
-                <NavLink class="nav-link" href="/" Match="NavLinkMatch.All">Inicio (Dashboard)</NavLink>
-            </li>
+        <!-- Inventario -->
+        <div>
+            <div class="px-2 mb-1 fw-semibold text-uppercase text-secondary" style="font-size: 0.68rem; letter-spacing: 0.06em;">
+                Inventario
+            </div>
+            <div class="nav nav-pills flex-column gap-1">
+                <NavLink class="nav-link d-flex align-items-center gap-2 py-2 px-2 rounded-3" href="/productos">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                        <line x1="12" y1="22.08" x2="12" y2="12" />
+                    </svg>
+                    <span>Productos</span>
+                </NavLink>
 
-            <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    Inventario
-                </a>
-                <ul class="dropdown-menu bg-dark border-warning">
-                    <li><NavLink class="dropdown-item text-light" href="/productos">Catálogo de Productos</NavLink></li>
-                    <li><NavLink class="dropdown-item text-light" href="/ubicaciones-almacen">Ubicación en Almacén</NavLink></li>
-                    <li><NavLink class="dropdown-item text-light" href="/categorias">Categorías</NavLink></li>
-                    <li><NavLink class="dropdown-item text-light" href="/proveedores">Proveedores</NavLink></li>
-                    <li><hr class="dropdown-divider border-secondary" /></li>
-                    <li><NavLink class="dropdown-item text-warning" href="/movimientos-inventario">Historial de Movimientos (Kardex)</NavLink></li>
-                </ul>
-            </li>
+                <NavLink class="nav-link d-flex align-items-center gap-2 py-2 px-2 rounded-3" href="/categorias">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0">
+                        <rect x="3" y="3" width="7" height="7" rx="1" />
+                        <rect x="14" y="3" width="7" height="7" rx="1" />
+                        <rect x="14" y="14" width="7" height="7" rx="1" />
+                        <rect x="3" y="14" width="7" height="7" rx="1" />
+                    </svg>
+                    <span>Catálogos</span>
+                </NavLink>
 
-            <li class="nav-item dropdown">
-                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                    Documentos
-                </a>
-                <ul class="dropdown-menu bg-dark border-warning">
-                    <li><NavLink class="dropdown-item text-light" href="/ordenes-compra">Órdenes de Compra (Entradas)</NavLink></li>
-                    <li><NavLink class="dropdown-item text-light" href="/notas-despacho">Notas de Despacho (Salidas)</NavLink></li>
-                    <li><NavLink class="dropdown-item text-light" href="/informes-baja">Informes de Baja</NavLink></li>
-                    <li><NavLink class="dropdown-item text-light" href="/reportes-incidentes">Reporte de Incidentes</NavLink></li>
-                </ul>
-            </li>
+                <NavLink class="nav-link d-flex align-items-center gap-2 py-2 px-2 rounded-3" href="/proveedores">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0">
+                        <rect x="1" y="3" width="15" height="13" rx="2" />
+                        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+                        <circle cx="5.5" cy="18.5" r="2.5" />
+                        <circle cx="18.5" cy="18.5" r="2.5" />
+                    </svg>
+                    <span>Proveedores</span>
+                </NavLink>
 
-            <li class="nav-item">
-                <NavLink class="nav-link" href="/tareas">Tareas y Caducidades</NavLink>
-            </li>
+                <NavLink class="nav-link d-flex align-items-center gap-2 py-2 px-2 rounded-3" href="/ubicaciones-almacen">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
+                        <circle cx="12" cy="10" r="3" />
+                    </svg>
+                    <span>Ubicaciones</span>
+                </NavLink>
 
-            <li class="nav-item">
-                <NavLink class="nav-link" href="/usuarios">Usuarios</NavLink>
-            </li>
-        </ul>
+                <NavLink class="nav-link d-flex align-items-center gap-2 py-2 px-2 rounded-3" href="/movimientos-inventario">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0">
+                        <polyline points="17 1 21 5 17 9" />
+                        <path d="M3 11V9a4 4 0 0 1 4-4h14" />
+                        <polyline points="7 23 3 19 7 15" />
+                        <path d="M21 13v2a4 4 0 0 1-4 4H3" />
+                    </svg>
+                    <span>Movimientos</span>
+                </NavLink>
+            </div>
+        </div>
 
-        <div class="d-flex align-items-center gap-2 mt-2 mt-lg-0">
-            @if (SesionService.EstaAutenticado)
-            {
-                <span class="small text-secondary text-nowrap">
-                    <strong class="text-light">@SesionService.UsuarioActual!.NombreUsuario</strong>
-                    <span class="badge bg-warning text-dark ms-1">@SesionService.UsuarioActual!.Rol</span>
-                </span>
-                <button type="button" class="btn btn-sm btn-outline-warning" @onclick="CerrarSesion">
-                    Salir
-                </button>
-            }
-            else
-            {
-                <span class="small text-secondary text-nowrap">Modo demo</span>
-                <a href="/login" class="btn btn-sm btn-warning fw-semibold text-nowrap">
-                    Login
-                </a>
-            }
+        <!-- Documentos -->
+        <div>
+            <div class="px-2 mb-1 fw-semibold text-uppercase text-secondary" style="font-size: 0.68rem; letter-spacing: 0.06em;">
+                Documentos
+            </div>
+            <div class="nav nav-pills flex-column gap-1">
+                <NavLink class="nav-link d-flex align-items-center gap-2 py-2 px-2 rounded-3" href="/ordenes-compra">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="16" y1="13" x2="8" y2="13" />
+                        <line x1="16" y1="17" x2="8" y2="17" />
+                    </svg>
+                    <span>Órdenes de compra</span>
+                </NavLink>
+
+                <NavLink class="nav-link d-flex align-items-center gap-2 py-2 px-2 rounded-3" href="/notas-despacho">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0">
+                        <polyline points="9 11 12 14 22 4" />
+                        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                    </svg>
+                    <span>Notas de despacho</span>
+                </NavLink>
+
+                <NavLink class="nav-link d-flex align-items-center gap-2 py-2 px-2 rounded-3" href="/informes-baja">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="9" y1="15" x2="15" y2="15" />
+                    </svg>
+                    <span>Informes de baja</span>
+                </NavLink>
+
+                <NavLink class="nav-link d-flex align-items-center gap-2 py-2 px-2 rounded-3" href="/reportes-incidentes">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                        <line x1="12" y1="9" x2="12" y2="13" />
+                        <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg>
+                    <span>Reportes de incidentes</span>
+                </NavLink>
+            </div>
+        </div>
+
+        <!-- Reportes -->
+        <div>
+            <div class="px-2 mb-1 fw-semibold text-uppercase text-secondary" style="font-size: 0.68rem; letter-spacing: 0.06em;">
+                Reportes
+            </div>
+            <div class="nav nav-pills flex-column gap-1">
+                <NavLink class="nav-link d-flex align-items-center gap-2 py-2 px-2 rounded-3" href="/reportes/categorias">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0">
+                        <line x1="18" y1="20" x2="18" y2="10" />
+                        <line x1="12" y1="20" x2="12" y2="4" />
+                        <line x1="6" y1="20" x2="6" y2="14" />
+                    </svg>
+                    <span>Reporte por Categoría</span>
+                </NavLink>
+            </div>
+        </div>
+
+        <!-- Administración -->
+        <div>
+            <div class="px-2 mb-1 fw-semibold text-uppercase text-secondary" style="font-size: 0.68rem; letter-spacing: 0.06em;">
+                Administración
+            </div>
+            <div class="nav nav-pills flex-column gap-1">
+                <NavLink class="nav-link d-flex align-items-center gap-2 py-2 px-2 rounded-3" href="/tareas">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0">
+                        <line x1="8" y1="6" x2="21" y2="6" />
+                        <line x1="8" y1="12" x2="21" y2="12" />
+                        <line x1="8" y1="18" x2="21" y2="18" />
+                        <line x1="3" y1="6" x2="3.01" y2="6" />
+                        <line x1="3" y1="12" x2="3.01" y2="12" />
+                        <line x1="3" y1="18" x2="3.01" y2="18" />
+                    </svg>
+                    <span>Tareas</span>
+                </NavLink>
+
+                <NavLink class="nav-link d-flex align-items-center gap-2 py-2 px-2 rounded-3" href="/usuarios">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="flex-shrink-0">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                    <span>Usuarios</span>
+                </NavLink>
+            </div>
         </div>
     </div>
+
+    <!-- Pie de usuario en el panel -->
+    @if (SesionService.EstaAutenticado)
+    {
+        <div class="mt-4 pt-3 border-top">
+            <div class="d-flex align-items-center gap-2 p-2 rounded-3 bg-light">
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
+                     style="width: 34px; height: 34px; font-size: 0.8rem;">
+                    @ObtenerInicialesUsuario(SesionService.UsuarioActual!.NombreCompleto)
+                </div>
+                <div class="overflow-hidden lh-sm">
+                    <div class="fw-semibold text-dark text-truncate" style="font-size: 0.82rem;">
+                        @SesionService.UsuarioActual!.NombreCompleto
+                    </div>
+                    <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size: 0.68rem;">
+                        @SesionService.UsuarioActual!.Rol
+                    </span>
+                </div>
+            </div>
+        </div>
+    }
 </nav>
+
+<style>
+    nav .nav-link {
+        color: #475569;
+        font-size: 0.9rem;
+        font-weight: 500;
+        transition: all 0.15s ease-in-out;
+    }
+
+    nav .nav-link:hover {
+        background-color: #f1f5f9;
+        color: #0f172a;
+    }
+
+    nav .nav-link.active {
+        background-color: #0d6efd !important;
+        color: #ffffff !important;
+        font-weight: 600;
+        box-shadow: 0 2px 6px rgba(13, 110, 253, 0.25);
+    }
+</style>
 
 @code {
     protected override void OnInitialized()
@@ -85,10 +230,15 @@
 
     private void OnSesionCambiada() => _ = InvokeAsync(StateHasChanged);
 
-    private void CerrarSesion()
+    private static string ObtenerInicialesUsuario(string? nombre)
     {
-        SesionService.CerrarSesion();
-        NavigationManager.NavigateTo("/login");
+        if (string.IsNullOrWhiteSpace(nombre))
+            return "US";
+
+        var partes = nombre.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return partes.Length == 1
+            ? partes[0][..Math.Min(2, partes[0].Length)].ToUpperInvariant()
+            : $"{char.ToUpperInvariant(partes[0][0])}{char.ToUpperInvariant(partes[1][0])}";
     }
 
     public void Dispose()

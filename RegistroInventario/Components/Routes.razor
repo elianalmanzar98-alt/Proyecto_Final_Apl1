@@ -1,6 +1,19 @@
-﻿<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+﻿@using RegistroInventario.Services
+@inject SesionService SesionService
+
+<Router AppAssembly="typeof(Program).Assembly">
     <Found Context="routeData">
-        <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
-        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+        @if (SesionService.EstaAutenticado ||
+             routeData.PageType == typeof(RegistroInventario.Components.Pages.Account.Login))
+        {
+            <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
+        }
+        else
+        {
+            <RedirectToLogin />
+        }
     </Found>
+    <NotFound>
+        <LayoutView Layout="typeof(Layout.MainLayout)"><p>Página no encontrada.</p></LayoutView>
+    </NotFound>
 </Router>

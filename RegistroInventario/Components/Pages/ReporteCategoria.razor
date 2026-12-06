@@ -1,0 +1,384 @@
+@page "/reportes/categorias"
+@rendermode InteractiveServer
+@using System.Globalization
+@using RegistroInventario.Services
+@using RegistroInventario.Shared.Contracts
+@inject CategoriaService Servicio
+@inject ILogger<ReporteCategoria> Logger
+
+<PageTitle>Reporte de categorías</PageTitle>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div>
+        <h1 class="h3 mb-1">Reporte de categorías</h1>
+        <p class="text-secondary mb-0">Fecha de emisión: @DateTime.Now.ToString("dd/MM/yyyy HH:mm")</p>
+    </div>
+    @if (!_cargando && _errorCarga is null)
+    {
+        <BotonReporte TItem="ResumenCategoria"
+                      Datos="DatosFiltrados"
+                      Encabezados="Encabezados"
+                      Columnas="Columnas"
+                      OnGenerar="CargarAsync"
+                      NombreArchivo="reporte-categorias.csv" />
+    }
+</div>
+
+<section class="card shadow-sm mb-4 d-print-none" aria-label="Filtros del reporte">
+    <div class="card-body">
+        <p class="alert alert-info py-2 mb-3">
+            El inventario mostrado es una fotografía actual y se valora como stock actual × precio de compra.
+            El rango de fechas filtra la fecha de registro de las categorías; no reconstruye existencias históricas.
+        </p>
+        <div class="row g-3 align-items-end">
+            <div class="col-12 col-sm-6 col-lg-3">
+                <label for="fechaDesde" class="form-label">Desde</label>
+                <input id="fechaDesde" type="date" class="form-control" @bind="_fechaDesde" />
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <label for="fechaHasta" class="form-label">Hasta</label>
+                <input id="fechaHasta" type="date" class="form-control" @bind="_fechaHasta" />
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3">
+                <label for="estadoStock" class="form-label">Estado del inventario</label>
+                <select id="estadoStock" class="form-select" @bind="_estado">
+                    <option value="todos">Todas las categorías</option>
+                    <option value="con-stock">Con stock</option>
+                    <option value="sin-stock">Sin stock</option>
+                </select>
+            </div>
+            <div class="col-12 col-sm-6 col-lg-3 d-flex gap-2">
+                <button type="button"
+                        class="btn btn-primary flex-grow-1"
+                        disabled="@_cargando"
+                        @onclick="AplicarFiltrosAsync">
+                    Aplicar filtros
+                </button>
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        disabled="@_cargando"
+                        @onclick="LimpiarFiltrosAsync">
+                    Limpiar
+                </button>
+            </div>
+        </div>
+        @if (_errorFiltro is not null)
+        {
+            <div class="alert alert-warning mt-3 mb-0" role="alert">@_errorFiltro</div>
+        }
+    </div>
+</section>
+
+@if (_cargando)
+{
+    <div class="alert alert-info" role="status">Cargando el reporte...</div>
+}
+else if (_errorCarga is not null)
+{
+    <div class="alert alert-danger" role="alert">
+        <p class="mb-2">@_errorCarga</p>
+        <button type="button" class="btn btn-outline-danger btn-sm" @onclick="CargarAsync">Reintentar</button>
+    </div>
+}
+else
+{
+    <div class="border rounded p-2 mb-3 small">
+        <strong>Filtros aplicados:</strong> @TextoFiltrosAplicados
+        <p class="text-secondary mb-0 mt-1">
+            Las fechas corresponden al registro de la categoría; unidades y valores representan el inventario actual
+            y el valor usa el precio de compra.
+        </p>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-md-6 col-xl-3">
+            <section class="card shadow-sm h-100 report-card">
+                <div class="card-body">
+                    <h2 class="h6 text-secondary">Categorías activas</h2>
+                    <p class="display-6 mb-0">@DatosFiltrados.Count</p>
+                </div>
+            </section>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <section class="card shadow-sm h-100 report-card">
+                <div class="card-body">
+                    <h2 class="h6 text-secondary">Unidades en stock</h2>
+                    <p class="display-6 mb-0">@UnidadesTotales.ToString("N0", Cultura)</p>
+                </div>
+            </section>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <section class="card shadow-sm h-100 report-card">
+                <div class="card-body">
+                    <h2 class="h6 text-secondary">Valor total (costo de compra)</h2>
+                    <p class="h3 mb-0">@FormatoMoneda(ValorTotal)</p>
+                </div>
+            </section>
+        </div>
+        <div class="col-12 col-md-6 col-xl-3">
+            <section class="card shadow-sm h-100 report-card">
+                <div class="card-body">
+                    <h2 class="h6 text-secondary">Categoría con mayor valor</h2>
+                    @if (CategoriaLider is { } lider)
+                    {
+                        <p class="h5 mb-1">@lider.Categoria</p>
+                        <p class="mb-0">@FormatoMoneda(lider.ValorInventario)</p>
+                        <p class="small text-secondary mb-0">@lider.Cantidad productos activos</p>
+                    }
+                    else
+                    {
+                        <p class="mb-0 text-secondary">No hay valor de inventario para determinar un líder.</p>
+                    }
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <section class="card shadow-sm mb-4 report-card">
+        <div class="card-body">
+            <h2 class="h5">Valor de inventario a costo de compra por categoría</h2>
+            @if (DatosFiltrados.Count == 0)
+            {
+                <p class="text-secondary mb-0">No hay categorías que coincidan con los filtros aplicados.</p>
+            }
+            else if (ValorTotal <= 0)
+            {
+                <p class="text-secondary mb-0">No hay valor de inventario distinto de cero para representar.</p>
+            }
+            else
+            {
+                <ApexChart TItem="ResumenCategoria"
+                           Options="_opcionesGrafico"
+                           Height="360">
+                    <ApexPointSeries TItem="ResumenCategoria"
+                                     Items="DatosFiltrados"
+                                     Name="Valor en inventario"
+                                     SeriesType="SeriesType.Bar"
+                                     XValue="categoria => categoria.Categoria"
+                                     YValue="categoria => categoria.ValorInventario" />
+                </ApexChart>
+            }
+        </div>
+    </section>
+
+    <section class="card shadow-sm report-card">
+        <div class="card-body">
+            <h2 class="h5">Detalle por categoría</h2>
+            <div class="table-responsive">
+                <table class="table table-striped table-hover align-middle report-table mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th scope="col">Categoría</th>
+                            <th scope="col" class="text-end">Productos activos</th>
+                            <th scope="col" class="text-end">Unidades en stock</th>
+                            <th scope="col" class="text-end">Valor inventariado a costo de compra</th>
+                            <th scope="col" class="text-end">Participación</th>
+                            <th scope="col">Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (DatosFiltrados.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-secondary py-4">
+                                    No hay resultados para los filtros seleccionados.
+                                </td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var categoria in DatosFiltrados)
+                            {
+                                <tr>
+                                    <th scope="row">@categoria.Categoria</th>
+                                    <td class="text-end">@categoria.Cantidad.ToString("N0", Cultura)</td>
+                                    <td class="text-end">@categoria.UnidadesEnStock.ToString("N0", Cultura)</td>
+                                    <td class="text-end">@FormatoMoneda(categoria.ValorInventario)</td>
+                                    <td class="text-end">@categoria.Participacion.ToString("N2", Cultura)%</td>
+                                    <td>
+                                        <span class="badge @(categoria.UnidadesEnStock > 0 ? "text-bg-success" : "text-bg-secondary")">
+                                            @(categoria.UnidadesEnStock > 0 ? "Con stock" : "Sin stock")
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <th scope="row">Total</th>
+                            <td class="text-end">@ProductosActivosTotales.ToString("N0", Cultura)</td>
+                            <td class="text-end">@UnidadesTotales.ToString("N0", Cultura)</td>
+                            <td class="text-end">@FormatoMoneda(ValorTotal)</td>
+                            <td class="text-end">@(ValorTotal > 0 ? "100.00%" : "0.00%")</td>
+                            <td>—</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </section>
+}
+
+@code {
+    private static readonly CultureInfo Cultura = CultureInfo.GetCultureInfo("es-DO");
+    private static readonly IReadOnlyList<string> Encabezados =
+    [
+        "Categoría",
+        "Productos activos",
+        "Unidades en stock",
+        "Valor inventariado a costo de compra (RD$)",
+        "Participación (%)",
+        "Estado"
+    ];
+
+    private static readonly IReadOnlyList<Func<ResumenCategoria, string?>> Columnas =
+    [
+        categoria => categoria.Categoria,
+        categoria => categoria.Cantidad.ToString(CultureInfo.InvariantCulture),
+        categoria => categoria.UnidadesEnStock.ToString(CultureInfo.InvariantCulture),
+        categoria => categoria.ValorInventario.ToString("F2", CultureInfo.InvariantCulture),
+        categoria => categoria.Participacion.ToString("F2", CultureInfo.InvariantCulture),
+        categoria => categoria.UnidadesEnStock > 0 ? "Con stock" : "Sin stock"
+    ];
+
+    private readonly ApexChartOptions<ResumenCategoria> _opcionesGrafico = new()
+    {
+        Chart = new Chart { Type = ChartType.Bar, Height = 360 },
+        Colors = ["#0d6efd", "#198754", "#fd7e14", "#6f42c1", "#20c997", "#dc3545", "#0dcaf0", "#6c757d"],
+        DataLabels = new DataLabels { Enabled = false },
+        Grid = new Grid { BorderColor = "#e9ecef" },
+        PlotOptions = new PlotOptions
+        {
+            Bar = new PlotOptionsBar { Horizontal = true, Distributed = true }
+        },
+        Tooltip = new Tooltip
+        {
+            Y = new TooltipY
+            {
+                Formatter = "function(value, { w }) { const total = w.globals.seriesTotals.reduce((sum, item) => sum + item, 0); const percentage = total > 0 ? (value / total * 100).toFixed(2) : '0.00'; return 'RD$ ' + value.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' (' + percentage + '%)'; }"
+            }
+        }
+    };
+
+    private List<ResumenCategoria> _datos = [];
+    private DateTime? _fechaDesde;
+    private DateTime? _fechaHasta;
+    private DateTime? _fechaDesdeAplicada;
+    private DateTime? _fechaHastaAplicada;
+    private string _estado = "todos";
+    private string _estadoAplicado = "todos";
+    private string? _errorFiltro;
+    private string? _errorCarga;
+    private bool _cargando = true;
+
+    private IReadOnlyList<ResumenCategoria> DatosFiltrados
+    {
+        get
+        {
+            var filtrados = _datos
+                .Where(categoria => _estadoAplicado switch
+                {
+                    "con-stock" => categoria.UnidadesEnStock > 0,
+                    "sin-stock" => categoria.UnidadesEnStock == 0,
+                    _ => true
+                })
+                .ToList();
+            var valorTotal = filtrados.Sum(categoria => categoria.ValorInventario);
+
+            return filtrados
+                .Select(categoria => categoria with
+                {
+                    Participacion = valorTotal > 0
+                        ? Math.Round(categoria.ValorInventario / valorTotal * 100m, 2)
+                        : 0m
+                })
+                .ToList();
+        }
+    }
+
+    private long UnidadesTotales => DatosFiltrados.Sum(categoria => categoria.UnidadesEnStock);
+    private int ProductosActivosTotales => DatosFiltrados.Sum(categoria => categoria.Cantidad);
+    private decimal ValorTotal => DatosFiltrados.Sum(categoria => categoria.ValorInventario);
+    private ResumenCategoria? CategoriaLider => DatosFiltrados
+        .Where(categoria => categoria.ValorInventario > 0)
+        .MaxBy(categoria => categoria.ValorInventario);
+
+    private string TextoFiltrosAplicados
+    {
+        get
+        {
+            var filtros = new List<string>
+            {
+                _estadoAplicado switch
+                {
+                    "con-stock" => "Con stock",
+                    "sin-stock" => "Sin stock",
+                    _ => "Todas las categorías"
+                }
+            };
+
+            if (_fechaDesdeAplicada.HasValue)
+                filtros.Add($"Desde { _fechaDesdeAplicada.Value.ToString("dd/MM/yyyy", Cultura) }");
+            if (_fechaHastaAplicada.HasValue)
+                filtros.Add($"Hasta { _fechaHastaAplicada.Value.ToString("dd/MM/yyyy", Cultura) }");
+
+            return string.Join(" · ", filtros);
+        }
+    }
+
+    protected override Task OnInitializedAsync() => CargarAsync();
+
+    private async Task AplicarFiltrosAsync()
+    {
+        _errorFiltro = null;
+        if (_fechaDesde.HasValue && _fechaHasta.HasValue && _fechaDesde.Value.Date > _fechaHasta.Value.Date)
+        {
+            _errorFiltro = "La fecha inicial no puede ser posterior a la fecha final.";
+            return;
+        }
+
+        _fechaDesdeAplicada = _fechaDesde?.Date;
+        _fechaHastaAplicada = _fechaHasta?.Date;
+        _estadoAplicado = _estado;
+        await CargarAsync();
+    }
+
+    private async Task LimpiarFiltrosAsync()
+    {
+        _fechaDesde = null;
+        _fechaHasta = null;
+        _fechaDesdeAplicada = null;
+        _fechaHastaAplicada = null;
+        _estado = "todos";
+        _estadoAplicado = "todos";
+        _errorFiltro = null;
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        _cargando = true;
+        _errorCarga = null;
+        try
+        {
+            var resumen = await Servicio.ResumenProductosAsync(_fechaDesdeAplicada, _fechaHastaAplicada);
+            _datos = resumen
+                .OrderByDescending(categoria => categoria.ValorInventario)
+                .ThenBy(categoria => categoria.Categoria)
+                .ToList();
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "No se pudo cargar el reporte de categorías.");
+            _errorCarga = "No se pudo cargar el reporte de categorías. Intente nuevamente.";
+        }
+        finally
+        {
+            _cargando = false;
+        }
+    }
+
+    private static string FormatoMoneda(decimal valor)
+        => $"RD$ {valor.ToString("N2", Cultura)}";
+}

@@ -1,6 +1,5 @@
-﻿<!DOCTYPE html>
-<html lang="es" data-bs-theme="dark">
-
+<!DOCTYPE html>
+<html lang="es" data-bs-theme="light">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -15,9 +14,12 @@
     <title>RegistroInventario</title>
 </head>
 
-<body class="bg-dark text-light">
+<body class="bg-white text-dark">
     <Routes @rendermode="InteractiveServer" />
     <ReconnectModal />
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@10.0.0/dist/browser/signalr.min.js"></script>
+    <script src="@Assets["js/inventario-signalr.js"]"></script>
+    <script src="@Assets["js/reportes.js"]"></script>
     <script src="@Assets["_framework/blazor.web.js"]"></script>
 </body>
 

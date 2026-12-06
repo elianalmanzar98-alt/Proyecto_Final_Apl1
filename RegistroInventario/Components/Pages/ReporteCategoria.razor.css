@@ -1,0 +1,14 @@
+@media print {
+    .report-card {
+        box-shadow: none !important;
+    }
+
+    .report-table thead {
+        display: table-header-group;
+    }
+
+    .report-table tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+}

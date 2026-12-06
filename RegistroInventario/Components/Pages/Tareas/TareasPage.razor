@@ -1,0 +1,191 @@
+﻿@page "/tareas"
+@rendermode InteractiveServer
+@using RegistroInventario.Models
+@using RegistroInventario.Services
+@inject TareaCaducidadService TareaService
+@inject ProductoService ProductoService
+@inject InventarioActualizadoNotifier Notifier
+
+<PageTitle>Tareas y Caducidades</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Gestión de Tareas y Caducidades</h3>
+</div>
+
+@if (!string.IsNullOrWhiteSpace(Mensaje))
+{
+    <div class="alert @(EsError ? "alert-danger" : "alert-success") alert-dismissible fade show">
+        @Mensaje
+        <button type="button" class="btn-close" @onclick="() => Mensaje = null"></button>
+    </div>
+}
+
+<div class="card bg-white border-0 shadow-sm mb-4">
+    <div class="card-header bg-white border-bottom fw-semibold text-dark">Nueva Tarea / Alerta de Caducidad</div>
+    <div class="card-body row g-2 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label">Título de tarea</label>
+            <input class="form-control" @bind="Nueva.Titulo" placeholder="Ej: Revisión de vencimientos lote" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Producto vinculado (opcional)</label>
+            <select class="form-select" @bind="Nueva.ProductoId">
+                <option value="">-- General --</option>
+                @foreach (var p in Productos)
+                {
+                    <option value="@p.ProductoId">[@p.Codigo] @p.Nombre</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Fecha</label>
+            <input type="date" class="form-control" @bind="Nueva.FechaProgramada" />
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Prioridad</label>
+            <select class="form-select" @bind="Nueva.Prioridad">
+                <option value="Pendiente">Pendiente</option>
+                <option value="Alerta Próxima">Alerta Próxima</option>
+                <option value="Alerta Máximo">Alerta Máximo</option>
+            </select>
+        </div>
+        <div class="col-md-1">
+            <button class="btn btn-primary w-100" @onclick="GuardarAsync">+</button>
+        </div>
+    </div>
+</div>
+
+<div class="card bg-white border-0 shadow-sm mb-3">
+    <div class="card-body row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label">Buscar</label>
+            <input class="form-control" @bind="Filtro" @bind:event="oninput" placeholder="Título o producto..." />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Prioridad</label>
+            <select class="form-select" @bind="FiltroPrioridad">
+                <option value="Todas">Todas</option>
+                <option value="Pendiente">Pendiente</option>
+                <option value="Alerta Próxima">Alerta Próxima</option>
+                <option value="Alerta Máximo">Alerta Máximo</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label">Estado</label>
+            <select class="form-select" @bind="FiltroEstado">
+                <option value="Todas">Todas</option>
+                <option value="Pendientes">Pendientes</option>
+                <option value="Completadas">Completadas</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100" @onclick="CargarAsync">Filtrar</button>
+        </div>
+    </div>
+</div>
+
+@if (!Lista.Any())
+{
+    <div class="alert alert-secondary">No hay tareas registradas con los filtros actuales.</div>
+}
+else
+{
+    <div class="list-group">
+        @foreach (var t in Lista)
+        {
+            <div class="list-group-item d-flex justify-content-between align-items-center border-bottom">
+                <div class="d-flex align-items-center gap-3">
+                    <input type="checkbox" class="form-check-input" checked="@t.Completada" @onchange="() => ToggleAsync(t.TareaCaducidadId)" />
+                    <div>
+                        <div class="fw-semibold @(t.Completada ? "text-decoration-line-through text-secondary" : "")">
+                            @t.Titulo
+                        </div>
+                        <small class="text-secondary">
+                            Fecha: @t.FechaProgramada.ToString("dd/MM/yyyy")
+                            @if (t.Producto is not null)
+                            {
+                                <span> · Producto: [@t.Producto.Codigo] @t.Producto.Nombre</span>
+                            }
+                        </small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge @(t.Completada ? "bg-success" : t.Prioridad == "Alerta Máximo" ? "bg-danger" : t.Prioridad == "Alerta Próxima" ? "bg-warning text-dark" : "bg-secondary")">
+                        @(t.Completada ? "Completada" : t.Prioridad)
+                    </span>
+                    <button class="btn btn-sm btn-outline-danger" @onclick="() => EliminarAsync(t.TareaCaducidadId)">Eliminar</button>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+@code {
+    private List<TareaCaducidad> Lista = new();
+    private List<Producto> Productos = new();
+    private TareaCaducidad Nueva = new() { FechaProgramada = DateTime.Today, Prioridad = "Pendiente" };
+    private string? Mensaje;
+    private bool EsError;
+
+    private string? Filtro;
+    private string FiltroPrioridad = "Todas";
+    private string FiltroEstado = "Todas";
+
+    protected override async Task OnInitializedAsync()
+    {
+        Productos = await ProductoService.ConsultarAsync(soloActivos: true);
+        await CargarAsync();
+    }
+
+    private async Task CargarAsync()
+    {
+        bool? soloCompletadas = FiltroEstado switch
+        {
+            "Completadas" => true,
+            "Pendientes" => false,
+            _ => null
+        };
+
+        Lista = await TareaService.ConsultarAsync(Filtro, FiltroPrioridad, soloCompletadas);
+    }
+
+    private async Task GuardarAsync()
+    {
+        var (exito, mensaje) = await TareaService.GuardarAsync(Nueva);
+        EsError = !exito;
+        Mensaje = mensaje;
+
+        if (exito)
+        {
+            Nueva = new() { FechaProgramada = DateTime.Today, Prioridad = "Pendiente" };
+            await CargarAsync();
+            await Notifier.NotificarCambioAsync();
+        }
+    }
+
+    private async Task ToggleAsync(int id)
+    {
+        var (exito, mensaje) = await TareaService.AlternarCompletadaAsync(id);
+        EsError = !exito;
+        Mensaje = mensaje;
+
+        if (exito)
+        {
+            await CargarAsync();
+            await Notifier.NotificarCambioAsync();
+        }
+    }
+
+    private async Task EliminarAsync(int id)
+    {
+        var (exito, mensaje) = await TareaService.EliminarAsync(id);
+        EsError = !exito;
+        Mensaje = mensaje;
+
+        if (exito)
+        {
+            await CargarAsync();
+            await Notifier.NotificarCambioAsync();
+        }
+    }
+}

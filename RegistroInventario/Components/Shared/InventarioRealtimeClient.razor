@@ -1,0 +1,41 @@
+@implements IAsyncDisposable
+@using RegistroInventario.Services
+@inject IJSRuntime JS
+@inject InventarioActualizadoNotifier Notifier
+
+@code {
+    private DotNetObjectReference<InventarioRealtimeClient>? _reference;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender)
+            return;
+
+        _reference = DotNetObjectReference.Create(this);
+        await JS.InvokeVoidAsync("inventarioSignalR.connect", _reference);
+    }
+
+    [JSInvokable]
+    public Task OnStockActualizado(StockActualizado actualizacion) =>
+        Notifier.NotificarStockActualizadoAsync(actualizacion);
+
+    [JSInvokable]
+    public Task OnConnectionStateChanged(bool conectado) =>
+        Notifier.NotificarEstadoSignalRAsync(conectado);
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_reference is null)
+            return;
+
+        try
+        {
+            await JS.InvokeVoidAsync("inventarioSignalR.disconnect");
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+
+        _reference.Dispose();
+    }
+}

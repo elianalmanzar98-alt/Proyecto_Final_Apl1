@@ -1,8 +1,11 @@
-using RegistroInventario.Services;
-using Microsoft.EntityFrameworkCore;
-using RegistroInventario.Context;
-using RegistroInventario.Components;
 using System.Globalization;
+using ApexCharts;
+using Microsoft.EntityFrameworkCore;
+using RegistroInventario.Components;
+using RegistroInventario.Context;
+using RegistroInventario.Hubs;
+using RegistroInventario.Notifications;
+using RegistroInventario.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +15,8 @@ CultureInfo.DefaultThreadCurrentCulture = cultura;
 CultureInfo.DefaultThreadCurrentUICulture = cultura;
 
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+builder.Services.AddApexCharts();
+builder.Services.AddSignalR();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? "Data Source=RegistroInventario.db";
@@ -32,8 +37,17 @@ builder.Services.AddScoped<UsuarioSistemaService>();
 builder.Services.AddScoped<SesionService>();
 builder.Services.AddScoped<TareaCaducidadService>();
 builder.Services.AddScoped<InventarioActualizadoNotifier>();
+builder.Services.AddScoped<IStockActualizadoNotifier, SignalRStockActualizadoNotifier>();
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var factory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<AppDbContext>>();
+    await using var db = await factory.CreateDbContextAsync();
+    await db.Database.MigrateAsync();
+    await ProductoImagenInitializer.ActualizarImagenesAsync(db, app.Logger);
+}
 
 if (!app.Environment.IsDevelopment())
 {
@@ -45,5 +59,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseAntiforgery();
 
+app.MapHub<InventarioHub>("/inventarioHub");
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
+
 app.Run();
