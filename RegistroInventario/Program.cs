@@ -9,6 +9,7 @@ using RegistroInventario.Notifications;
 using RegistroInventario.Services;
 using RegistroInventario.Shared.Notifications;
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 var cultura = new CultureInfo("es-DO");
@@ -20,11 +21,16 @@ builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddApexCharts();
 builder.Services.AddSignalR();
 
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? "Data Source=RegistroInventario.db";
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+if (string.IsNullOrWhiteSpace(connectionString))
+    throw new InvalidOperationException("La cadena de conexión 'DefaultConnection' no está configurada.");
 
-builder.Services.AddDbContextFactory<AppDbContext>(options =>
-    options.UseSqlite(connectionString));
+builder.Services.AddDbContextFactory<AppDbContext>(options =>options.UseSqlServer(
+        connectionString,
+        sqlServerOptions => sqlServerOptions.EnableRetryOnFailure(
+            maxRetryCount: 5,
+            maxRetryDelay: TimeSpan.FromSeconds(10),
+            errorNumbersToAdd: null)));
 
 builder.Services.AddScoped<CategoriaService>();
 builder.Services.AddScoped<ProveedorService>();

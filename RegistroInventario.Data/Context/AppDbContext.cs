@@ -27,6 +27,20 @@ public class AppDbContext : DbContext
     {
         base.OnModelCreating(modelBuilder);
 
+        foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+        {
+            foreach (var property in entityType.GetProperties())
+            {
+                if (property.ClrType == typeof(decimal) ||
+                    Nullable.GetUnderlyingType(property.ClrType) == typeof(decimal))
+                {
+                    modelBuilder.Entity(entityType.ClrType)
+                        .Property(property.Name)
+                        .HasColumnType("decimal(18,2)");
+                }
+            }
+        }
+
         modelBuilder.Entity<Producto>()
             .HasIndex(p => p.Codigo)
             .IsUnique();

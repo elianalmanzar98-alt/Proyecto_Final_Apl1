@@ -41,26 +41,31 @@ public static class ProductoImagenInitializer
 
         var pendientes = ImagenesPorCodigo
             .Where(imagen => productosPorCodigo.TryGetValue(imagen.Key, out var producto) &&
-                             !string.Equals(producto.ImagenUrl, imagen.Value, StringComparison.Ordinal))
+                            !string.Equals(producto.ImagenUrl, imagen.Value, StringComparison.Ordinal))
             .ToArray();
 
         if (pendientes.Length == 0)
             return 0;
 
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        var actualizados = 0;
-
-        foreach (var imagen in pendientes)
+        var estrategia = db.Database.CreateExecutionStrategy();
+        var actualizados = await estrategia.ExecuteAsync(async () =>
         {
-            actualizados += await db.Productos
-                .Where(producto => producto.Codigo == imagen.Key && producto.ImagenUrl != imagen.Value)
-                .ExecuteUpdateAsync(
-                    setters => setters.SetProperty(producto => producto.ImagenUrl, imagen.Value),
-                    cancellationToken);
-        }
+            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+            var cantidadActualizada = 0;
 
-        await transaction.CommitAsync(cancellationToken);
-        logger.LogInformation("Se actualizaron las imágenes de {Cantidad} productos existentes.", actualizados);
+            foreach (var imagen in pendientes)
+            {
+                cantidadActualizada += await db.Productos
+                    .Where(producto => producto.Codigo == imagen.Key && producto.ImagenUrl != imagen.Value)
+                    .ExecuteUpdateAsync(
+                        setters => setters.SetProperty(producto => producto.ImagenUrl, imagen.Value),
+                        cancellationToken);
+            }
+
+            await transaction.CommitAsync(cancellationToken);
+            return cantidadActualizada;
+        });
+        logger.LogInformation("Se actualizaron las imagenes de {Cantidad} productos existentes.", actualizados);
         return actualizados;
     }
 }

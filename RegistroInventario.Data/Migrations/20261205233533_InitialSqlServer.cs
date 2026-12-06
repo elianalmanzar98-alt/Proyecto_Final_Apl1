@@ -5,10 +5,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 #pragma warning disable CA1814 // Prefer jagged arrays over multidimensional
 
-namespace RegistroInventario.Migrations
+namespace RegistroInventario.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class Inicial : Migration
+    public partial class InitialSqlServer : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -17,13 +17,13 @@ namespace RegistroInventario.Migrations
                 name: "Categorias",
                 columns: table => new
                 {
-                    CategoriaId = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    Nombre = table.Column<string>(type: "TEXT", maxLength: 80, nullable: false),
-                    Descripcion = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true),
-                    FechaRegistro = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    Activa = table.Column<bool>(type: "INTEGER", nullable: false),
-                    Eliminado = table.Column<bool>(type: "INTEGER", nullable: false)
+                    CategoriaId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Nombre = table.Column<string>(type: "nvarchar(80)", maxLength: 80, nullable: false),
+                    Descripcion = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    FechaRegistro = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Activa = table.Column<bool>(type: "bit", nullable: false),
+                    Eliminado = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -34,16 +34,16 @@ namespace RegistroInventario.Migrations
                 name: "NotasDespacho",
                 columns: table => new
                 {
-                    NotaDespachoId = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    NumeroNota = table.Column<string>(type: "TEXT", maxLength: 30, nullable: false),
-                    FechaEmision = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    DireccionEntrega = table.Column<string>(type: "TEXT", maxLength: 200, nullable: false),
-                    RecibidoPor = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
-                    EncargadoDespacho = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
-                    Observaciones = table.Column<string>(type: "TEXT", maxLength: 250, nullable: true),
+                    NotaDespachoId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    NumeroNota = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    FechaEmision = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    DireccionEntrega = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
+                    RecibidoPor = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    EncargadoDespacho = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Observaciones = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
                     TotalDespacho = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Eliminado = table.Column<bool>(type: "INTEGER", nullable: false)
+                    Eliminado = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -54,16 +54,16 @@ namespace RegistroInventario.Migrations
                 name: "Proveedores",
                 columns: table => new
                 {
-                    ProveedorId = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    Nombre = table.Column<string>(type: "TEXT", maxLength: 120, nullable: false),
-                    Rnc = table.Column<string>(type: "TEXT", maxLength: 25, nullable: true),
-                    Telefono = table.Column<string>(type: "TEXT", maxLength: 25, nullable: true),
-                    Correo = table.Column<string>(type: "TEXT", maxLength: 120, nullable: true),
-                    Direccion = table.Column<string>(type: "TEXT", maxLength: 200, nullable: true),
-                    FechaRegistro = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    Activo = table.Column<bool>(type: "INTEGER", nullable: false),
-                    Eliminado = table.Column<bool>(type: "INTEGER", nullable: false)
+                    ProveedorId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Nombre = table.Column<string>(type: "nvarchar(120)", maxLength: 120, nullable: false),
+                    Rnc = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: true),
+                    Telefono = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: true),
+                    Correo = table.Column<string>(type: "nvarchar(120)", maxLength: 120, nullable: true),
+                    Direccion = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: true),
+                    FechaRegistro = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Activo = table.Column<bool>(type: "bit", nullable: false),
+                    Eliminado = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -74,14 +74,14 @@ namespace RegistroInventario.Migrations
                 name: "UbicacionesAlmacen",
                 columns: table => new
                 {
-                    UbicacionAlmacenId = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    Codigo = table.Column<string>(type: "TEXT", maxLength: 25, nullable: false),
-                    Zona = table.Column<string>(type: "TEXT", maxLength: 80, nullable: false),
-                    CapacidadMaxima = table.Column<int>(type: "INTEGER", nullable: false),
-                    FechaCreacion = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    Ocupada = table.Column<bool>(type: "INTEGER", nullable: false),
-                    Eliminado = table.Column<bool>(type: "INTEGER", nullable: false)
+                    UbicacionAlmacenId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Codigo = table.Column<string>(type: "nvarchar(25)", maxLength: 25, nullable: false),
+                    Zona = table.Column<string>(type: "nvarchar(80)", maxLength: 80, nullable: false),
+                    CapacidadMaxima = table.Column<int>(type: "int", nullable: false),
+                    FechaCreacion = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Ocupada = table.Column<bool>(type: "bit", nullable: false),
+                    Eliminado = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -92,15 +92,15 @@ namespace RegistroInventario.Migrations
                 name: "UsuariosSistema",
                 columns: table => new
                 {
-                    UsuarioSistemaId = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    NombreCompleto = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
-                    NombreUsuario = table.Column<string>(type: "TEXT", maxLength: 50, nullable: false),
-                    Clave = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
-                    Rol = table.Column<string>(type: "TEXT", maxLength: 30, nullable: false),
-                    FechaCreacion = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    Activo = table.Column<bool>(type: "INTEGER", nullable: false),
-                    Eliminado = table.Column<bool>(type: "INTEGER", nullable: false)
+                    UsuarioSistemaId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    NombreCompleto = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    NombreUsuario = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    Clave = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Rol = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    FechaCreacion = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Activo = table.Column<bool>(type: "bit", nullable: false),
+                    Eliminado = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -111,15 +111,15 @@ namespace RegistroInventario.Migrations
                 name: "OrdenesCompra",
                 columns: table => new
                 {
-                    OrdenCompraId = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    NumeroOrden = table.Column<string>(type: "TEXT", maxLength: 30, nullable: false),
-                    FechaOrden = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    Estado = table.Column<string>(type: "TEXT", maxLength: 30, nullable: false),
-                    Responsable = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
+                    OrdenCompraId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    NumeroOrden = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    FechaOrden = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Estado = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    Responsable = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     TotalOrden = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Eliminado = table.Column<bool>(type: "INTEGER", nullable: false),
-                    ProveedorId = table.Column<int>(type: "INTEGER", nullable: false)
+                    Eliminado = table.Column<bool>(type: "bit", nullable: false),
+                    ProveedorId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -136,23 +136,23 @@ namespace RegistroInventario.Migrations
                 name: "Productos",
                 columns: table => new
                 {
-                    ProductoId = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    Codigo = table.Column<string>(type: "TEXT", maxLength: 30, nullable: false),
-                    Nombre = table.Column<string>(type: "TEXT", maxLength: 120, nullable: false),
-                    UnidadMedida = table.Column<string>(type: "TEXT", maxLength: 30, nullable: false),
+                    ProductoId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Codigo = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    Nombre = table.Column<string>(type: "nvarchar(120)", maxLength: 120, nullable: false),
+                    UnidadMedida = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
                     PrecioCompra = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     PrecioVenta = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    StockActual = table.Column<int>(type: "INTEGER", nullable: false),
-                    StockMinimo = table.Column<int>(type: "INTEGER", nullable: false),
-                    FechaVencimiento = table.Column<DateTime>(type: "TEXT", nullable: true),
-                    FechaIngreso = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    ImagenUrl = table.Column<string>(type: "TEXT", maxLength: 300, nullable: true),
-                    Activo = table.Column<bool>(type: "INTEGER", nullable: false),
-                    Eliminado = table.Column<bool>(type: "INTEGER", nullable: false),
-                    CategoriaId = table.Column<int>(type: "INTEGER", nullable: false),
-                    ProveedorId = table.Column<int>(type: "INTEGER", nullable: false),
-                    UbicacionAlmacenId = table.Column<int>(type: "INTEGER", nullable: true)
+                    StockActual = table.Column<int>(type: "int", nullable: false),
+                    StockMinimo = table.Column<int>(type: "int", nullable: false),
+                    FechaVencimiento = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    FechaIngreso = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    ImagenUrl = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: true),
+                    Activo = table.Column<bool>(type: "bit", nullable: false),
+                    Eliminado = table.Column<bool>(type: "bit", nullable: false),
+                    CategoriaId = table.Column<int>(type: "int", nullable: false),
+                    ProveedorId = table.Column<int>(type: "int", nullable: false),
+                    UbicacionAlmacenId = table.Column<int>(type: "int", nullable: true)
                 },
                 constraints: table =>
                 {
@@ -181,16 +181,16 @@ namespace RegistroInventario.Migrations
                 name: "InformesBaja",
                 columns: table => new
                 {
-                    InformeBajaId = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    NumeroInforme = table.Column<string>(type: "TEXT", maxLength: 30, nullable: false),
-                    FechaBaja = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    Motivo = table.Column<string>(type: "TEXT", maxLength: 80, nullable: false),
-                    CantidadAfectada = table.Column<int>(type: "INTEGER", nullable: false),
-                    Observaciones = table.Column<string>(type: "TEXT", maxLength: 250, nullable: true),
-                    Responsable = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
-                    Eliminado = table.Column<bool>(type: "INTEGER", nullable: false),
-                    ProductoId = table.Column<int>(type: "INTEGER", nullable: false)
+                    InformeBajaId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    NumeroInforme = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    FechaBaja = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Motivo = table.Column<string>(type: "nvarchar(80)", maxLength: 80, nullable: false),
+                    CantidadAfectada = table.Column<int>(type: "int", nullable: false),
+                    Observaciones = table.Column<string>(type: "nvarchar(250)", maxLength: 250, nullable: true),
+                    Responsable = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Eliminado = table.Column<bool>(type: "bit", nullable: false),
+                    ProductoId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -207,18 +207,18 @@ namespace RegistroInventario.Migrations
                 name: "MovimientosInventario",
                 columns: table => new
                 {
-                    MovimientoInventarioId = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    FechaMovimiento = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    TipoMovimiento = table.Column<string>(type: "TEXT", maxLength: 30, nullable: false),
-                    DocumentoReferencia = table.Column<string>(type: "TEXT", maxLength: 40, nullable: false),
-                    Cantidad = table.Column<int>(type: "INTEGER", nullable: false),
-                    StockAnterior = table.Column<int>(type: "INTEGER", nullable: false),
-                    StockPosterior = table.Column<int>(type: "INTEGER", nullable: false),
+                    MovimientoInventarioId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    FechaMovimiento = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    TipoMovimiento = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    DocumentoReferencia = table.Column<string>(type: "nvarchar(40)", maxLength: 40, nullable: false),
+                    Cantidad = table.Column<int>(type: "int", nullable: false),
+                    StockAnterior = table.Column<int>(type: "int", nullable: false),
+                    StockPosterior = table.Column<int>(type: "int", nullable: false),
                     MontoTotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Responsable = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
-                    Eliminado = table.Column<bool>(type: "INTEGER", nullable: false),
-                    ProductoId = table.Column<int>(type: "INTEGER", nullable: false)
+                    Responsable = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Eliminado = table.Column<bool>(type: "bit", nullable: false),
+                    ProductoId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -235,11 +235,11 @@ namespace RegistroInventario.Migrations
                 name: "NotaDespachoDetalles",
                 columns: table => new
                 {
-                    NotaDespachoDetalleId = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    NotaDespachoId = table.Column<int>(type: "INTEGER", nullable: false),
-                    ProductoId = table.Column<int>(type: "INTEGER", nullable: false),
-                    Cantidad = table.Column<int>(type: "INTEGER", nullable: false),
+                    NotaDespachoDetalleId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    NotaDespachoId = table.Column<int>(type: "int", nullable: false),
+                    ProductoId = table.Column<int>(type: "int", nullable: false),
+                    Cantidad = table.Column<int>(type: "int", nullable: false),
                     PrecioUnitario = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     Subtotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false)
                 },
@@ -264,13 +264,13 @@ namespace RegistroInventario.Migrations
                 name: "OrdenCompraDetalles",
                 columns: table => new
                 {
-                    OrdenCompraDetalleId = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    OrdenCompraId = table.Column<int>(type: "INTEGER", nullable: false),
-                    ProductoId = table.Column<int>(type: "INTEGER", nullable: false),
-                    NumeroLote = table.Column<string>(type: "TEXT", maxLength: 40, nullable: true),
-                    FechaVencimiento = table.Column<DateTime>(type: "TEXT", nullable: true),
-                    Cantidad = table.Column<int>(type: "INTEGER", nullable: false),
+                    OrdenCompraDetalleId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    OrdenCompraId = table.Column<int>(type: "int", nullable: false),
+                    ProductoId = table.Column<int>(type: "int", nullable: false),
+                    NumeroLote = table.Column<string>(type: "nvarchar(40)", maxLength: 40, nullable: true),
+                    FechaVencimiento = table.Column<DateTime>(type: "datetime2", nullable: true),
+                    Cantidad = table.Column<int>(type: "int", nullable: false),
                     CostoUnitario = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
                     Subtotal = table.Column<decimal>(type: "decimal(18,2)", nullable: false)
                 },
@@ -295,17 +295,17 @@ namespace RegistroInventario.Migrations
                 name: "ReportesIncidentes",
                 columns: table => new
                 {
-                    ReporteIncidenteId = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    NumeroGuia = table.Column<string>(type: "TEXT", maxLength: 40, nullable: false),
-                    FechaIncidente = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    CantidadProducto = table.Column<int>(type: "INTEGER", nullable: false),
-                    CantidadFaltante = table.Column<int>(type: "INTEGER", nullable: false),
-                    DescripcionProblema = table.Column<string>(type: "TEXT", maxLength: 500, nullable: false),
-                    CreadoPor = table.Column<string>(type: "TEXT", maxLength: 100, nullable: false),
-                    EvidenciaImagenUrl = table.Column<string>(type: "TEXT", maxLength: 300, nullable: true),
-                    Eliminado = table.Column<bool>(type: "INTEGER", nullable: false),
-                    ProductoId = table.Column<int>(type: "INTEGER", nullable: false)
+                    ReporteIncidenteId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    NumeroGuia = table.Column<string>(type: "nvarchar(40)", maxLength: 40, nullable: false),
+                    FechaIncidente = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    CantidadProducto = table.Column<int>(type: "int", nullable: false),
+                    CantidadFaltante = table.Column<int>(type: "int", nullable: false),
+                    DescripcionProblema = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: false),
+                    CreadoPor = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    EvidenciaImagenUrl = table.Column<string>(type: "nvarchar(300)", maxLength: 300, nullable: true),
+                    Eliminado = table.Column<bool>(type: "bit", nullable: false),
+                    ProductoId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -322,14 +322,14 @@ namespace RegistroInventario.Migrations
                 name: "TareasCaducidades",
                 columns: table => new
                 {
-                    TareaCaducidadId = table.Column<int>(type: "INTEGER", nullable: false)
-                        .Annotation("Sqlite:Autoincrement", true),
-                    Titulo = table.Column<string>(type: "TEXT", maxLength: 120, nullable: false),
-                    FechaProgramada = table.Column<DateTime>(type: "TEXT", nullable: false),
-                    Prioridad = table.Column<string>(type: "TEXT", maxLength: 30, nullable: false),
-                    Completada = table.Column<bool>(type: "INTEGER", nullable: false),
-                    ProductoId = table.Column<int>(type: "INTEGER", nullable: true),
-                    Eliminado = table.Column<bool>(type: "INTEGER", nullable: false)
+                    TareaCaducidadId = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Titulo = table.Column<string>(type: "nvarchar(120)", maxLength: 120, nullable: false),
+                    FechaProgramada = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Prioridad = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false),
+                    Completada = table.Column<bool>(type: "bit", nullable: false),
+                    ProductoId = table.Column<int>(type: "int", nullable: true),
+                    Eliminado = table.Column<bool>(type: "bit", nullable: false)
                 },
                 constraints: table =>
                 {
