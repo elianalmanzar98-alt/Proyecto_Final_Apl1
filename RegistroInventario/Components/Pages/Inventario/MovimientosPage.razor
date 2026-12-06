@@ -8,14 +8,56 @@
 <PageTitle>Movimientos de Inventario</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="fw-bold mb-0">Kardex / Movimientos de Inventario</h3>
+    <div>
+        <h3 class="fw-bold mb-1">Kardex / Movimientos de Inventario</h3>
+        <p class="text-secondary mb-0">Consulta y analiza las entradas, salidas y ajustes del inventario.</p>
+    </div>
 </div>
 
-<div class="card bg-white border-0 shadow-sm mb-3">
+<div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-secondary text-uppercase">Total Movimientos</div>
+                <div class="display-6 fw-semibold text-primary">@movimientos.Count</div>
+                <div class="small text-secondary">Registros según los filtros actuales</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-secondary text-uppercase">Entradas Registradas</div>
+                <div class="display-6 fw-semibold text-success">@EntradasRegistradas</div>
+                <div class="small text-secondary">Movimientos de entrada</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-secondary text-uppercase">Salidas Registradas</div>
+                <div class="display-6 fw-semibold text-danger">@SalidasRegistradas</div>
+                <div class="small text-secondary">Registros de salida</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-sm-6 col-xl-3">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-secondary text-uppercase">Movimientos Hoy / Último Registro</div>
+                <div class="display-6 fw-semibold text-info">@MovimientosHoy</div>
+                <div class="small text-secondary">Hoy · @UltimoRegistroTexto</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
     <div class="card-body row g-2 align-items-end">
         <div class="col-md-3">
             <label class="form-label">Buscar</label>
-            <input type="text" class="form-control" placeholder="Documento, responsable, producto..." @bind="filtro" @bind:event="oninput" />
+            <input type="text" class="form-control" placeholder="Producto, referencia o responsable..." @bind="filtro" @bind:event="oninput" />
         </div>
         <div class="col-md-2">
             <label class="form-label">Tipo</label>
@@ -57,13 +99,15 @@
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead>
-                <tr class="table-light">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-secondary small text-uppercase">
+                <tr>
                     <th>Fecha</th>
                     <th>Tipo</th>
-                    <th>Documento</th>
+                    <th>Referencia</th>
                     <th>Producto</th>
                     <th class="text-end">Cantidad</th>
                     <th class="text-end">Stock Ant.</th>
@@ -83,17 +127,21 @@ else
                     {
                         var badgeClass = mov.TipoMovimiento switch
                         {
-                            "Entrada" => "bg-success",
-                            "Salida" => "bg-warning text-dark",
-                            "Baja" => "bg-danger",
-                            _ => "bg-secondary"
+                            "Entrada" => "bg-success-subtle text-success",
+                            "Salida" or "Baja" => "bg-danger-subtle text-danger",
+                            _ => "bg-info-subtle text-info-emphasis"
                         };
+                        var esEntrada = string.Equals(mov.TipoMovimiento, "Entrada", StringComparison.OrdinalIgnoreCase);
                         <tr>
                             <td>@mov.FechaMovimiento.ToString("dd/MM/yyyy")</td>
                             <td><span class="badge @badgeClass">@mov.TipoMovimiento</span></td>
                             <td class="fw-semibold">@mov.DocumentoReferencia</td>
                             <td>@(mov.Producto != null ? $"{mov.Producto.Codigo} - {mov.Producto.Nombre}" : "-")</td>
-                            <td class="text-end fw-semibold">@mov.Cantidad</td>
+                            <td class="text-end">
+                                <span class="badge @(esEntrada ? "bg-success-subtle text-success" : "bg-danger-subtle text-danger")">
+                                    @($"{(esEntrada ? "+" : "-")}{mov.Cantidad}")
+                                </span>
+                            </td>
                             <td class="text-end">@mov.StockAnterior</td>
                             <td class="text-end">@mov.StockPosterior</td>
                             <td class="text-end">@mov.MontoTotal.ToString("N2")</td>
@@ -103,6 +151,8 @@ else
                 }
             </tbody>
         </table>
+            </div>
+        </div>
     </div>
 }
 
@@ -116,6 +166,18 @@ else
     private DateTime? fechaDesde;
     private DateTime? fechaHasta;
     private bool cargando = true;
+
+    private int EntradasRegistradas => movimientos.Count(m =>
+        string.Equals(m.TipoMovimiento, "Entrada", StringComparison.OrdinalIgnoreCase));
+    private int SalidasRegistradas => movimientos.Count(m =>
+        string.Equals(m.TipoMovimiento, "Salida", StringComparison.OrdinalIgnoreCase));
+    private int MovimientosHoy => movimientos.Count(m => m.FechaMovimiento.Date == DateTime.Today);
+    private MovimientoInventario? UltimoMovimiento => movimientos
+        .OrderByDescending(m => m.FechaMovimiento)
+        .FirstOrDefault();
+    private string UltimoRegistroTexto => UltimoMovimiento is null
+        ? "Sin registros"
+        : $"{UltimoMovimiento.FechaMovimiento:dd/MM/yyyy HH:mm} · {UltimoMovimiento.TipoMovimiento}";
 
     protected override async Task OnInitializedAsync()
     {

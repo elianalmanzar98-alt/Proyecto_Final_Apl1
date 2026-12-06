@@ -7,7 +7,10 @@
 <PageTitle>Usuarios del Sistema</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="mb-0">Usuarios del Sistema</h3>
+    <div>
+        <h3 class="mb-1">Usuarios del Sistema</h3>
+        <p class="text-secondary mb-0">Administra las cuentas, roles y accesos del sistema.</p>
+    </div>
     <button class="btn btn-primary" @onclick="AbrirNuevo">Nuevo Usuario</button>
 </div>
 
@@ -19,7 +22,37 @@
     </div>
 }
 
-<div class="card mb-3">
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-secondary text-uppercase">Total Usuarios</div>
+                <div class="display-6 fw-semibold text-primary">@usuarios.Count</div>
+                <div class="small text-secondary">Usuarios según los filtros actuales</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-secondary text-uppercase">Usuarios Activos</div>
+                <div class="display-6 fw-semibold text-success">@UsuariosActivos</div>
+                <div class="small text-secondary">Cuentas habilitadas</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-secondary text-uppercase">Administradores</div>
+                <div class="display-6 fw-semibold text-info">@Administradores</div>
+                <div class="small text-secondary">Usuarios con rol de administrador</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
     <div class="card-body row g-2 align-items-end">
         <div class="col-md-4">
             <label class="form-label">Buscar</label>
@@ -59,9 +92,11 @@
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-striped table-hover align-middle">
-            <thead class="table-dark">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-secondary small text-uppercase">
                 <tr>
                     <th>Nombre Completo</th>
                     <th>Usuario</th>
@@ -74,31 +109,38 @@ else
             <tbody>
                 @if (usuarios.Count == 0)
                 {
-                    <tr><td colspan="6" class="text-center text-muted py-4">No hay usuarios registrados.</td></tr>
+                    <tr><td colspan="6" class="text-center text-secondary py-4">No hay usuarios registrados.</td></tr>
                 }
                 else
                 {
                     @foreach (var item in usuarios)
                     {
                         <tr>
-                            <td class="fw-semibold">@item.NombreCompleto</td>
+                            <td>
+                                <span class="rounded-circle bg-primary-subtle text-primary fw-semibold d-inline-flex justify-content-center align-items-center p-2 me-2" aria-hidden="true">
+                                    @ObtenerIniciales(item.NombreCompleto)
+                                </span>
+                                <span class="fw-semibold">@item.NombreCompleto</span>
+                            </td>
                             <td>@item.NombreUsuario</td>
-                            <td><span class="badge bg-info text-dark">@item.Rol</span></td>
+                            <td><span class="badge @ObtenerClaseRol(item.Rol)">@item.Rol</span></td>
                             <td>@item.FechaCreacion.ToString("dd/MM/yyyy")</td>
                             <td>
-                                <span class="badge @(item.Activo ? "bg-success" : "bg-secondary")">
+                                <span class="badge @(item.Activo ? "bg-success-subtle text-success" : "bg-secondary-subtle text-secondary")">
                                     @(item.Activo ? "Activo" : "Inactivo")
                                 </span>
                             </td>
                             <td class="text-end">
-                                <button class="btn btn-sm btn-warning me-1" @onclick="() => Editar(item)">Editar</button>
-                                <button class="btn btn-sm btn-danger" @onclick="() => EliminarAsync(item.UsuarioSistemaId)">Eliminar</button>
+                                <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => Editar(item)">Editar</button>
+                                <button class="btn btn-sm btn-outline-danger" @onclick="() => EliminarAsync(item.UsuarioSistemaId)">Eliminar</button>
                             </td>
                         </tr>
                     }
                 }
             </tbody>
         </table>
+            </div>
+        </div>
     </div>
 }
 
@@ -106,7 +148,7 @@ else
 {
     <div class="modal fade show d-block" tabindex="-1">
         <div class="modal-dialog">
-            <div class="modal-content">
+            <div class="modal-content border-0 shadow-sm">
                 <div class="modal-header">
                     <h5 class="modal-title">@(usuarioActual.UsuarioSistemaId == 0 ? "Nuevo Usuario" : "Editar Usuario")</h5>
                     <button type="button" class="btn-close" @onclick="CerrarModal"></button>
@@ -165,7 +207,31 @@ else
     private string? mensaje;
     private bool exito;
 
+    private int UsuariosActivos => usuarios.Count(u => u.Activo);
+    private int Administradores => usuarios.Count(u =>
+        string.Equals(u.Rol, "Administrador", StringComparison.OrdinalIgnoreCase));
+
     protected override async Task OnInitializedAsync() => await CargarAsync();
+
+    private static string ObtenerIniciales(string? nombreCompleto)
+    {
+        if (string.IsNullOrWhiteSpace(nombreCompleto))
+            return "US";
+
+        var partes = nombreCompleto.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return partes.Length == 1
+            ? partes[0][..Math.Min(2, partes[0].Length)].ToUpperInvariant()
+            : $"{char.ToUpperInvariant(partes[0][0])}{char.ToUpperInvariant(partes[1][0])}";
+    }
+
+    private static string ObtenerClaseRol(string? rol) =>
+        rol?.ToLowerInvariant() switch
+        {
+            "administrador" => "bg-primary-subtle text-primary",
+            "almacenista" => "bg-info-subtle text-info-emphasis",
+            "comprador" => "bg-success-subtle text-success",
+            _ => "bg-secondary-subtle text-secondary"
+        };
 
     private async Task CargarAsync()
     {

@@ -10,7 +10,10 @@
 <PageTitle>Informes de Baja</PageTitle>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h3 class="fw-bold mb-0">Informes de Baja de Inventario</h3>
+    <div>
+        <h3 class="fw-bold mb-1">Informes de Baja de Inventario</h3>
+        <p class="text-secondary mb-0">Consulta y registra productos retirados del inventario.</p>
+    </div>
     <button class="btn btn-primary" @onclick="AbrirNuevo">Nuevo Informe</button>
 </div>
 
@@ -22,7 +25,37 @@
     </div>
 }
 
-<div class="card bg-white border-0 shadow-sm mb-3">
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-secondary text-uppercase">Total Informes de Baja</div>
+                <div class="display-6 fw-semibold text-primary">@informes.Count</div>
+                <div class="small text-secondary">Informes según los filtros actuales</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-secondary text-uppercase">Unidades Dadas de Baja</div>
+                <div class="display-6 fw-semibold text-danger">@UnidadesDadasDeBaja</div>
+                <div class="small text-secondary">Cantidad afectada en los informes mostrados</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-md-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="small text-secondary text-uppercase">Informes del Mes</div>
+                <div class="display-6 fw-semibold text-warning">@InformesDelMes</div>
+                <div class="small text-secondary">Informes registrados este mes</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mb-3">
     <div class="card-body row g-2 align-items-end">
         <div class="col-md-3">
             <label class="form-label">Buscar</label>
@@ -69,10 +102,12 @@
 }
 else
 {
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead>
-                <tr class="table-light">
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+            <thead class="table-light text-secondary small text-uppercase">
+                <tr>
                     <th>Número</th>
                     <th>Fecha</th>
                     <th>Producto</th>
@@ -91,11 +126,17 @@ else
                 {
                     @foreach (var item in informes)
                     {
+                        var motivoBadgeClass = item.Motivo switch
+                        {
+                            "Dañado" or "Pérdida" => "bg-danger-subtle text-danger",
+                            "Vencido" => "bg-warning-subtle text-warning-emphasis",
+                            _ => "bg-info-subtle text-info-emphasis"
+                        };
                         <tr>
                             <td class="fw-semibold">@item.NumeroInforme</td>
                             <td>@item.FechaBaja.ToString("dd/MM/yyyy")</td>
                             <td>@(item.Producto != null ? $"{item.Producto.Codigo} - {item.Producto.Nombre}" : "-")</td>
-                            <td><span class="badge bg-secondary">@item.Motivo</span></td>
+                            <td><span class="badge @motivoBadgeClass">@item.Motivo</span></td>
                             <td class="text-end fw-semibold">@item.CantidadAfectada</td>
                             <td>@item.Responsable</td>
                             <td class="text-end">
@@ -107,6 +148,8 @@ else
                 }
             </tbody>
         </table>
+            </div>
+        </div>
     </div>
 }
 
@@ -114,7 +157,7 @@ else
 {
     <div class="modal fade show d-block" tabindex="-1">
         <div class="modal-dialog modal-lg">
-            <div class="modal-content shadow-sm">
+            <div class="modal-content border-0 shadow-sm">
                 <div class="modal-header border-bottom">
                     <h5 class="modal-title fw-semibold">@(informeActual.InformeBajaId == 0 ? "Nuevo Informe de Baja" : $"Editar Informe {informeActual.NumeroInforme}")</h5>
                     <button type="button" class="btn-close btn-close" @onclick="CerrarModal"></button>
@@ -184,6 +227,11 @@ else
     private bool mostrarModal;
     private string? mensaje;
     private bool exito;
+
+    private int UnidadesDadasDeBaja => informes.Sum(i => i.CantidadAfectada);
+    private int InformesDelMes => informes.Count(i =>
+        i.FechaBaja.Year == DateTime.Today.Year &&
+        i.FechaBaja.Month == DateTime.Today.Month);
 
     protected override async Task OnInitializedAsync()
     {
