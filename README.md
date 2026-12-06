@@ -69,11 +69,11 @@ La solución está estructurada siguiendo una arquitectura en capas (`RegistroIn
 2. Ingrese el usuario **`admin`** y la contraseña **`1234`**.
 3. Haga clic en **Iniciar Sesión**. Si las credenciales son válidas, ingresará al panel principal (*Dashboard*).
 
-### 2. Panel Principal (Dashboard)
+### 2. Panel principal (Dashboard)
 * Muestra el estado general del inventario (porcentaje de nivel de stock actual, productos próximos a vencer, total de productos registrados y movimientos de los últimos 30 días).
 * Incluye accesos rápidos hacia **Registrar entrada de producto**, **Preparar despacho**, **Registrar salida** y visualización de alertas activas.
 
-### 3. Gestión de Productos y Proveedores
+### 3. Gestión de productos y proveedores
 1. Diríjase al menú **Inventario** y seleccione **Productos** (o **Crear nuevo producto**).
 2. Complete los datos obligatorios (nombre, código único, proveedor, unidad de medida, precios, stock inicial y stock mínimo) y presione **Confirmar**.
 3. Desde la consulta de productos puede filtrar registros, editar información, eliminar registros o generar el reporte del catálogo.
@@ -83,29 +83,29 @@ La solución está estructurada siguiendo una arquitectura en capas (`RegistroIn
 2. Seleccione el proveedor, la fecha (`dd/MM/yyyy`) y agregue uno o varios productos al detalle con sus cantidades y fecha de vencimiento.
 3. Al confirmar el registro, el sistema guarda el maestro-detalle y suma automáticamente las cantidades al stock de cada producto.
 
-### 5. Órdenes de Preparación y Notas de Despacho (Salidas)
+### 5. Órdenes de preparación y notas de despacho (Salidas)
 1. Vaya a **Documentos** -> **Orden de Preparación** o **Nota de Despacho**.
 2. Complete los datos de entrega (número de orden, destinatario, dirección, fecha `dd/MM/yyyy` y encargado) y agregue los productos a despachar en el detalle.
 3. El sistema valida que exista stock suficiente; al confirmar, genera el documento y descuenta las unidades del inventario.
 
-### 6. Reportes de Incidentes e Informes de Baja
+### 6. Reportes de incidentes e informes de baja
 * **Reporte de Incidentes:** En **Documentos -> Reporte de Incidentes**, documente productos dañados o faltantes indicando número de guía, fecha (`dd/MM/yyyy`), producto, cantidad y descripción del problema.
 * **Informe de Baja:** En **Documentos -> Informe de Baja**, registre productos vencidos o deteriorados; al guardar, el sistema descuenta la cantidad retirada del stock y conserva el historial para auditoría.
 
-### 7. Consultas, Filtros por Fecha y Reportes
+### 7. Consultas, filtros por fecha y reportes
 1. En cada módulo de consulta, utilice el filtro de **Fecha Desde** y **Fecha Hasta** (`dd/MM/yyyy`) junto con los filtros por texto, código o estado.
 2. Presione **Buscar** para visualizar los resultados filtrados y utilice el botón **Imprimir / Generar Reporte** para obtener el documento consolidado.
 
 ---
 
-## Instalación y Ejecución Local
+## Instalación y ejecución local
 
-### Requisitos Previos
+### Requisitos previos
 * [.NET 11 SDK](https://dotnet.microsoft.com/download)
 * SQL Server / SQL Server LocalDB
 * Visual Studio 2026 (o superior) / VS Code
 
-### Pasos para Ejecutar el Proyecto
+### Pasos para ejecutar el proyecto
 1. **Clonar el repositorio:**
    ```bash
    git clone [https://github.com/elianalmanzar98-alt/PROG-APLICADA.git](https://github.com/elianalmanzar98-alt/PROG-APLICADA.git)
