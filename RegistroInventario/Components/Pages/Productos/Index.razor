@@ -193,6 +193,13 @@
                             @foreach (var item in productos)
                             {
                                 var bajoStock = item.StockActual <= item.StockMinimo;
+                                var agotado = item.StockActual <= 0;
+                                var claseEstadoStock = agotado
+                                    ? "bg-danger-subtle text-danger"
+                                    : bajoStock
+                                        ? "bg-warning-subtle text-warning-emphasis"
+                                        : "bg-success-subtle text-success";
+                                var textoEstadoStock = agotado ? "Agotado" : bajoStock ? "Stock Bajo" : "Óptimo";
                                 <tr>
                                     <td class="text-nowrap">
                                         <span class="badge bg-primary-subtle text-primary font-monospace">@item.Codigo</span>
@@ -253,14 +260,17 @@
                                             <span class="small text-secondary">Sin asignar</span>
                                         }
                                     </td>
-                                    <td class="text-end text-nowrap">
-                                        <span class="badge rounded-pill px-3 py-2 @(bajoStock ? "bg-danger-subtle text-danger" : "bg-info-subtle text-info-emphasis")">
-                                            @if (bajoStock)
-                                            {
-                                                <i class="bi bi-exclamation-triangle-fill me-1"></i>
-                                            }
-                                            @item.StockActual / mín. @item.StockMinimo
-                                        </span>
+                                    <td class="text-end">
+                                        <div class="d-inline-flex flex-wrap justify-content-end align-items-center gap-1">
+                                            <span class="badge rounded-pill px-3 py-2 @claseEstadoStock">
+                                                @if (bajoStock)
+                                                {
+                                                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                                                }
+                                                @item.StockActual / mín. @item.StockMinimo
+                                            </span>
+                                            <span class="badge rounded-pill @claseEstadoStock">@textoEstadoStock</span>
+                                        </div>
                                     </td>
                                     <td class="text-end text-nowrap">@item.PrecioCompra.ToString("N2")</td>
                                     <td class="text-end text-nowrap fw-semibold">@item.PrecioVenta.ToString("N2")</td>
