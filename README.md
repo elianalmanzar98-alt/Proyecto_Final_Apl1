@@ -19,7 +19,7 @@ Para ingresar al sistema y evaluar todos los módulos, utilice las siguientes cr
 
 ---
 
-## Integrantes del Grupo
+## Integrantes del grupo
 
 * **Josmery Bueno Castillo (1000-44445)**
 * **Felipe Elian Diaz (2023-0717)**
