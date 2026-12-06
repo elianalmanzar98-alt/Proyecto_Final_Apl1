@@ -48,6 +48,7 @@ builder.Services.AddScoped<ReporteIncidenteService>();
 builder.Services.AddScoped<OrdenCompraService>();
 builder.Services.AddScoped<NotaDespachoService>();
 builder.Services.AddScoped<MovimientoInventarioService>();
+builder.Services.AddScoped<FinanzasService>();
 builder.Services.AddScoped<UsuarioSistemaService>();
 builder.Services.AddScoped<SesionService>();
 builder.Services.AddScoped<AuthenticationStateProvider, SesionAuthenticationStateProvider>();
