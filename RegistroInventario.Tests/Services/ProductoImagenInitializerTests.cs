@@ -2,6 +2,7 @@ using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using RegistroInventario.Context;
+using RegistroInventario.Data.Initializers;
 using RegistroInventario.Services;
 using Xunit;
 

@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using RegistroInventario.Context;
+using RegistroInventario.Shared.Notifications;
 
-namespace RegistroInventario.Services;
+namespace RegistroInventario.Services.Notifications;
 
 internal static class StockActualizadoPublisher
 {
